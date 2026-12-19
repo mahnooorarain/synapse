@@ -124,6 +124,26 @@ export class ReportsController {
     response.send(csv);
   }
 
+  @Get('export/xlsx')
+  async exportXlsx(
+    @Req() request: AuthenticatedRequest,
+    @Query() query: CsvExportQueryDto,
+    @Res() response: Response,
+  ) {
+    const { fileName, buffer } = await this.insights.xlsxExport(
+      request.user!.id,
+      query.datasetId,
+      query.kind ?? 'records',
+    );
+    response.setHeader(
+      'Content-Type',
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    );
+    response.setHeader('Content-Disposition', `attachment; filename="${fileName}"`);
+    response.setHeader('Content-Length', String(buffer.length));
+    response.send(buffer);
+  }
+
   @Get()
   list(@Req() request: AuthenticatedRequest) {
     return this.insights.listReports(request.user!.id);

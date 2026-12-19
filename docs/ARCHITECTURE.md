@@ -197,7 +197,7 @@ GET    /api/reports/export/csv?datasetId=&kind=records|products|categories|reven
 | 11 | React setup, JSX, functional components, props, styling | Vite + React app, component structure |
 | 12 | Component state, reusable components, external API in React | `useState` forms, reusable Brand/cards, axios calls to backend |
 | 13 | Hooks (useState/useEffect/useMemo/useRef), custom hooks, Context API | `AuthContext`, `useAuth`, effect-based session restore + health check |
-| 14 | Redux, forms/controlled components, React Router | React Router routes; controlled auth forms. Redux: add for dashboard/dataset state in Day 2 if it earns its place (Context covers auth) |
+| 14 | Redux, forms/controlled components, React Router | React Router routes; controlled auth forms. Redux Toolkit store (`frontend/src/store`) holds UI state — accent theme, density, sidebar, toasts — persisted to localStorage; Context covers auth + selected dataset |
 | 15 | Routes/links, frontend↔backend REST, Agile, CI/CD GitHub Actions | Full REST integration, sprint-style phases, `.github/workflows/ci.yml` |
 
 ## Current status

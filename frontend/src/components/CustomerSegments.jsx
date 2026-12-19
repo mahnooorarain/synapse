@@ -1,0 +1,239 @@
+import { useCallback, useEffect, useState } from 'react';
+import { RefreshCw, Users } from 'lucide-react';
+import { Skeleton } from './ui';
+import { getErrorMessage } from '../services/api';
+import { fetchCustomerSegments } from '../services/productService';
+import { formatMoney, formatNumber } from '../utils/format';
+
+/**
+ * Customer segments (Phase B) — rule-based RFM segmentation from
+ * GET /analytics/customers/segments?datasetId=.
+ *
+ * Contract: { method, segments: [{ name, count, revenue, avgSpend, ... }], ... }
+ * with an honest empty result when the dataset has no customer column or no
+ * identifiable customers. This is deterministic rule-based scoring
+ * (Recency / Frequency / Monetary), not machine learning, and is labelled
+ * as such. Optional per-segment fields (description, avgOrders,
+ * avgRecencyDays) are shown only when the backend actually returns them.
+ */
+
+const SEGMENT_COLORS = ['#14B8A6', '#F59E0B', '#38BDF8', '#10B981', '#94A3B8', '#F97316'];
+
+function numberOrNull(value) {
+  if (value === null || value === undefined || Number.isNaN(Number(value))) return null;
+  return Number(value);
+}
+
+/** Normalise one segment, tolerating equivalent field names from the API. */
+function normalizeSegment(raw, index) {
+  if (!raw || typeof raw !== 'object') return null;
+  return {
+    key: `${raw.name || raw.segment || 'segment'}-${index}`,
+    name: raw.name || raw.segment || raw.label || `Segment ${index + 1}`,
+    description: typeof raw.description === 'string' ? raw.description : null,
+    count: numberOrNull(raw.count ?? raw.customerCount ?? raw.customers),
+    revenue: numberOrNull(raw.revenue ?? raw.totalRevenue),
+    avgSpend: numberOrNull(raw.avgSpend ?? raw.averageSpend ?? raw.avgRevenue),
+    avgOrders: numberOrNull(raw.avgOrders ?? raw.averageOrders ?? raw.frequency),
+    avgRecencyDays: numberOrNull(
+      raw.avgRecencyDays ?? raw.averageRecencyDays ?? raw.recencyDays,
+    ),
+  };
+}
+
+export default function CustomerSegments({ datasetId, fmtMoney = formatMoney }) {
+  const [status, setStatus] = useState('idle'); // idle | loading | ready | error
+  const [payload, setPayload] = useState(null);
+  const [error, setError] = useState('');
+
+  const load = useCallback(async () => {
+    if (!datasetId) {
+      setStatus('idle');
+      setPayload(null);
+      return;
+    }
+    setStatus((current) => (current === 'ready' ? current : 'loading'));
+    setError('');
+    try {
+      const data = await fetchCustomerSegments(datasetId);
+      setPayload(data);
+      setStatus('ready');
+    } catch (err) {
+      setError(getErrorMessage(err, 'Could not load customer segments.'));
+      setStatus('error');
+    }
+  }, [datasetId]);
+
+  useEffect(() => { load(); }, [load]);
+
+  if (!datasetId) return null;
+
+  const segments = (Array.isArray(payload?.segments) ? payload.segments : [])
+    .map(normalizeSegment)
+    .filter(Boolean);
+  const totalCustomers = numberOrNull(payload?.totalCustomers)
+    ?? (segments.some((s) => s.count !== null)
+      ? segments.reduce((sum, s) => sum + (s.count || 0), 0)
+      : null);
+  const maxRevenue = Math.max(0, ...segments.map((s) => Math.abs(s.revenue || 0)));
+  const methodLabel = typeof payload?.method === 'string' && payload.method.trim()
+    ? payload.method
+    : 'Rule-based RFM';
+  const note = typeof payload?.note === 'string' ? payload.note : null;
+
+  return (
+    <section className="card-syn p-4 mb-4" aria-label="Customer segments">
+      <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <h2 className="h5 fw-bold mb-0 d-flex align-items-center gap-2">
+          <Users size={18} aria-hidden="true" style={{ color: '#14B8A6' }} />
+          Customer segments
+        </h2>
+        <div className="d-flex align-items-center gap-2 flex-wrap">
+          <span className="chip" title="Deterministic recency, frequency and monetary scoring — not machine learning">
+            {methodLabel} · rule-based, not ML
+          </span>
+          {totalCustomers !== null && totalCustomers > 0 && (
+            <span className="chip">{formatNumber(totalCustomers)} customers segmented</span>
+          )}
+          <button
+            type="button"
+            className="btn btn-ghost-syn btn-sm"
+            onClick={load}
+            disabled={status === 'loading'}
+          >
+            <RefreshCw size={14} className="me-1" aria-hidden="true" />
+            Refresh
+          </button>
+        </div>
+      </div>
+
+      {status === 'loading' && (
+        <div className="row g-3" aria-label="Loading customer segments">
+          {[0, 1, 2].map((i) => (
+            <div className="col-md-4" key={i}>
+              <Skeleton className="skeleton" style={{ height: 118, borderRadius: 16 }} />
+            </div>
+          ))}
+        </div>
+      )}
+
+      {status === 'error' && (
+        <div className="alert-syn-error d-flex align-items-center flex-wrap gap-2" role="alert">
+          <span>{error}</span>
+          <button type="button" className="btn btn-sm btn-ghost-syn ms-3" onClick={load}>
+            Retry
+          </button>
+        </div>
+      )}
+
+      {status === 'ready' && segments.length === 0 && (
+        <p className="text-muted-syn mb-0">
+          {note
+            || 'No customer segments for this dataset. Segmentation needs a mapped '
+              + 'customer column with identifiable customers in the uploaded data.'}
+        </p>
+      )}
+
+      {status === 'ready' && segments.length > 0 && (
+        <>
+          <div className="row g-3">
+            {segments.map((segment, index) => {
+              const color = SEGMENT_COLORS[index % SEGMENT_COLORS.length];
+              const share = totalCustomers > 0 && segment.count !== null
+                ? (segment.count / totalCustomers) * 100
+                : null;
+              const barWidth = maxRevenue > 0 && segment.revenue !== null
+                ? (Math.abs(segment.revenue) / maxRevenue) * 100
+                : 0;
+              return (
+                <div className="col-md-6 col-xl-4" key={segment.key}>
+                  <div
+                    className="p-3 h-100"
+                    style={{
+                      border: '1px solid rgba(148, 163, 184, 0.18)',
+                      borderRadius: 14,
+                      background: 'rgba(148, 163, 184, 0.05)',
+                    }}
+                  >
+                    <div className="d-flex justify-content-between align-items-baseline gap-2 flex-wrap">
+                      <span className="fw-bold">
+                        <span
+                          aria-hidden="true"
+                          style={{
+                            display: 'inline-block', width: 9, height: 9, borderRadius: '50%',
+                            background: color, marginRight: 7,
+                          }}
+                        />
+                        {segment.name}
+                      </span>
+                      <span className="fw-bold">
+                        {segment.count !== null ? formatNumber(segment.count) : '—'}
+                        <span className="text-muted-syn fw-normal" style={{ fontSize: '0.82rem' }}>
+                          {' '}customers
+                          {share !== null ? ` · ${share.toFixed(1)}%` : ''}
+                        </span>
+                      </span>
+                    </div>
+
+                    {segment.description && (
+                      <p className="text-muted-syn mb-2 mt-1" style={{ fontSize: '0.84rem' }}>
+                        {segment.description}
+                      </p>
+                    )}
+
+                    <div
+                      className="progress-track mt-2"
+                      role="progressbar"
+                      aria-valuenow={Math.round(barWidth)}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      aria-label={`${segment.name} revenue relative to the highest-revenue segment`}
+                    >
+                      <div
+                        className="progress-fill"
+                        style={{
+                          width: `${barWidth}%`,
+                          background: `linear-gradient(90deg, ${color}, #38BDF8)`,
+                        }}
+                      />
+                    </div>
+
+                    <div className="d-flex flex-wrap gap-3 mt-2" style={{ fontSize: '0.85rem' }}>
+                      <span>
+                        <span className="text-muted-syn">Revenue </span>
+                        <strong>{segment.revenue !== null ? fmtMoney(segment.revenue) : '—'}</strong>
+                      </span>
+                      <span>
+                        <span className="text-muted-syn">Avg spend </span>
+                        <strong>{segment.avgSpend !== null ? fmtMoney(segment.avgSpend) : '—'}</strong>
+                      </span>
+                      {segment.avgOrders !== null && (
+                        <span>
+                          <span className="text-muted-syn">Avg orders </span>
+                          <strong>{segment.avgOrders.toFixed(1)}</strong>
+                        </span>
+                      )}
+                      {segment.avgRecencyDays !== null && (
+                        <span>
+                          <span className="text-muted-syn">Last order ~</span>
+                          <strong>{Math.round(segment.avgRecencyDays)}d ago</strong>
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          <p className="text-muted-syn mb-0 mt-3" style={{ fontSize: '0.82rem' }}>
+            {note
+              || 'Segments are computed from real recency (days since last order), '
+                + 'frequency (order count) and monetary (total spend) values in this '
+                + 'dataset using fixed rules. Bars show revenue relative to the '
+                + 'highest-revenue segment.'}
+          </p>
+        </>
+      )}
+    </section>
+  );
+}

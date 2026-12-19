@@ -9,6 +9,7 @@ import {
   calculateRevenueSeries,
   calculateTrends,
 } from './analytics-calculations';
+import { calculateCustomerSegments } from './customer-segments';
 import { AnalyticsQueryDto } from './dto/analytics-query.dto';
 
 function addDays(isoDate: string, days: number): string {
@@ -109,6 +110,11 @@ export class AnalyticsService {
   async customers(userId: string, query: AnalyticsQueryDto) {
     const { records } = await this.recordsFor(userId, query);
     return calculateCustomers(records, query.limit ?? 10);
+  }
+
+  async customerSegments(userId: string, query: AnalyticsQueryDto) {
+    const { dataset, records } = await this.recordsFor(userId, query);
+    return { datasetId: dataset.id, ...calculateCustomerSegments(records) };
   }
 
   async trends(userId: string, query: AnalyticsQueryDto) {

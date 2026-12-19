@@ -35,7 +35,8 @@
     "start:dev": "nest start --watch",
     "start:prod": "node dist/main.js",
     "test:smoke": "ts-node scripts/smoke-test.ts",
-    "test:insights": "ts-node scripts/insights-service-smoke.ts"
+    "test:insights": "ts-node scripts/insights-service-smoke.ts",
+    "test:sources": "ts-node scripts/dataset-sources-smoke.ts"
   },
   "version": "0.1.0"
 }

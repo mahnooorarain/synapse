@@ -29,6 +29,12 @@ import {
 } from './entities';
 import { generateForecast } from './forecasting';
 import { GeminiClient } from './gemini.client';
+import {
+  buildExportTable,
+  ExportKind,
+  exportTableToCsv,
+  exportTableToXlsxBuffer,
+} from './report-export';
 import { generateRecommendations } from './recommendations-engine';
 
 @Injectable()
@@ -426,74 +432,24 @@ export class InsightsService {
   async csvExport(
     userId: string,
     datasetId: string,
-    kind: 'records' | 'products' | 'categories' | 'revenue' = 'records',
+    kind: ExportKind = 'records',
   ): Promise<{ fileName: string; csv: string }> {
     const { dataset, records } = await this.ownedRecords(userId, datasetId);
-    const escape = (value: unknown): string => {
-      if (value === null || value === undefined) return '';
-      const text = String(value);
-      return /[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
-    };
-    const toCsv = (headers: string[], rows: unknown[][]) =>
-      [headers.join(','), ...rows.map((row) => row.map(escape).join(','))].join('\n');
-
-    const baseName = dataset.originalFileName.replace(/\.[^.]+$/, '');
-    switch (kind) {
-      case 'products': {
-        const products = calculateProducts(records, 1000);
-        return {
-          fileName: `${baseName}-products.csv`,
-          csv: toCsv(
-            ['product', 'revenue', 'profit', 'cost', 'quantity', 'orders', 'profit_margin_percent'],
-            products.map((p) => [p.name, p.revenue, p.profit, p.cost, p.quantity, p.orders, p.profitMargin]),
-          ),
-        };
-      }
-      case 'categories': {
-        const categories = calculateCategories(records, 1000);
-        return {
-          fileName: `${baseName}-categories.csv`,
-          csv: toCsv(
-            ['category', 'revenue', 'profit', 'cost', 'quantity', 'orders', 'profit_margin_percent'],
-            categories.map((c) => [c.name, c.revenue, c.profit, c.cost, c.quantity, c.orders, c.profitMargin]),
-          ),
-        };
-      }
-      case 'revenue': {
-        const { series } = calculateRevenueSeries(records);
-        return {
-          fileName: `${baseName}-revenue.csv`,
-          csv: toCsv(
-            ['period', 'revenue', 'profit', 'orders'],
-            series.map((point) => [point.period, point.revenue, point.profit, point.orders]),
-          ),
-        };
-      }
-      case 'records':
-      default:
-        return {
-          fileName: `${baseName}-records.csv`,
-          csv: toCsv(
-            [
-              'order_id', 'order_date', 'product', 'category', 'quantity', 'unit_price',
-              'revenue', 'cost', 'profit', 'customer_id', 'region', 'payment_status',
-            ],
-            records.map((record) => [
-              record.orderId,
-              record.orderDate ? String(record.orderDate).slice(0, 10) : null,
-              record.product,
-              record.category,
-              record.quantity,
-              record.unitPrice,
-              record.revenue,
-              record.cost,
-              record.profit,
-              record.customerId,
-              record.region,
-              record.paymentStatus,
-            ]),
-          ),
-        };
-    }
+    const table = buildExportTable(dataset.originalFileName, records, kind);
+    return { fileName: `${table.baseName}-${table.kind}.csv`, csv: exportTableToCsv(table) };
   }
+
+  async xlsxExport(
+    userId: string,
+    datasetId: string,
+    kind: ExportKind = 'records',
+  ): Promise<{ fileName: string; buffer: Buffer }> {
+    const { dataset, records } = await this.ownedRecords(userId, datasetId);
+    const table = buildExportTable(dataset.originalFileName, records, kind);
+    return {
+      fileName: `${table.baseName}-${table.kind}.xlsx`,
+      buffer: exportTableToXlsxBuffer(table),
+    };
+  }
+
 }

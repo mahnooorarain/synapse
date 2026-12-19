@@ -1,20 +1,26 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
+import { Provider } from 'react-redux';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import './styles/index.css';
+// Importing the store applies persisted accent/density to <html> synchronously,
+// before first paint, so there is no theme flash.
+import { store } from './store/index.js';
 import App from './App.jsx';
 import { AuthProvider } from './context/AuthContext.jsx';
 import { DatasetProvider } from './context/DatasetContext.jsx';
 
 createRoot(document.getElementById('root')).render(
   <React.StrictMode>
-    <BrowserRouter>
-      <AuthProvider>
-        <DatasetProvider>
-          <App />
-        </DatasetProvider>
-      </AuthProvider>
-    </BrowserRouter>
+    <Provider store={store}>
+      <BrowserRouter>
+        <AuthProvider>
+          <DatasetProvider>
+            <App />
+          </DatasetProvider>
+        </AuthProvider>
+      </BrowserRouter>
+    </Provider>
   </React.StrictMode>,
 );

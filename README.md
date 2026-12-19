@@ -5,7 +5,7 @@ dashboards, predictive forecasts, anomaly alerts, AI-generated recommendations
 and exportable reports. An AI Data Analyst answers natural-language questions
 using real metrics calculated by the backend — the AI never invents numbers.
 
-**Stack:** React + Vite + Bootstrap 5 + Recharts (frontend) ·
+**Stack:** React + Vite + Bootstrap 5 + Recharts + Redux Toolkit (frontend) ·
 NestJS + TypeORM (backend) · Supabase PostgreSQL (database) ·
 JWT authentication with bcrypt password hashing.
 
@@ -14,7 +14,7 @@ JWT authentication with bcrypt password hashing.
 
 ## Current status (core platform complete)
 
-✅ Monorepo layout, premium dark-navy design system, landing page
+✅ Monorepo layout, professional graphite/teal business design system, landing page
 ✅ Register / login pages with real validation, loading and error states
 ✅ NestJS auth API: `POST /api/auth/register`, `POST /api/auth/login`,
    `GET /api/auth/me`, `GET /api/health`
@@ -45,10 +45,28 @@ JWT authentication with bcrypt password hashing.
    reports with history, CSV downloads (records/products/categories/revenue),
    and a printable report view (Print / Save as PDF).
 
-🔜 Remaining: deployment, private Supabase Storage for original uploaded
-files, notifications/activity log, final polish. (The GitHub repo
-`mahnooorarain/synapse` exists; an integration permission issue with pushing
-is external to this codebase — the code itself is complete locally.)
+✅ Premium interactive UI: graphite/teal-emerald/amber design system with 5 business accent themes
+   (Settings, persisted via Redux Toolkit), collapsible sidebar, Ctrl+K
+   command palette, live API health indicator, toast notifications,
+   animated KPI counters/sparklines, date-range presets, chart/metric
+   toggles, chat-style AI analyst with evidence panel, forecast what-if
+   scenario slider, severity/priority filters + search, data-quality
+   rings, skeleton loading, error/retry and empty states, designed 404.
+   Every control is wired to real data or real UI state — no fake buttons.
+
+✅ Five data-import methods: file upload, paste data (Excel/Sheets TSV/CSV),
+   public Google Sheets link import (server-side, SSRF-guarded), one-click
+   sample dataset, and manual sale entry (create or append), all through the
+   same mapping/quality ingestion pipeline.
+✅ Product features: dashboard live auto-refresh (30s polling, pauses when
+   tab hidden), smart alert rules (revenue-drop % and anomaly severity,
+   evaluated on real analytics), saved dashboard views, Excel (.xlsx)
+   export alongside CSV/PDF, and rule-based RFM customer segmentation
+   (Champions/Loyal/At-risk/New/Regular) from real customer data.
+
+🔜 Remaining: deployment (needs hosting accounts), scheduled email reports, voice
+analyst, team roles/comments, private Supabase Storage for original
+uploaded files, REST API/database connectors, PowerPoint export.
 
 ## Prerequisites
 

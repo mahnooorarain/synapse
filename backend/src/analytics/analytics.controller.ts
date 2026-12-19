@@ -33,6 +33,11 @@ export class AnalyticsController {
     return this.analyticsService.customers(request.user!.id, query);
   }
 
+  @Get('customers/segments')
+  customerSegments(@Req() request: AuthenticatedRequest, @Query() query: AnalyticsQueryDto) {
+    return this.analyticsService.customerSegments(request.user!.id, query);
+  }
+
   @Get('trends')
   trends(@Req() request: AuthenticatedRequest, @Query() query: AnalyticsQueryDto) {
     return this.analyticsService.trends(request.user!.id, query);

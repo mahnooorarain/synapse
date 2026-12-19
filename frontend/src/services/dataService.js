@@ -42,6 +42,58 @@ export async function uploadDataset(file, { workspaceId, mapping, onProgress } =
   return data; // { dataset, columns, mapping, qualitySummary, preview }
 }
 
+function cleanPayload(payload) {
+  return Object.fromEntries(
+    Object.entries(payload).filter(([, value]) => value !== undefined && value !== null && value !== ''),
+  );
+}
+
+/** Paste raw CSV/TSV text. Returns the same shape as uploadDataset. */
+export async function pasteDataset({ name, workspaceId, content, mapping } = {}) {
+  const { data } = await api.post(
+    '/datasets/paste',
+    cleanPayload({ name, workspaceId, content, mapping }),
+    { timeout: 120000 },
+  );
+  return data; // { dataset, columns, mapping, qualitySummary, preview }
+}
+
+/** Import a public ("anyone with the link") Google Sheet by URL. */
+export async function importGoogleSheet({ url, name, workspaceId } = {}) {
+  const { data } = await api.post(
+    '/datasets/google-sheets',
+    cleanPayload({ url, name, workspaceId }),
+    { timeout: 120000 },
+  );
+  return data;
+}
+
+/** Create the built-in sample dataset (demo data, clearly labelled). */
+export async function createSampleDataset({ workspaceId } = {}) {
+  const { data } = await api.post('/datasets/sample', cleanPayload({ workspaceId }), {
+    timeout: 120000,
+  });
+  return data;
+}
+
+/** Create a dataset from manually entered rows. */
+export async function createManualDataset({ name, workspaceId, rows } = {}) {
+  const { data } = await api.post(
+    '/datasets/manual',
+    cleanPayload({ name, workspaceId, rows }),
+    { timeout: 120000 },
+  );
+  return data;
+}
+
+/** Append manually entered rows to an existing dataset. */
+export async function appendManualRows(datasetId, rows) {
+  const { data } = await api.post(`/datasets/${datasetId}/manual-rows`, { rows }, {
+    timeout: 120000,
+  });
+  return data;
+}
+
 export async function deleteDataset(id) {
   const { data } = await api.delete(`/datasets/${id}`);
   return data;
