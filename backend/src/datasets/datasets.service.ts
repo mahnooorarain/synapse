@@ -3,9 +3,11 @@ import {
   BadRequestException,
   Injectable,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, Repository } from 'typeorm';
+import { ActivityService } from '../activity/activity.service';
 import { WorkspacesService } from '../workspaces/workspaces.service';
 import { DataRecord } from './data-record.entity';
 import { Dataset, DatasetStatus } from './dataset.entity';
@@ -43,6 +45,7 @@ export class DatasetsService {
     private readonly recordsRepository: Repository<DataRecord>,
     private readonly workspacesService: WorkspacesService,
     private readonly dataSource: DataSource,
+    @Optional() private readonly activity?: ActivityService,
   ) {}
 
   /**
@@ -59,6 +62,9 @@ export class DatasetsService {
       fileType: string;
       rows: RawRow[];
       mappingOverride?: ColumnMapping;
+      /** Human-readable source for the activity log, e.g. "upload", "paste". */
+      source: string;
+      userEmail?: string;
     },
   ) {
     const workspace = options.workspaceId
@@ -97,6 +103,13 @@ export class DatasetsService {
       return saved;
     });
 
+    await this.activity?.record({
+      userId,
+      userEmail: options.userEmail,
+      action: 'dataset_created',
+      detail: `Imported via ${options.source}: ${dataset.originalFileName} (${dataset.rowCount} rows).`,
+    });
+
     return {
       dataset,
       columns: processed.columns,
@@ -111,6 +124,7 @@ export class DatasetsService {
     file: Express.Multer.File | undefined,
     workspaceId?: string,
     mappingJson?: string,
+    userEmail?: string,
   ) {
     if (!file) throw new BadRequestException('Please choose a CSV or Excel file to upload.');
     if (file.size > MAX_UPLOAD_BYTES) {
@@ -149,6 +163,8 @@ export class DatasetsService {
       fileType: extension,
       rows,
       mappingOverride,
+      source: 'upload',
+      userEmail,
     });
   }
 
@@ -159,6 +175,7 @@ export class DatasetsService {
     name?: string,
     workspaceId?: string,
     mapping?: ColumnMapping | string,
+    userEmail?: string,
   ) {
     let rows: RawRow[];
     let mappingOverride: ColumnMapping | undefined;
@@ -176,6 +193,8 @@ export class DatasetsService {
       fileType: 'paste',
       rows,
       mappingOverride,
+      source: 'paste',
+      userEmail,
     });
   }
 
@@ -190,6 +209,7 @@ export class DatasetsService {
     url: string,
     name?: string,
     workspaceId?: string,
+    userEmail?: string,
   ) {
     let exportUrl: string;
     try {
@@ -222,6 +242,8 @@ export class DatasetsService {
       originalFileName: name?.trim() || 'Google Sheets import',
       fileType: 'sheets',
       rows,
+      source: 'google-sheets',
+      userEmail,
     });
   }
 
@@ -293,7 +315,7 @@ export class DatasetsService {
   }
 
   /** POST /datasets/sample — bundled sample sales data, same pipeline. */
-  async createFromSample(userId: string, workspaceId?: string) {
+  async createFromSample(userId: string, workspaceId?: string, userEmail?: string) {
     let rows: RawRow[];
     try {
       rows = parseDatasetFile(Buffer.from(loadSampleSalesCsv(), 'utf8'), 'sample-sales.csv');
@@ -307,6 +329,8 @@ export class DatasetsService {
       originalFileName: 'Sample sales dataset',
       fileType: 'sample',
       rows,
+      source: 'sample',
+      userEmail,
     });
   }
 
@@ -316,6 +340,7 @@ export class DatasetsService {
     rows: ManualRowInput[],
     name?: string,
     workspaceId?: string,
+    userEmail?: string,
   ) {
     let rawRows: RawRow[];
     try {
@@ -330,6 +355,8 @@ export class DatasetsService {
       originalFileName: name?.trim() || 'Manual entry',
       fileType: 'manual',
       rows: rawRows,
+      source: 'manual',
+      userEmail,
     });
   }
 
@@ -341,7 +368,7 @@ export class DatasetsService {
    * processRows() so rowCount, mapping and qualitySummary stay truthful.
    * Existing records are not rewritten.
    */
-  async appendManualRows(userId: string, datasetId: string, rows: ManualRowInput[]) {
+  async appendManualRows(userId: string, datasetId: string, rows: ManualRowInput[], userEmail?: string) {
     const dataset = await this.getOwned(userId, datasetId);
     const existing = await this.recordsRepository.find({
       where: { datasetId },
@@ -411,6 +438,13 @@ export class DatasetsService {
       return manager.save(Dataset, dataset);
     });
 
+    await this.activity?.record({
+      userId,
+      userEmail,
+      action: 'manual_rows_added',
+      detail: `Added ${newRecords.length} manual row(s) to ${updated.originalFileName} (now ${updated.rowCount} rows).`,
+    });
+
     return {
       dataset: updated,
       columns: processed.columns,
@@ -470,10 +504,20 @@ export class DatasetsService {
     };
   }
 
-  async remove(userId: string, datasetId: string): Promise<{ deleted: true; id: string }> {
-    await this.getOwned(userId, datasetId);
+  async remove(
+    userId: string,
+    datasetId: string,
+    userEmail?: string,
+  ): Promise<{ deleted: true; id: string }> {
+    const dataset = await this.getOwned(userId, datasetId);
     await this.recordsRepository.delete({ datasetId });
     await this.datasetsRepository.delete({ id: datasetId, ownerId: userId });
+    await this.activity?.record({
+      userId,
+      userEmail,
+      action: 'dataset_deleted',
+      detail: `Deleted dataset ${dataset.originalFileName} (${dataset.rowCount} rows).`,
+    });
     return { deleted: true, id: datasetId };
   }
 

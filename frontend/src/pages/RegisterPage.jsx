@@ -1,27 +1,55 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft,
   BarChart3,
-  BrainCircuit,
   Check,
   Circle,
   Eye,
   EyeOff,
-  FileUp,
-  LineChart,
-  TriangleAlert,
+  ShieldCheck,
   UserPlus,
 } from 'lucide-react';
 import {
   Area,
   AreaChart,
+  CartesianGrid,
   ResponsiveContainer,
+  XAxis,
 } from 'recharts';
 import Brand from '../components/Brand';
 import { useAuth } from '../context/AuthContext';
 import { getErrorMessage } from '../services/api';
 import { useToast } from '../hooks/useToast';
+import '../styles/landing.css';
+
+const STRENGTH_LABELS = ['', 'Weak', 'Fair', 'Good', 'Strong'];
+const STRENGTH_WIDTHS = ['0%', '25%', '50%', '75%', '100%'];
+const STRENGTH_COLORS = ['#98A1B3', '#EF6B6B', '#F2B24C', '#4C8DFF', '#3DD6A5'];
+
+function passwordChecks(password) {
+  return [
+    { label: 'At least 8 characters', met: password.length >= 8 },
+    { label: 'Uppercase and lowercase', met: /[a-z]/.test(password) && /[A-Z]/.test(password) },
+    { label: 'A number', met: /\d/.test(password) },
+    { label: 'A symbol', met: /[^A-Za-z0-9]/.test(password) },
+  ];
+}
+
+const ROLE_OPTIONS = [
+  {
+    value: 'admin', label: 'Admin', icon: ShieldCheck,
+    description: 'Full access, including user management and the activity log.',
+  },
+  {
+    value: 'analyst', label: 'Analyst', icon: BarChart3,
+    description: 'Upload data, ask AI, forecast and export reports.',
+  },
+  {
+    value: 'viewer', label: 'Viewer', icon: Eye,
+    description: 'Read-only: view the dashboard, data and reports.',
+  },
+];
 
 // Clearly-labelled SAMPLE series for the decorative preview only.
 const samplePreview = [
@@ -33,78 +61,63 @@ const samplePreview = [
   { month: 'Dec', revenue: 32600 },
 ];
 
-const capabilities = [
-  { icon: FileUp, text: 'Upload CSV or Excel — columns mapped and cleaned automatically' },
-  { icon: BarChart3, text: 'KPI dashboards computed by the backend from your real data' },
-  { icon: BrainCircuit, text: 'AI analyst answers grounded in approved analytics evidence' },
-  { icon: LineChart, text: 'Revenue forecasting with confidence ranges' },
-  { icon: TriangleAlert, text: 'Anomaly detection ranked by severity' },
+const authPoints = [
+  'Upload CSV or Excel, paste rows, or link a Google Sheet',
+  'Forecasts and anomalies from your own numbers',
+  'Reports you can export and share',
 ];
 
 function AuthVisual() {
-  const [active, setActive] = useState(0);
-
-  useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
-    const timer = setInterval(
-      () => setActive((current) => (current + 1) % capabilities.length),
-      3200,
-    );
-    return () => clearInterval(timer);
-  }, []);
-
   return (
-    <aside className="auth-visual" aria-hidden="true">
-      <div className="position-relative" style={{ zIndex: 1 }}>
+    <aside className="ln-auth-visual">
+      <div className="ln-auth-visual-inner">
         <Brand />
-        <div className="text-muted-syn mt-5" style={{ fontSize: '0.68rem', fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase' }}>
-          Business intelligence workspace
-        </div>
-        <h2 className="fw-bold mt-2 mb-3" style={{ fontSize: 'clamp(1.7rem, 2.6vw, 2.2rem)', lineHeight: 1.15, letterSpacing: '-0.02em' }}>
-          Start with a spreadsheet. <span className="hero-accent">Leave with a strategy.</span>
-        </h2>
-        <p className="text-muted-syn" style={{ maxWidth: 440 }}>
-          Create your workspace, upload a sales file, and SYNAPSE builds the
-          dashboard, forecast and recommendations for you.
-        </p>
-
-        <ul className="list-unstyled mt-4 mb-0 d-grid gap-2">
-          {capabilities.map(({ icon: Icon, text }, index) => (
-            <li
-              key={text}
-              className={`auth-capability${index === active ? ' is-active' : ''}`}
-            >
-              <span className="icon-chip" style={{ width: 34, height: 34, flex: '0 0 auto' }}>
-                <Icon size={17} />
-              </span>
-              <span style={{ fontSize: '0.95rem' }}>{text}</span>
-              {index === active && <Check size={16} className="ms-auto" style={{ color: '#F59E0B' }} />}
-            </li>
-          ))}
-        </ul>
-
-        <div className="glass-syn p-3 mt-5" style={{ maxWidth: 460 }}>
-          <div className="d-flex justify-content-between align-items-center mb-2">
-            <span className="text-muted-syn d-inline-flex align-items-center gap-2" style={{ fontSize: '0.82rem' }}>
-              <span style={{ width: 16, height: 3, borderRadius: 2, background: '#14B8A6', display: 'inline-block' }} />
-              Revenue trend
-            </span>
-            <span className="sample-tag">Sample preview</span>
+        <p className="ln-auth-visual-title">Start with a spreadsheet. Leave with a strategy.</p>
+        <div className="ln-auth-preview">
+          <div className="ln-mini-head">
+            <span>Revenue</span>
+            <span className="ln-sample-tag">Sample preview</span>
           </div>
-          <div style={{ width: '100%', height: 120 }}>
+          <div className="ln-auth-kpis" aria-hidden="true">
+            <div>
+              <div className="ln-auth-kpi-label">Revenue</div>
+              <div className="ln-auth-kpi-value">
+                $32,600<span className="ln-kpi-delta">+12.8%</span>
+              </div>
+            </div>
+            <div>
+              <div className="ln-auth-kpi-label">Orders</div>
+              <div className="ln-auth-kpi-value">
+                1,284<span className="ln-kpi-delta">+8.4%</span>
+              </div>
+            </div>
+          </div>
+          <div className="ln-auth-chart" aria-hidden="true">
             <ResponsiveContainer>
               <AreaChart data={samplePreview} margin={{ top: 4, right: 4, bottom: 0, left: 4 }}>
                 <defs>
-                  <linearGradient id="auth-register-rev" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#14B8A6" stopOpacity={0.38} />
-                    <stop offset="100%" stopColor="#14B8A6" stopOpacity={0.03} />
+                  <linearGradient id="ln-auth-register-rev" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#4C8DFF" stopOpacity={0.3} />
+                    <stop offset="100%" stopColor="#22C7D6" stopOpacity={0.02} />
+                  </linearGradient>
+                  <linearGradient id="ln-auth-register-stroke" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stopColor="#4C8DFF" />
+                    <stop offset="100%" stopColor="#22C7D6" />
                   </linearGradient>
                 </defs>
+                <CartesianGrid stroke="rgba(38,45,61,0.9)" vertical={false} />
+                <XAxis
+                  dataKey="month"
+                  stroke="rgba(232,235,242,0.5)"
+                  tickLine={false}
+                  axisLine={false}
+                  tick={{ fontSize: 12 }}
+                />
                 <Area
                   type="monotone"
                   dataKey="revenue"
-                  stroke="#14B8A6"
-                  fill="url(#auth-register-rev)"
+                  stroke="url(#ln-auth-register-stroke)"
+                  fill="url(#ln-auth-register-rev)"
                   strokeWidth={2}
                   isAnimationActive={false}
                 />
@@ -112,35 +125,23 @@ function AuthVisual() {
             </ResponsiveContainer>
           </div>
         </div>
+        <ul className="ln-auth-points">
+          {authPoints.map((point) => (
+            <li key={point}>
+              <Check size={16} aria-hidden="true" /> {point}
+            </li>
+          ))}
+        </ul>
       </div>
     </aside>
   );
 }
 
-/**
- * Advisory password strength (client-side only — the enforced rule stays
- * "at least 8 characters", exactly as before). Level 0–4 counts how many
- * of length / mixed case / digit / symbol are satisfied.
- */
-function passwordChecks(password) {
-  return [
-    { label: 'At least 8 characters', met: password.length >= 8 },
-    { label: 'Upper and lower case letters', met: /[a-z]/.test(password) && /[A-Z]/.test(password) },
-    { label: 'At least one number', met: /\d/.test(password) },
-    { label: 'At least one symbol (e.g. ! @ #)', met: /[^A-Za-z0-9]/.test(password) },
-  ];
-}
-
-const STRENGTH_LABELS = ['', 'Weak', 'Fair', 'Good', 'Strong'];
-// Meter colours by level: slate (empty) -> amber -> teal -> emerald.
-const STRENGTH_COLORS = ['#475569', '#F59E0B', '#F59E0B', '#14B8A6', '#10B981'];
-const STRENGTH_WIDTHS = ['6%', '25%', '50%', '75%', '100%'];
-
 export default function RegisterPage() {
   const { register } = useAuth();
   const navigate = useNavigate();
   const toast = useToast();
-  const [form, setForm] = useState({ name: '', email: '', password: '', confirmPassword: '' });
+  const [form, setForm] = useState({ name: '', email: '', password: '', confirmPassword: '', role: 'analyst' });
   const [errors, setErrors] = useState({});
   const [serverError, setServerError] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -176,6 +177,7 @@ export default function RegisterPage() {
         name: form.name.trim(),
         email: form.email.trim(),
         password: form.password,
+        role: form.role,
       });
       const firstName = authUser?.name?.trim().split(/\s+/)[0];
       toast.success(
@@ -192,23 +194,22 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="auth-wrap page-enter" style={{ padding: 0 }}>
-      <div className="auth-split">
+    <div className="ln-auth">
+      <div className="ln-auth-split">
         <AuthVisual />
 
-        <main className="auth-form-side">
-          <div className="auth-form-inner">
-            <div className="d-flex align-items-center justify-content-between mb-4">
+        <main className="ln-auth-form-side">
+          <div className="ln-auth-form-inner">
+            <div className="ln-auth-topbar">
               <span className="d-lg-none"><Brand /></span>
-              <Link to="/" className="link-arrow text-muted-syn ms-auto">
-                <ArrowLeft size={16} /> Back to home
+              <Link to="/" className="ln-auth-back">
+                <ArrowLeft size={16} aria-hidden="true" /> Back to home
               </Link>
             </div>
 
-            <div className="card-syn auth-card">
-              <span className="eyebrow">Get started</span>
-              <h1 className="h3 fw-bold mt-2">Create your account</h1>
-              <p className="text-muted-syn">Start turning business data into decisions.</p>
+            <div className="ln-auth-card">
+              <h1>Create your account</h1>
+              <p className="ln-auth-lead">Create your workspace and bring your first dataset.</p>
 
               {serverError && <div className="alert-syn-error mb-3" role="alert">{serverError}</div>}
 
@@ -218,11 +219,12 @@ export default function RegisterPage() {
                   <input
                     id="name" name="name" type="text" autoComplete="name"
                     aria-invalid={Boolean(errors.name)}
+                    aria-describedby={errors.name ? 'name-error' : undefined}
                     className={`form-control form-control-syn ${errors.name ? 'is-invalid' : ''}`}
                     placeholder="Your name"
                     value={form.name} onChange={update('name')}
                   />
-                  {errors.name && <div className="invalid-feedback d-block">{errors.name}</div>}
+                  {errors.name && <div id="name-error" className="invalid-feedback d-block">{errors.name}</div>}
                 </div>
 
                 <div className="mb-3">
@@ -230,11 +232,12 @@ export default function RegisterPage() {
                   <input
                     id="email" name="email" type="email" autoComplete="email"
                     aria-invalid={Boolean(errors.email)}
+                    aria-describedby={errors.email ? 'email-error' : undefined}
                     className={`form-control form-control-syn ${errors.email ? 'is-invalid' : ''}`}
                     placeholder="you@company.com"
                     value={form.email} onChange={update('email')}
                   />
-                  {errors.email && <div className="invalid-feedback d-block">{errors.email}</div>}
+                  {errors.email && <div id="email-error" className="invalid-feedback d-block">{errors.email}</div>}
                 </div>
 
                 <div className="mb-3">
@@ -243,7 +246,7 @@ export default function RegisterPage() {
                     <input
                       id="password" name="password" type={showPassword ? 'text' : 'password'} autoComplete="new-password"
                       aria-invalid={Boolean(errors.password)}
-                      aria-describedby="password-strength"
+                      aria-describedby={errors.password ? 'password-error password-strength' : 'password-strength'}
                       className={`form-control form-control-syn ${errors.password ? 'is-invalid' : ''}`}
                       placeholder="At least 8 characters"
                       value={form.password} onChange={update('password')}
@@ -257,9 +260,9 @@ export default function RegisterPage() {
                       {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
                     </button>
                   </div>
-                  {errors.password && <div className="invalid-feedback d-block">{errors.password}</div>}
+                  {errors.password && <div id="password-error" className="invalid-feedback d-block">{errors.password}</div>}
 
-                  <div id="password-strength" className="mt-2">
+                  <div id="password-strength" className="ln-strength">
                     <div
                       className="strength-meter"
                       role="meter"
@@ -278,29 +281,21 @@ export default function RegisterPage() {
                         }}
                       />
                     </div>
-                    <div className="d-flex justify-content-between align-items-center mt-1">
-                      <span className="text-muted-syn" style={{ fontSize: '0.8rem' }}>
+                    <div className="ln-strength-meta">
+                      <span>
                         {form.password
                           ? `Strength: ${STRENGTH_LABELS[strengthLevel]}`
-                          : 'Use 8+ characters with mixed case, a number and a symbol.'}
+                          : '8+ characters.'}
                       </span>
-                      <span className="text-muted-syn" style={{ fontSize: '0.8rem' }}>
-                        {strengthLevel}/4
-                      </span>
+                      <span>{strengthLevel}/4</span>
                     </div>
-                    <ul className="list-unstyled row row-cols-1 row-cols-sm-2 g-1 mt-1 mb-0">
+                    <ul className="ln-checks">
                       {checks.map((check) => (
-                        <li
-                          key={check.label}
-                          className="d-flex align-items-center gap-2"
-                          style={{
-                            fontSize: '0.82rem',
-                            color: check.met ? '#10B981' : undefined,
-                            transition: 'color 0.25s ease',
-                          }}
-                        >
-                          {check.met ? <Check size={15} /> : <Circle size={13} className="text-muted-syn" />}
-                          <span className={check.met ? '' : 'text-muted-syn'}>{check.label}</span>
+                        <li key={check.label} className={check.met ? 'is-met' : ''}>
+                          {check.met
+                            ? <Check size={15} aria-hidden="true" />
+                            : <Circle size={13} aria-hidden="true" />}
+                          <span>{check.label}</span>
                         </li>
                       ))}
                     </ul>
@@ -312,39 +307,70 @@ export default function RegisterPage() {
                   <input
                     id="confirmPassword" name="confirmPassword" type={showPassword ? 'text' : 'password'} autoComplete="new-password"
                     aria-invalid={Boolean(errors.confirmPassword)}
+                    aria-describedby={errors.confirmPassword ? 'confirm-password-error' : undefined}
                     className={`form-control form-control-syn ${errors.confirmPassword ? 'is-invalid' : ''}`}
                     placeholder="Repeat your password"
                     value={form.confirmPassword} onChange={update('confirmPassword')}
                   />
                   {errors.confirmPassword && (
-                    <div className="invalid-feedback d-block">{errors.confirmPassword}</div>
+                    <div id="confirm-password-error" className="invalid-feedback d-block">{errors.confirmPassword}</div>
                   )}
                   {!errors.confirmPassword
                     && form.confirmPassword
                     && form.confirmPassword === form.password && (
-                      <div className="d-flex align-items-center gap-1 mt-1" style={{ fontSize: '0.82rem', color: '#10B981' }}>
-                        <Check size={15} /> Passwords match
+                      <div className="ln-match">
+                        <Check size={15} aria-hidden="true" /> Passwords match
                       </div>
                     )}
                 </div>
 
-                <button type="submit" className="btn btn-syn w-100" disabled={submitting}>
+                <fieldset className="mb-4">
+                  <legend className="form-label">Role</legend>
+                  <div className="ln-roles" role="radiogroup" aria-label="Account role">
+                    {ROLE_OPTIONS.map(({ value, label, icon: Icon, description }) => {
+                      const selected = form.role === value;
+                      return (
+                        <label
+                          key={value}
+                          className={`ln-role${selected ? ' is-selected' : ''}`}
+                        >
+                          <input
+                            type="radio"
+                            name="role"
+                            value={value}
+                            checked={selected}
+                            onChange={update('role')}
+                          />
+                          <span>
+                            <span className="ln-role-name">
+                              <Icon size={16} aria-hidden="true" />
+                              {label}
+                            </span>
+                            <span className="ln-role-desc">{description}</span>
+                          </span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                </fieldset>
+
+                <button type="submit" className="ln-btn ln-btn-primary ln-btn-lg ln-auth-submit" disabled={submitting}>
                   {submitting ? (
-                    <><span className="spinner-border spinner-border-sm me-2" aria-hidden="true" />Creating account…</>
+                    <><span className="spinner-border spinner-border-sm" aria-hidden="true" />Creating account…</>
                   ) : (
-                    <><UserPlus size={18} className="me-2" />Create account</>
+                    <><UserPlus size={18} />Create account</>
                   )}
                 </button>
               </form>
 
-              <div className="glass-divider my-4" />
-              <p className="text-muted-syn text-center mb-0">
+              <div className="ln-auth-divider" />
+              <p className="ln-auth-switch">
                 Already have an account? <Link to="/login">Log in</Link>
               </p>
             </div>
 
-            <p className="text-muted-syn text-center mt-3 mb-0" style={{ fontSize: '0.85rem' }}>
-              Passwords are bcrypt-hashed; your datasets stay private to your account.
+            <p className="ln-auth-note">
+              <ShieldCheck size={16} aria-hidden="true" /> Your datasets stay in your private workspace.
             </p>
           </div>
         </main>

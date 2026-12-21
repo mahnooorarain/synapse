@@ -2,25 +2,16 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ChevronDown, RefreshCw, Search, ShieldCheck, X } from 'lucide-react';
 import AppShell from '../components/AppShell';
 import { DatasetPicker, NoDatasetEmptyState } from '../components/DatasetPicker';
-import { AnimatedNumber, EmptyState, Reveal, Skeleton, SpotlightCard } from '../components/ui';
+import { EmptyState, Skeleton } from '../components/ui';
 import { useDatasets } from '../context/DatasetContext';
 import { useToast } from '../hooks/useToast';
 import { getErrorMessage } from '../services/api';
 import { fetchAnomalies } from '../services/insightsService';
 import { formatNumber } from '../utils/format';
+import WhatsAppShareButton from '../components/WhatsAppShareButton';
+import '../styles/inner-pages.css';
 
 const SEVERITIES = ['critical', 'high', 'medium', 'low'];
-// Visual scale only: position of the severity level itself (critical = full bar).
-const SEVERITY_SCALE = { critical: 100, high: 75, medium: 50, low: 25 };
-const SEVERITY_COLORS = {
-  critical: '#F87171', high: '#F97316', medium: '#F59E0B', low: '#38BDF8',
-};
-
-function severityBadgeStyle(level) {
-  const color = SEVERITY_COLORS[level] || SEVERITY_COLORS.low;
-  return { color, background: `${color}1F`, border: `1px solid ${color}73` };
-}
-
 function useNotify() {
   const toastApi = useToast();
   return useCallback((message, type = 'success') => {
@@ -35,16 +26,43 @@ function useNotify() {
 }
 
 function prettyMetric(metric) {
-  return String(metric || '')
-    .replace(/_/g, ' ')
-    .replace(/\b\w/g, (letter) => letter.toUpperCase());
+  const words = String(metric || '')
+    .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+    .replace(/[_-]+/g, ' ')
+    .trim()
+    .toLowerCase();
+  return words ? words.charAt(0).toUpperCase() + words.slice(1) : '';
+}
+
+/** Locale number, at most 2 decimal places. */
+function fmtValue(value) {
+  if (value === null || value === undefined || value === '' || Number.isNaN(Number(value))) return '—';
+  return new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(Number(value));
+}
+
+const TABULAR = { fontVariantNumeric: 'tabular-nums' };
+
+function anomalyShareText(anomaly, datasetName) {
+  const has = (value) => value !== undefined && value !== null && value !== '';
+  return [
+    'SYNAPSE anomaly',
+    datasetName ? `Dataset: ${datasetName}` : null,
+    anomaly.metric ? `Metric: ${prettyMetric(anomaly.metric)}` : null,
+    anomaly.severity ? `Severity: ${anomaly.severity}` : null,
+    anomaly.period ? `Period: ${anomaly.period}` : null,
+    has(anomaly.observedValue) ? `Observed: ${fmtValue(anomaly.observedValue)}` : null,
+    has(anomaly.expectedLow) && has(anomaly.expectedHigh)
+      ? `Expected: ${fmtValue(anomaly.expectedLow)} to ${fmtValue(anomaly.expectedHigh)}`
+      : null,
+    anomaly.explanation ? `Evidence: ${anomaly.explanation}` : null,
+  ].filter(Boolean).join('\n');
 }
 
 function SeverityBadge({ severity }) {
   const level = SEVERITIES.includes(severity) ? severity : 'low';
   return (
-    <span className={`severity-badge ${level} text-capitalize`} style={severityBadgeStyle(level)}>
-      {severity || 'low'}
+    <span className="severity-badge status-pill">
+      {level.charAt(0).toUpperCase() + level.slice(1)}
     </span>
   );
 }
@@ -52,12 +70,12 @@ function SeverityBadge({ severity }) {
 function AnomalyDetail({ anomaly }) {
   const rows = [
     ['Period', anomaly.period],
-    ['Observed value', formatNumber(anomaly.observedValue)],
-    ['Expected range', `${formatNumber(anomaly.expectedLow)} to ${formatNumber(anomaly.expectedHigh)}`],
-    ['Baseline (median)', formatNumber(anomaly.baseline)],
-    ['Detection method', anomaly.method],
+    ['Observed value', fmtValue(anomaly.observedValue)],
+    ['Expected range', `${fmtValue(anomaly.expectedLow)} to ${fmtValue(anomaly.expectedHigh)}`],
+    ['Baseline', fmtValue(anomaly.baseline)],
+    ['Method', anomaly.method],
     ...(anomaly.zScore !== null && anomaly.zScore !== undefined
-      ? [['Z-score', anomaly.zScore]] : []),
+      ? [['Z-score', fmtValue(anomaly.zScore)]] : []),
     ...(anomaly.product ? [['Product', anomaly.product]] : []),
     ...(anomaly.category ? [['Category', anomaly.category]] : []),
   ];
@@ -68,17 +86,16 @@ function AnomalyDetail({ anomaly }) {
         {rows.map(([label, value]) => (
           <div key={label} className="col-6 col-md-4">
             <div className="kpi-label">{label}</div>
-            <div className="fw-semibold">{value ?? '—'}</div>
+            <div className="fw-semibold" style={TABULAR}>{value ?? '—'}</div>
           </div>
         ))}
       </div>
-      {anomaly.explanation && <p className="text-muted-syn mt-3 mb-0">{anomaly.explanation}</p>}
     </div>
   );
 }
 
 export default function AnomaliesPage() {
-  const { datasets, selectedDatasetId } = useDatasets();
+  const { datasets, selectedDataset, selectedDatasetId } = useDatasets();
   const notify = useNotify();
   const [anomalies, setAnomalies] = useState([]);
   const [total, setTotal] = useState(0);
@@ -153,10 +170,9 @@ export default function AnomaliesPage() {
 
   return (
     <AppShell
-      title="Anomaly Detection"
-      subtitle="Statistical outliers (z-score and IQR) in revenue, quantity, refunds, and product-day sales."
+      title="Anomalies"
     >
-      <div className="page-enter">
+      <div className="page-enter syn-inner syn-page-anomalies">
         <DatasetPicker />
         <NoDatasetEmptyState />
         {error && <div className="alert-syn-error mb-4 d-flex align-items-center flex-wrap gap-2" role="alert"><span>{error}</span><button type="button" className="btn btn-sm btn-ghost-syn ms-3" onClick={() => load()}>Retry</button></div>}
@@ -165,44 +181,25 @@ export default function AnomaliesPage() {
           <>
             <div className="row g-3 mb-4">
               <div className="col-6 col-lg">
-                <SpotlightCard className="kpi-card p-3 h-100">
-                  <div className="eyebrow">Total anomalies</div>
-                  <div className="h4 fw-bold mb-0 mt-1">
-                    <AnimatedNumber value={total} format={formatNumber} />
-                  </div>
-                </SpotlightCard>
+                <div className="kpi-card premium-card p-3 h-100">
+                  <div className="syn-label">Total anomalies</div>
+                  <div className="h3 fw-bold mb-0 mt-1" style={TABULAR}>{formatNumber(total)}</div>
+                </div>
               </div>
               {SEVERITIES.map((level) => (
                 <div key={level} className="col-6 col-lg">
-                  <SpotlightCard className="kpi-card p-3 h-100">
+                  <div className="kpi-card premium-card p-3 h-100">
                     <div className="d-flex align-items-center justify-content-between gap-2">
-                      <span className="eyebrow text-capitalize">{level}</span>
+                      <span className="syn-label">{level.charAt(0).toUpperCase() + level.slice(1)}</span>
                       <SeverityBadge severity={level} />
                     </div>
-                    <div className="h4 fw-bold mb-2 mt-1">
-                      <AnimatedNumber value={counts[level]} format={formatNumber} />
-                    </div>
-                    <div
-                      className={`severity-bar ${level}`}
-                      role="img"
-                      aria-label={`${level} severity level`}
-                      style={{
-                        '--severity-level': `${SEVERITY_SCALE[level]}%`,
-                        background: 'rgba(148,163,184,0.14)',
-                      }}
-                    >
-                      <span
-                        className="d-block"
-                        style={{ width: `${SEVERITY_SCALE[level]}%`, background: SEVERITY_COLORS[level] }}
-                      />
-                    </div>
-                  </SpotlightCard>
+                    <div className="h3 fw-bold mb-0 mt-1" style={TABULAR}>{formatNumber(counts[level])}</div>
+                  </div>
                 </div>
               ))}
             </div>
 
-            <Reveal>
-              <div className="card-syn p-3 mb-4 no-print">
+            <div className="card-syn premium-card p-3 mb-4 no-print">
                 <div className="d-flex flex-wrap gap-2 mb-3" role="group" aria-label="Filter by severity">
                   <button
                     type="button"
@@ -216,11 +213,11 @@ export default function AnomaliesPage() {
                     <button
                       key={level}
                       type="button"
-                      className={`filter-chip text-capitalize ${severity === level ? 'active' : ''}`}
+                      className={`filter-chip ${severity === level ? 'active' : ''}`}
                       aria-pressed={severity === level}
                       onClick={() => setSeverity(severity === level ? '' : level)}
                     >
-                      {level} ({formatNumber(counts[level])})
+                      {level.charAt(0).toUpperCase() + level.slice(1)} ({formatNumber(counts[level])})
                     </button>
                   ))}
                 </div>
@@ -233,7 +230,7 @@ export default function AnomaliesPage() {
                         id="anomaly-search"
                         type="search"
                         className="form-control form-control-syn"
-                        placeholder="Search metric, product, explanation…"
+                        placeholder="Search…"
                         value={search}
                         onChange={(event) => setSearch(event.target.value)}
                       />
@@ -258,7 +255,7 @@ export default function AnomaliesPage() {
                       {loading
                         ? <span className="spinner-border spinner-border-sm me-2" role="status" />
                         : <RefreshCw size={16} className="me-2" />}
-                      Re-run detection
+                      Re-run
                     </button>
                     <span className="text-muted-syn">
                       {loading
@@ -267,8 +264,7 @@ export default function AnomaliesPage() {
                     </span>
                   </div>
                 </div>
-              </div>
-            </Reveal>
+            </div>
 
             {loading && anomalies.length === 0 && (
               <div className="row g-3" aria-label="Running anomaly detection">
@@ -283,8 +279,8 @@ export default function AnomaliesPage() {
                   icon={ShieldCheck}
                   title={total === 0 ? 'No anomalies detected' : 'No anomalies match'}
                   message={total === 0
-                    ? 'No statistical anomalies were detected in this dataset.'
-                    : 'No anomalies match the current severity, metric, or search filters.'}
+                    ? 'Nothing unusual found.'
+                    : 'Try different filters.'}
                   action={filtersActive ? (
                     <button type="button" className="btn btn-ghost-syn" onClick={clearFilters}>
                       <X size={15} className="me-1" />Clear filters
@@ -293,65 +289,68 @@ export default function AnomaliesPage() {
               />
             )}
 
-            <div className="row g-3">
-              {visible.map((anomaly, index) => {
-                const expanded = expandedId === anomaly.id;
-                const level = SEVERITIES.includes(anomaly.severity) ? anomaly.severity : 'low';
-                return (
-                  <div key={anomaly.id} className="col-lg-6">
-                    <Reveal delay={Math.min(index, 6) * 50} className="h-100">
-                      <SpotlightCard className="card-syn p-3 h-100">
+            {visible.length > 0 && (
+              <div className="card-syn premium-card px-3">
+                {visible.map((anomaly, index) => {
+                  const expanded = expandedId === anomaly.id;
+                  return (
+                    <div
+                      key={anomaly.id}
+                      className="py-3"
+                      style={index > 0 ? { borderTop: '1px solid rgba(148,163,184,0.16)' } : undefined}
+                    >
+                      <div className="d-flex flex-wrap align-items-start gap-2">
                         <button
                           type="button"
-                          className="btn p-0 text-start w-100"
-                          style={{ color: 'inherit' }}
+                          className="btn p-0 text-start flex-grow-1"
+                          style={{ color: 'inherit', minWidth: 220 }}
                           aria-expanded={expanded}
                           onClick={() => setExpandedId(expanded ? null : anomaly.id)}
                         >
-                          <div className="d-flex flex-wrap align-items-center gap-2 mb-2">
+                          <span className="d-flex flex-wrap align-items-center gap-2">
                             <SeverityBadge severity={anomaly.severity} />
                             <span className="fw-semibold">{prettyMetric(anomaly.metric)}</span>
-                            <span className="text-muted-syn">{anomaly.period}</span>
+                            {anomaly.period && <span className="text-muted-syn">{anomaly.period}</span>}
                             {anomaly.product && <span className="text-muted-syn">· {anomaly.product}</span>}
                             <ChevronDown
-                              size={17}
-                              className="ms-auto"
-                              style={{
-                                transform: expanded ? 'rotate(180deg)' : 'none',
-                                transition: 'transform 0.2s ease',
-                              }}
+                              size={16}
+                              className="ms-auto text-muted-syn"
+                              style={{ transform: expanded ? 'rotate(180deg)' : 'none' }}
                             />
-                          </div>
-                          <div
-                            className={`severity-bar ${level} mb-2`}
-                            role="img"
-                            aria-label={`${level} severity level`}
-                            style={{ background: 'rgba(148,163,184,0.14)' }}
-                          >
-                            <span
-                              className="d-block"
-                              style={{ width: `${SEVERITY_SCALE[level]}%`, background: SEVERITY_COLORS[level] }}
-                            />
-                          </div>
-                          <div>
-                            Observed <strong>{formatNumber(anomaly.observedValue)}</strong>
+                          </span>
+                          <span className="d-block mt-1" style={TABULAR}>
+                            Observed <strong>{fmtValue(anomaly.observedValue)}</strong>
                             <span className="text-muted-syn">
-                              {' '}· expected {formatNumber(anomaly.expectedLow)} to{' '}
-                              {formatNumber(anomaly.expectedHigh)}
+                              {' '}· expected {fmtValue(anomaly.expectedLow)} to {fmtValue(anomaly.expectedHigh)}
                               {anomaly.method ? ` · ${anomaly.method}` : ''}
                             </span>
-                          </div>
-                          <span className="text-muted-syn" style={{ fontSize: '0.82rem' }}>
-                            {expanded ? 'Hide details' : 'Show expected range, method & explanation'}
                           </span>
+                          {anomaly.explanation && (
+                            <span
+                              className="d-block text-muted-syn mt-1"
+                              style={{
+                                fontSize: '0.88rem',
+                                display: '-webkit-box',
+                                WebkitLineClamp: expanded ? 'unset' : 2,
+                                WebkitBoxOrient: 'vertical',
+                                overflow: 'hidden',
+                              }}
+                            >
+                              {anomaly.explanation}
+                            </span>
+                          )}
                         </button>
-                        {expanded && <AnomalyDetail anomaly={anomaly} />}
-                      </SpotlightCard>
-                    </Reveal>
-                  </div>
-                );
-              })}
-            </div>
+                        <WhatsAppShareButton
+                          className="btn btn-sm btn-ghost-syn d-inline-flex align-items-center gap-1"
+                          text={anomalyShareText(anomaly, selectedDataset?.originalFileName)}
+                        />
+                      </div>
+                      {expanded && <AnomalyDetail anomaly={anomaly} />}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </>
         )}
       </div>

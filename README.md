@@ -45,7 +45,9 @@ JWT authentication with bcrypt password hashing.
    reports with history, CSV downloads (records/products/categories/revenue),
    and a printable report view (Print / Save as PDF).
 
-✅ Premium interactive UI: graphite/teal-emerald/amber design system with 5 business accent themes
+✅ Premium interactive UI: dark slate-navy + cyan/aqua + subtle gold design system
+   (template-inspired patterns — Mosaic-style dashboard, Lumen-style landing —
+   implemented from scratch in Bootstrap/CSS, no template code) with 5 ocean accent themes
    (Settings, persisted via Redux Toolkit), collapsible sidebar, Ctrl+K
    command palette, live API health indicator, toast notifications,
    animated KPI counters/sparklines, date-range presets, chart/metric
@@ -64,8 +66,22 @@ JWT authentication with bcrypt password hashing.
    export alongside CSV/PDF, and rule-based RFM customer segmentation
    (Champions/Loyal/At-risk/New/Regular) from real customer data.
 
+✅ Roles & activity: Admin / Analyst / Viewer with backend permission guards
+   (role re-read from the database on every guarded request), role selection
+   at registration, Admin user-management page, and an activity log
+   (login, dataset import/delete, report generate/export, role changes).
+   AI answers stream word by word over SSE with the same grounded evidence.
+   Bootstrap: the first account ever created becomes Admin; if no Admin
+   exists yet, a signed-in user can claim Admin once from Settings.
+
+✅ WhatsApp sharing: smart alerts, anomalies, recommendations, AI insights
+   and report summaries can be shared to WhatsApp via wa.me deep links with
+   a prefilled message (set your number with country code in Settings).
+   This opens WhatsApp and the user presses send — automatic sending would
+   require the WhatsApp Business API, which is not connected.
+
 🔜 Remaining: deployment (needs hosting accounts), scheduled email reports, voice
-analyst, team roles/comments, private Supabase Storage for original
+analyst, comments, private Supabase Storage for original
 uploaded files, REST API/database connectors, PowerPoint export.
 
 ## Prerequisites

@@ -1,8 +1,8 @@
-import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { fetchCurrentUser, loginRequest, registerRequest } from '../services/authService';
+import { TOKEN_KEY } from '../services/api';
 
 const AuthContext = createContext(null);
-const TOKEN_KEY = 'synapse_token';
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
@@ -42,11 +42,32 @@ export function AuthProvider({ children }) {
     setUser(null);
   }, []);
 
-  return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout }}>
-      {children}
-    </AuthContext.Provider>
-  );
+  // Re-read /auth/me (e.g. after claiming admin or a role change) so the
+  // role shown across the app is always the server's current one.
+  const refreshUser = useCallback(async () => {
+    const fresh = await fetchCurrentUser();
+    setUser(fresh);
+    return fresh;
+  }, []);
+
+  const value = useMemo(() => {
+    const role = String(user?.role || '').toLowerCase() || null;
+    return {
+      user,
+      loading,
+      login,
+      register,
+      logout,
+      refreshUser,
+      role,
+      isAdmin: role === 'admin',
+      // Admins and analysts may create/change data; viewers are read-only.
+      canEdit: role === 'admin' || role === 'analyst',
+      isViewer: role === 'viewer',
+    };
+  }, [user, loading, login, register, logout, refreshUser]);
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth() {

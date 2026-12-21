@@ -1,6 +1,7 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { ActivityService } from '../activity/activity.service';
 import { AnalyticsService } from '../analytics/analytics.service';
 import {
   calculateCategories,
@@ -55,6 +56,7 @@ export class InsightsService {
     private readonly recommendationsRepo: Repository<Recommendation>,
     @InjectRepository(Report)
     private readonly reportsRepo: Repository<Report>,
+    @Optional() private readonly activity?: ActivityService,
   ) {}
 
   private async ownedRecords(userId: string, datasetId: string) {
@@ -326,7 +328,7 @@ export class InsightsService {
 
   // ---------------- Reports ----------------
 
-  async generateReport(userId: string, datasetId: string, type: ReportType) {
+  async generateReport(userId: string, datasetId: string, type: ReportType, userEmail?: string) {
     const { dataset, records } = await this.ownedRecords(userId, datasetId);
     const overview = calculateOverview(records);
     const revenue = calculateRevenueSeries(records);
@@ -405,6 +407,12 @@ export class InsightsService {
         summary,
       }),
     );
+    await this.activity?.record({
+      userId,
+      userEmail,
+      action: 'report_generated',
+      detail: `Generated ${type} report for ${dataset.originalFileName}.`,
+    });
     return report;
   }
 
@@ -433,9 +441,16 @@ export class InsightsService {
     userId: string,
     datasetId: string,
     kind: ExportKind = 'records',
+    userEmail?: string,
   ): Promise<{ fileName: string; csv: string }> {
     const { dataset, records } = await this.ownedRecords(userId, datasetId);
     const table = buildExportTable(dataset.originalFileName, records, kind);
+    await this.activity?.record({
+      userId,
+      userEmail,
+      action: 'report_exported',
+      detail: `Exported ${kind} as CSV from ${dataset.originalFileName}.`,
+    });
     return { fileName: `${table.baseName}-${table.kind}.csv`, csv: exportTableToCsv(table) };
   }
 
@@ -443,9 +458,16 @@ export class InsightsService {
     userId: string,
     datasetId: string,
     kind: ExportKind = 'records',
+    userEmail?: string,
   ): Promise<{ fileName: string; buffer: Buffer }> {
     const { dataset, records } = await this.ownedRecords(userId, datasetId);
     const table = buildExportTable(dataset.originalFileName, records, kind);
+    await this.activity?.record({
+      userId,
+      userEmail,
+      action: 'report_exported',
+      detail: `Exported ${kind} as XLSX from ${dataset.originalFileName}.`,
+    });
     return {
       fileName: `${table.baseName}-${table.kind}.xlsx`,
       buffer: exportTableToXlsxBuffer(table),

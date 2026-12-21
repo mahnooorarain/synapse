@@ -1,0 +1,397 @@
+/* ==========================================================================
+   SYNAPSE inner pages — Mosaic-pattern polish layer (Worker 3/3)
+   Patterns recreated from research (dense bento cards, thin borders,
+   layered dark surfaces, status pills, restrained tabular type) in our
+   own Bootstrap + Ocean tokens. No template code/assets.
+   Imported once from CommandPalette.jsx (rendered in the app shell), so
+   route-loaded pages and shell overlays share it. Everything is scoped
+   to .syn-inner / overlay classes so Dashboard, Landing and Auth keep
+   their own workers' styling untouched.
+   Palette: slate-navy + cyan/aqua, warm gold sparingly. Nothing else.
+   ========================================================================== */
+
+/* ---------- Page frame: consistent header rhythm ---------- */
+.syn-inner { --syn-card-pad: 1.125rem; }
+.syn-inner .syn-page-eyebrow {
+  display: inline-flex; align-items: center; gap: 0.55rem;
+  color: var(--muted); font-size: 0.75rem; font-weight: 600;
+  letter-spacing: 0; text-transform: none; white-space: nowrap;
+}
+.syn-inner .syn-page-eyebrow::before {
+  content: ""; width: 18px; height: 2px; border-radius: 2px; flex-shrink: 0;
+  background: var(--accent-gradient);
+}
+.syn-inner .section-title { letter-spacing: -0.015em; }
+.syn-inner .text-muted-syn { color: var(--muted); }
+
+/* ---------- Cards / bento density (Mosaic: layered, thin border) ---------- */
+.syn-inner .card-syn,
+.syn-inner .premium-card,
+.syn-inner .kpi-card {
+  border: 1px solid var(--border-soft);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: none;
+}
+.syn-inner .card-syn:hover,
+.syn-inner .kpi-card:hover { border-color: var(--border-strong); }
+.syn-inner .kpi-card { padding: 1rem 1.125rem; overflow: hidden; }
+.syn-inner .kpi-card .eyebrow,
+.syn-inner .kpi-card .kpi-label {
+  color: var(--sky); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.syn-inner .kpi-card .h3,
+.syn-inner .kpi-value { font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.syn-inner .icon-chip { border-radius: 10px; flex-shrink: 0; }
+
+/* ---------- Tables: dense, aligned, sticky head ---------- */
+.syn-inner .table-responsive {
+  border: 1px solid var(--border-soft); border-radius: 12px;
+  background: #0B0E14; scrollbar-width: thin;
+}
+.syn-inner .table-syn { font-variant-numeric: tabular-nums; }
+.syn-inner .table-syn th {
+  font-size: 0.75rem; letter-spacing: 0; color: var(--muted);
+  padding: 0.5625rem 0.75rem; background: #0B0E14;
+}
+.syn-inner .table-syn td { padding: 0.625rem 0.75rem; font-size: 0.875rem; }
+.syn-inner .table-syn tbody tr:nth-child(even) { background: rgba(141, 180, 255, 0.025); }
+.syn-inner .table-syn tbody tr:hover { background: rgba(141, 180, 255, 0.06); }
+.syn-inner .sort-header:focus-visible,
+.syn-inner button:focus-visible,
+.syn-inner a:focus-visible,
+.syn-inner [tabindex]:focus-visible {
+  outline: 2px solid rgb(var(--accent-rgb) / 0.85); outline-offset: 2px;
+}
+
+/* ---------- Status / severity / priority pills ---------- */
+.syn-inner .status-pill,
+.syn-inner .severity-badge,
+.syn-inner .severity-pill,
+.syn-inner .badge.rounded-pill {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  font-size: 0.75rem; font-weight: 600; letter-spacing: 0;
+  text-transform: none; white-space: nowrap; line-height: 1.35;
+  padding: 0.2rem 0.625rem; border-radius: 999px;
+}
+.syn-inner .severity-bar { height: 6px; background: rgba(141, 180, 255, 0.14); }
+.syn-inner .filter-chip,
+.syn-inner .suggestion-chip { min-height: 34px; }
+.syn-inner .filter-chip.active,
+.syn-inner .seg-btn.active { box-shadow: inset 0 0 0 1px rgb(var(--accent-rgb) / 0.35); }
+.syn-inner .filter-chip:focus-visible,
+.syn-inner .seg-btn:focus-visible,
+.syn-inner .suggestion-chip:focus-visible,
+.syn-inner .report-type-card:focus-visible,
+.syn-inner .history-item:focus-visible,
+.syn-inner .accent-swatch:focus-visible {
+  outline: 2px solid rgb(var(--accent-rgb) / 0.85); outline-offset: 2px;
+}
+
+/* ---------- Forms / inputs / buttons ---------- */
+.syn-inner .form-label { color: var(--sky); font-size: 0.8125rem; }
+.syn-inner .form-control-syn,
+.syn-inner .form-select { border-radius: 10px; min-height: 42px; }
+.syn-inner textarea.form-control-syn { min-height: 0; resize: vertical; }
+.syn-inner .input-group-text.form-control-syn {
+  display: inline-flex; align-items: center; color: var(--aqua);
+  border-right: 0; border-radius: 10px 0 0 10px;
+}
+.syn-inner .input-group > .form-control-syn { border-radius: 0 10px 10px 0; }
+.syn-inner .btn-syn,
+.syn-inner .btn-ghost-syn { border-radius: 10px; min-height: 42px; }
+.syn-inner .btn-syn.btn-sm,
+.syn-inner .btn-ghost-syn.btn-sm { min-height: 34px; }
+.syn-inner .btn-syn:not(:disabled):hover { box-shadow: 0 6px 18px -8px rgb(var(--accent-rgb) / 0.7); }
+.syn-inner .btn-syn:active:not(:disabled),
+.syn-inner .btn-ghost-syn:active:not(:disabled) { transform: translateY(1px); }
+.syn-inner .form-check-input:focus-visible { outline: 2px solid rgb(var(--accent-rgb) / 0.85); outline-offset: 2px; }
+.syn-inner .alert-syn-error,
+.syn-inner .alert-syn-success,
+.syn-inner .alert-syn-info,
+.syn-inner .alert-syn-warning { border-radius: 12px; }
+
+/* ---------- Dataset picker / empty state ---------- */
+.syn-dataset-picker { flex-wrap: wrap; }
+.syn-dataset-picker .form-select { flex: 1 1 240px; }
+.syn-dataset-empty { border-style: dashed; padding: 2.25rem 1.5rem; }
+.syn-dataset-empty .icon-chip { color: var(--aqua); background: var(--accent-soft); }
+
+/* ---------- Data page: import methods, dropzone, mapping ---------- */
+.syn-import .filter-chip { scroll-snap-align: start; }
+.syn-inner .dropzone-syn { border-radius: 14px; background: #0B0E14; }
+.syn-inner .dropzone-syn:hover { background: #1A2030; }
+.syn-inner .mapping-row,
+.syn-inner .dataset-row { border-radius: 12px; }
+.syn-inner .dataset-row:hover { border-color: var(--border-strong); }
+.syn-saved-views ul > li {
+  border: 1px solid var(--border-soft); border-radius: 12px;
+  background: #0B0E14;
+}
+.syn-saved-views ul > li:hover { border-color: var(--border-strong); }
+
+/* ---------- AI page: distinctive cyan-glow analyst panel ---------- */
+.syn-inner .syn-ai-panel {
+  position: relative; overflow: hidden;
+  border: 1px solid rgba(141, 180, 255, 0.42);
+  background: var(--surface);
+  box-shadow: none;
+}
+.syn-inner .syn-ai-panel::before {
+  content: ""; position: absolute; inset: 0 0 auto; height: 2px;
+  background: var(--accent-gradient);
+}
+.syn-inner .chat-thread { scrollbar-width: thin; padding-inline: 0.15rem; }
+.syn-inner .chat-bubble { border-radius: 14px; box-shadow: none; }
+.syn-inner .chat-bubble.assistant { border-color: rgba(141, 180, 255, 0.28); }
+.syn-inner .evidence-panel {
+  border: 1px solid var(--border-soft); border-radius: 12px;
+  background: #0B0E14; font-variant-numeric: tabular-nums;
+}
+.syn-inner .history-item { border-radius: 12px; }
+.syn-inner .history-item.active { box-shadow: inset 3px 0 0 var(--accent); }
+
+/* ---------- Forecast / charts ---------- */
+.syn-inner .glow-chart { border-color: rgba(141, 180, 255, 0.32); }
+.syn-inner .chart-wrap,
+.syn-inner .recharts-wrapper { max-width: 100%; }
+.syn-inner .recharts-cartesian-axis-tick text { fill: var(--muted); font-size: 0.75rem; }
+.syn-inner .recharts-legend-item-text { color: var(--muted) !important; font-size: 0.8125rem; }
+.syn-inner .chart-tooltip,
+.syn-inner .recharts-default-tooltip {
+  border-radius: 12px !important; border: 1px solid rgba(141, 180, 255, 0.3) !important;
+  background: #1A2030 !important; color: var(--text) !important;
+  box-shadow: 0 16px 40px -24px rgba(0, 0, 0, 0.7) !important;
+  font-variant-numeric: tabular-nums;
+}
+.syn-inner .scenario-panel { border-radius: 14px; }
+.syn-inner .slider-syn:focus-visible,
+.syn-inner input[type="range"]:focus-visible {
+  outline: 2px solid rgb(var(--accent-rgb) / 0.85); outline-offset: 3px;
+}
+
+/* ---------- Anomalies / Decision Studio ---------- */
+.syn-inner .anomaly-item,
+.syn-inner .insight-card { border-radius: 12px; }
+.syn-inner .anomaly-item:hover,
+.syn-inner .insight-card:hover { border-color: var(--border-strong); }
+.syn-inner .progress-syn,
+.syn-inner .progress { border-radius: 999px; overflow: hidden; }
+
+/* ---------- Reports ---------- */
+.syn-inner .report-type-card { border-radius: 12px; padding: 0.875rem; min-height: 100%; }
+.syn-inner .report-type-card:hover { transform: translateY(-1px); }
+.syn-inner .report-type-card.active {
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px rgb(var(--accent-rgb) / 0.4), 0 10px 24px -16px rgb(var(--accent-rgb) / 0.65);
+}
+.syn-inner .glass-divider { border-color: var(--border-soft); }
+
+/* ---------- Settings: ocean-family accents only ---------- */
+.syn-page-settings .settings-row { padding-block: 0.8125rem; }
+.syn-page-settings .settings-row > :first-child { min-width: 0; }
+.syn-page-settings .accent-swatch { width: 36px; height: 36px; }
+.syn-page-settings .accent-swatch:hover { transform: scale(1.08); }
+.syn-page-settings .accent-swatch.active {
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--aqua), 0 0 16px -2px rgba(0, 0, 0, 0);
+}
+.syn-page-settings .avatar-syn {
+  background: var(--accent-gradient); color: #0B0E14;
+  box-shadow: none;
+}
+
+/* ---------- Notification center (shell overlay) ---------- */
+.syn-notif .notif-badge { font-variant-numeric: tabular-nums; }
+.syn-notif .notif-popover {
+  border: 1px solid rgba(141, 180, 255, 0.3); border-radius: 16px;
+  background: #1A2030;
+  box-shadow: 0 16px 40px -24px rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(10px); max-width: min(400px, calc(100vw - 24px));
+}
+.syn-notif .notif-item { border-radius: 12px; }
+.syn-notif .notif-item:hover { border-color: var(--border-strong); background: rgba(141, 180, 255, 0.05); }
+.syn-notif button:focus-visible { outline: 2px solid rgb(var(--accent-rgb) / 0.85); outline-offset: 2px; }
+.syn-alert-rules .form-switch .form-check-input { cursor: pointer; }
+.syn-alert-rules .form-control-syn,
+.syn-alert-rules .form-select { min-height: 38px; }
+
+/* ---------- Command palette (shell overlay) ---------- */
+.palette-overlay.syn-palette-overlay {
+  background: rgba(11, 14, 20, 0.72); backdrop-filter: blur(6px);
+}
+.palette-panel.syn-palette {
+  border-radius: 16px; overflow: hidden;
+  box-shadow: 0 16px 40px -24px rgba(0, 0, 0, 0.7);
+}
+.syn-palette .palette-search { border-bottom: 1px solid var(--border-soft); }
+.syn-palette .palette-input:focus { box-shadow: none; }
+.syn-palette .palette-group-label { color: var(--muted); letter-spacing: 0; font-size: 0.75rem; }
+.syn-palette .palette-item { border-radius: 10px; min-height: 44px; }
+.syn-palette .palette-item.active { box-shadow: inset 3px 0 0 var(--accent); }
+.syn-palette .palette-item-icon { border-radius: 9px; }
+.syn-palette .palette-footer { border-top: 1px solid var(--border-soft); font-size: 0.78rem; }
+.syn-palette .kbd-hint {
+  background: var(--surface-3); border: 1px solid var(--border);
+  border-radius: 6px; color: var(--sky); box-shadow: none;
+}
+
+/* ---------- Responsive: nothing scattered, labels unclipped ---------- */
+@media (max-width: 767.98px) {
+  .syn-inner { --syn-card-pad: 1rem; }
+  .syn-inner .card-syn.p-4,
+  .syn-inner .premium-card.p-4 { padding: 1.125rem !important; }
+  .syn-inner .chat-bubble { max-width: 92%; }
+  .syn-inner .kpi-card .eyebrow { white-space: normal; }
+  .syn-page-settings .settings-row { flex-wrap: wrap; }
+  .syn-dataset-picker .form-select { max-width: 100% !important; }
+  .syn-notif .notif-popover { right: -8px; }
+}
+@media (max-width: 420px) {
+  .syn-inner .btn-syn,
+  .syn-inner .btn-ghost-syn { white-space: normal; }
+  .syn-inner .filter-chip { font-size: 0.8125rem; padding-inline: 0.7rem; }
+}
+
+
+/* ---------- Part C refinement: type, transitions, focus, 8px rhythm ---------- */
+/* Display font (loaded globally) for headings + big numbers only. */
+.syn-inner .section-title,
+.syn-inner .page-title,
+.syn-inner h1, .syn-inner h2, .syn-inner h3,
+.syn-inner .kpi-value, .syn-inner .kpi-card .h3 {
+  font-family: var(--font-display, inherit);
+}
+.syn-inner .section-title { font-weight: 650; letter-spacing: -0.02em; }
+.syn-inner .page-title { font-size: 1.375rem; font-weight: 650; letter-spacing: -0.025em; line-height: 1.2; }
+.syn-inner .page-subtitle { line-height: 1.6; margin-top: 0.375rem; }
+.syn-inner .syn-page-eyebrow { margin-bottom: 0.5rem; }
+.syn-inner p { line-height: 1.6; }
+
+/* Cards: smooth border/glow; lift only where it cannot jostle tables/forms. */
+.syn-inner .card-syn,
+.syn-inner .premium-card,
+.syn-inner .kpi-card,
+.syn-inner .anomaly-item,
+.syn-inner .insight-card,
+.syn-inner .dataset-row,
+.syn-inner .mapping-row,
+.syn-inner .history-item,
+.syn-inner .report-type-card {
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.3s ease, box-shadow 0.35s ease, background-color 0.3s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .syn-inner .kpi-card:hover,
+  .syn-inner .report-type-card:hover,
+  .syn-inner .insight-card:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 16px 40px -24px rgba(0, 0, 0, 0.7);
+  }
+  .syn-inner .card-syn:hover,
+  .syn-inner .premium-card:hover {
+    box-shadow: none;
+  }
+  .syn-inner .icon-chip { transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+  .syn-inner .kpi-card:hover .icon-chip,
+  .syn-inner .insight-card:hover .icon-chip { transform: translateY(-2px) scale(1.05); }
+}
+.syn-inner .kpi-card .kpi-value,
+.syn-inner .kpi-value { font-weight: 650; letter-spacing: -0.02em; }
+
+/* Tables: row fade, header weight, aligned numerals. */
+.syn-inner .table-syn th { font-weight: 650; white-space: nowrap; }
+.syn-inner .table-syn tbody tr { transition: background-color 0.2s ease; }
+.syn-inner .sort-header { transition: color 0.2s ease; }
+.syn-inner .sort-header:hover { color: var(--aqua); }
+
+/* Pills + chips: consistent size, hover/active feedback. */
+.syn-inner .filter-chip,
+.syn-inner .suggestion-chip,
+.syn-inner .seg-btn {
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+.syn-inner .filter-chip:hover,
+.syn-inner .suggestion-chip:hover { transform: translateY(-1px); border-color: var(--border-strong); }
+.syn-inner .filter-chip:active,
+.syn-inner .suggestion-chip:active,
+.syn-inner .seg-btn:active { transform: translateY(0) scale(0.98); }
+.syn-inner .status-pill, .syn-inner .severity-badge, .syn-inner .severity-pill {
+  transition: border-color 0.25s ease, background-color 0.25s ease;
+}
+.syn-inner .severity-bar > *, .syn-inner .progress-bar {
+  transition: none;
+}
+
+/* Inputs + buttons: one focus language everywhere. */
+.syn-inner .form-label { font-weight: 600; letter-spacing: 0.01em; margin-bottom: 0.5rem; }
+.syn-inner .form-control-syn,
+.syn-inner .form-select {
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
+}
+.syn-inner .form-control-syn:hover,
+.syn-inner .form-select:hover { border-color: var(--border-strong); }
+.syn-inner .form-control-syn:focus,
+.syn-inner .form-select:focus {
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 3px rgb(var(--accent-rgb) / 0.25);
+  outline: none;
+}
+.syn-inner .btn-syn,
+.syn-inner .btn-ghost-syn {
+  font-weight: 600; letter-spacing: -0.01em;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.25s ease, border-color 0.25s ease,
+    box-shadow 0.25s ease, color 0.25s ease, opacity 0.25s ease;
+}
+.syn-inner .btn-syn:not(:disabled):hover,
+.syn-inner .btn-ghost-syn:not(:disabled):hover { transform: translateY(-1px); }
+.syn-inner .btn-syn:disabled,
+.syn-inner .btn-ghost-syn:disabled { transform: none; opacity: 0.6; cursor: not-allowed; }
+.syn-inner .btn-syn svg, .syn-inner .btn-ghost-syn svg {
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1); flex-shrink: 0;
+}
+.syn-inner a { transition: color 0.2s ease; }
+.syn-inner .form-check-input { transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease; }
+.syn-inner .form-check-input:focus { box-shadow: 0 0 0 3px rgb(var(--accent-rgb) / 0.25); }
+
+/* Dropzone + dataset rows + history: clear interactive affordance. */
+.syn-inner .dropzone-syn { transition: background-color 0.3s ease, border-color 0.3s ease, transform 0.3s ease; }
+.syn-inner .dropzone-syn:hover { border-color: rgba(141, 180, 255, 0.5); }
+.syn-inner .history-item:hover { border-color: var(--border-strong); }
+.syn-inner .chat-bubble { line-height: 1.65; }
+.syn-inner .alert-syn-error, .syn-inner .alert-syn-success,
+.syn-inner .alert-syn-info, .syn-inner .alert-syn-warning { line-height: 1.55; }
+
+/* Settings rows: hairline rhythm on the 8px grid. */
+.syn-page-settings .settings-row {
+  border-bottom: 1px solid var(--border-soft);
+  transition: background-color 0.25s ease;
+}
+.syn-page-settings .settings-row:last-child { border-bottom: 0; }
+.syn-page-settings .accent-swatch {
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+}
+.syn-page-settings .accent-swatch:active { transform: scale(0.94); }
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .syn-inner *, .syn-notif *, .syn-palette *,
+  .syn-inner *::before, .syn-inner *::after {
+    animation-duration: 0.01ms !important; animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important; scroll-behavior: auto !important;
+  }
+  .syn-inner .report-type-card:hover,
+  .syn-inner .kpi-card:hover, .syn-inner .insight-card:hover,
+  .syn-inner .filter-chip:hover, .syn-inner .suggestion-chip:hover,
+  .syn-inner .btn-syn:hover, .syn-inner .btn-ghost-syn:hover,
+  .syn-inner .kpi-card:hover .icon-chip,
+  .syn-page-settings .accent-swatch:hover { transform: none; }
+}
+
+/* ---------- Print: reports stay clean ---------- */
+@media print {
+  .syn-inner .card-syn, .syn-inner .premium-card { box-shadow: none; }
+  .syn-inner .syn-ai-panel { box-shadow: none; }
+}

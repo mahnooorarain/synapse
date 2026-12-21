@@ -1,5 +1,7 @@
 import { AlertTriangle, CheckCircle2, Info } from 'lucide-react';
 import { formatNumber, formatPercent } from '../utils/format';
+import WhatsAppShareButton from './WhatsAppShareButton';
+import '../styles/inner-pages.css';
 
 /**
  * Smart alert rules (Phase B).
@@ -76,8 +78,7 @@ export function evaluateAlertRules({ rules, overview, anomalies, anomalyTotal })
     const growth = overview?.revenueGrowthPercent;
     if (growth === null || growth === undefined || Number.isNaN(Number(growth))) {
       notes.push(
-        'Revenue-drop rule not evaluated: no previous-period revenue comparison '
-        + 'is available for this dataset yet.',
+        'Revenue-drop rule: no previous period to compare.',
       );
     } else if (Number(growth) <= -clean.revenueDropPercent) {
       alerts.push({
@@ -86,7 +87,7 @@ export function evaluateAlertRules({ rules, overview, anomalies, anomalyTotal })
         severity: Number(growth) <= -25 ? 'critical' : 'high',
         title: `Revenue dropped ${formatPercent(growth)} vs previous period`,
         detail:
-          `Your rule alerts at a drop of ${clean.revenueDropPercent}% or more`
+          `Rule: drop of ${clean.revenueDropPercent}% or more`
           + (overview?.growthBasis ? ` (${overview.growthBasis}).` : '.'),
       });
     }
@@ -94,7 +95,7 @@ export function evaluateAlertRules({ rules, overview, anomalies, anomalyTotal })
 
   if (clean.anomalySeverityEnabled) {
     if (!Array.isArray(anomalies)) {
-      notes.push('Anomaly-severity rule not evaluated: anomalies could not be loaded.');
+      notes.push('Anomaly rule: alerts could not load.');
     } else {
       const minRank = SEVERITY_RANK[clean.minSeverity];
       const matching = anomalies.filter(
@@ -125,31 +126,32 @@ export function evaluateAlertRules({ rules, overview, anomalies, anomalyTotal })
   }
 
   if (!clean.revenueDropEnabled && !clean.anomalySeverityEnabled) {
-    notes.push('Both alert rules are switched off, so no smart alerts are evaluated.');
+    notes.push('Both rules are off.');
   }
 
   return { alerts, notes };
 }
 
 const ALERT_COLORS = {
-  critical: '#F87171',
-  high: '#F59E0B',
-  medium: '#38BDF8',
-  low: '#10B981',
+  critical: '#EF6B6B',
+  high: '#F2B24C',
+  medium: '#22C7D6',
+  low: '#98A1B3',
 };
 
 /** Triggered-alerts list with honest empty state and evaluation notes. */
-export function TriggeredAlerts({ alerts, notes, ready }) {
+export function TriggeredAlerts({ alerts, notes, ready, datasetName }) {
   if (!ready) return null;
+  const today = new Date().toLocaleDateString();
   return (
     <div>
       {alerts.length === 0 ? (
         <p
           className="d-flex align-items-center gap-2 mb-2"
-          style={{ fontSize: '0.87rem', color: '#94A3B8' }}
+          style={{ fontSize: '0.87rem', color: 'var(--muted)' }}
         >
-          <CheckCircle2 size={16} aria-hidden="true" style={{ color: '#10B981', flexShrink: 0 }} />
-          No smart alerts triggered by your rules right now.
+          <CheckCircle2 size={16} aria-hidden="true" style={{ color: '#3DD6A5', flexShrink: 0 }} />
+          No alerts triggered.
         </p>
       ) : (
         <ul className="list-unstyled d-grid gap-2 mb-2">
@@ -158,11 +160,11 @@ export function TriggeredAlerts({ alerts, notes, ready }) {
             return (
               <li
                 key={alert.id}
-                className="p-2"
+                className="p-3"
                 style={{
                   border: `1px solid ${color}66`,
                   background: `${color}14`,
-                  borderRadius: 10,
+                  borderRadius: 12,
                 }}
               >
                 <div className="d-flex align-items-start gap-2">
@@ -173,7 +175,19 @@ export function TriggeredAlerts({ alerts, notes, ready }) {
                   />
                   <div className="min-w-0">
                     <div className="fw-semibold" style={{ fontSize: '0.88rem' }}>{alert.title}</div>
-                    <div style={{ fontSize: '0.82rem', color: '#94A3B8' }}>{alert.detail}</div>
+                    <div style={{ fontSize: '0.82rem', color: 'var(--muted)' }}>{alert.detail}</div>
+                    <div className="mt-2">
+                      <WhatsAppShareButton
+                        className="btn btn-sm btn-ghost-syn d-inline-flex align-items-center gap-2"
+                        text={[
+                          `SYNAPSE alert (${today})`,
+                          datasetName ? `Dataset: ${datasetName}` : null,
+                          alert.title,
+                          alert.detail,
+                          alert.severity ? `Severity: ${alert.severity}` : null,
+                        ].filter(Boolean).join('\n')}
+                      />
+                    </div>
                   </div>
                 </div>
               </li>
@@ -185,7 +199,7 @@ export function TriggeredAlerts({ alerts, notes, ready }) {
         <p
           key={note}
           className="d-flex align-items-start gap-2 mb-1"
-          style={{ fontSize: '0.8rem', color: '#94A3B8' }}
+          style={{ fontSize: '0.8rem', color: 'var(--muted)' }}
         >
           <Info size={14} aria-hidden="true" style={{ flexShrink: 0, marginTop: 2 }} />
           <span>{note}</span>
@@ -204,7 +218,7 @@ export function AlertRulesSettings({ rules, onChange }) {
   }
 
   return (
-    <div className="d-grid gap-3">
+    <div className="d-grid gap-3 syn-alert-rules">
       <div>
         <div className="form-check form-switch mb-1">
           <input
@@ -220,8 +234,8 @@ export function AlertRulesSettings({ rules, onChange }) {
           </label>
         </div>
         <div className="d-flex align-items-center gap-2 flex-wrap">
-          <label htmlFor="alert-rule-revenue-percent" style={{ fontSize: '0.84rem', color: '#94A3B8' }}>
-            Alert when revenue falls by at least
+          <label htmlFor="alert-rule-revenue-percent" style={{ fontSize: '0.84rem', color: 'var(--muted)' }}>
+            Revenue falls by
           </label>
           <input
             id="alert-rule-revenue-percent"
@@ -235,7 +249,7 @@ export function AlertRulesSettings({ rules, onChange }) {
             disabled={!clean.revenueDropEnabled}
             onChange={(event) => update({ revenueDropPercent: Number(event.target.value) })}
           />
-          <span style={{ fontSize: '0.84rem', color: '#94A3B8' }}>% vs previous period</span>
+          <span style={{ fontSize: '0.84rem', color: 'var(--muted)' }}>%</span>
         </div>
       </div>
 
@@ -254,8 +268,8 @@ export function AlertRulesSettings({ rules, onChange }) {
           </label>
         </div>
         <div className="d-flex align-items-center gap-2 flex-wrap">
-          <label htmlFor="alert-rule-min-severity" style={{ fontSize: '0.84rem', color: '#94A3B8' }}>
-            Alert on anomalies of at least
+          <label htmlFor="alert-rule-min-severity" style={{ fontSize: '0.84rem', color: 'var(--muted)' }}>
+            Severity at least
           </label>
           <select
             id="alert-rule-min-severity"
@@ -267,17 +281,13 @@ export function AlertRulesSettings({ rules, onChange }) {
           >
             {SEVERITY_OPTIONS.map((severity) => (
               <option key={severity} value={severity}>
-                {severity[0].toUpperCase() + severity.slice(1)} severity
+                {severity[0].toUpperCase() + severity.slice(1)}
               </option>
             ))}
           </select>
         </div>
       </div>
 
-      <p className="mb-0" style={{ fontSize: '0.8rem', color: '#94A3B8' }}>
-        Rules are saved in this browser and checked against the selected
-        dataset&apos;s real overview and anomaly data each time alerts load.
-      </p>
     </div>
   );
 }

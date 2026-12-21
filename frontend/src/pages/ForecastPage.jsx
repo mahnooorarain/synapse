@@ -5,20 +5,20 @@ import {
 } from 'recharts';
 import {
   Download, Info, Maximize2, RefreshCw, RotateCcw, SlidersHorizontal,
-  TriangleAlert, TrendingUp, X,
+  TriangleAlert, X,
 } from 'lucide-react';
 import AppShell from '../components/AppShell';
 import { DatasetPicker, NoDatasetEmptyState } from '../components/DatasetPicker';
-import {
-  AnimatedNumber, EmptyState, QualityRing, Reveal, Skeleton, SpotlightCard,
-} from '../components/ui';
+import { QualityRing, Skeleton } from '../components/ui';
 import { useDatasets } from '../context/DatasetContext';
 import { useToast } from '../hooks/useToast';
 import { getErrorMessage } from '../services/api';
 import { fetchLatestForecast, generateForecast } from '../services/insightsService';
 import { formatMoney, formatPercent } from '../utils/format';
+import '../styles/inner-pages.css';
 
 const HORIZONS = [3, 6, 12];
+const TABULAR = { fontVariantNumeric: 'tabular-nums' };
 
 function useNotify() {
   const toastApi = useToast();
@@ -45,17 +45,17 @@ function ForecastTooltip({ active, payload, label }) {
     <div
       className="p-2 px-3"
       style={{
-        background: '#0D141B',
-        border: '1px solid rgba(20,184,166,0.35)',
+        background: '#12161F',
+        border: '1px solid rgba(76,141,255,0.35)',
         borderRadius: 12,
-        color: '#E8EEF4',
+        color: '#E8EBF2',
         fontSize: '0.85rem',
       }}
     >
       <div className="fw-semibold mb-1">{label}</div>
       {entries.map((entry) => (
         <div key={entry.dataKey} className="d-flex justify-content-between gap-3">
-          <span style={{ color: entry.color || entry.stroke || '#94A3B8' }}>{entry.name}</span>
+          <span style={{ color: entry.color || entry.stroke || 'rgba(232,235,242,0.62)' }}>{entry.name}</span>
           <strong>
             {Array.isArray(entry.value)
               ? `${formatMoney(entry.value[0])} – ${formatMoney(entry.value[1])}`
@@ -67,7 +67,7 @@ function ForecastTooltip({ active, payload, label }) {
   );
 }
 
-/** Download the chart SVG inside `container` as a PNG on the graphite background. */
+/** Download the chart SVG inside `container` as a PNG on the Slate background. */
 function downloadChartPng(container, fileName) {
   const svg = container?.querySelector('svg');
   if (!svg) throw new Error('Chart is not ready yet.');
@@ -81,7 +81,7 @@ function downloadChartPng(container, fileName) {
   const backdrop = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
   backdrop.setAttribute('width', '100%');
   backdrop.setAttribute('height', '100%');
-  backdrop.setAttribute('fill', '#0A0E13');
+  backdrop.setAttribute('fill', '#0B0E14');
   clone.insertBefore(backdrop, clone.firstChild);
   const markup = new XMLSerializer().serializeToString(clone);
   const svgUrl = URL.createObjectURL(new Blob([markup], { type: 'image/svg+xml;charset=utf-8' }));
@@ -93,7 +93,7 @@ function downloadChartPng(container, fileName) {
       canvas.width = width * scale;
       canvas.height = height * scale;
       const context = canvas.getContext('2d');
-      context.fillStyle = '#0A0E13';
+      context.fillStyle = '#0B0E14';
       context.fillRect(0, 0, canvas.width, canvas.height);
       context.drawImage(image, 0, 0, canvas.width, canvas.height);
       canvas.toBlob((blob) => {
@@ -229,18 +229,17 @@ export default function ForecastPage() {
 
   return (
     <AppShell
-      title="Predictive Analytics"
-      subtitle="Monthly revenue forecast from your real history. Forecast values are statistical estimates — clearly separated from actual results."
+      title="Forecast"
+      subtitle="Estimates, not guarantees."
     >
-      <div className="page-enter">
+      <div className="page-enter syn-inner syn-page-forecast">
         <DatasetPicker />
         <NoDatasetEmptyState />
         {error && <div className="alert-syn-error mb-4 d-flex align-items-center flex-wrap gap-2" role="alert"><span>{error}</span><button type="button" className="btn btn-sm btn-ghost-syn ms-3" onClick={() => loadLatest()}>Retry</button></div>}
 
         {datasets.length > 0 && (
           <>
-            <Reveal>
-              <div className="card-syn p-3 mb-4 no-print">
+              <div className="card-syn premium-card p-3 mb-4 no-print">
                 <div className="row g-3 align-items-end">
                   <div className="col-md-5">
                     <div className="form-label" id="horizon-label">Forecast horizon</div>
@@ -259,7 +258,7 @@ export default function ForecastPage() {
                     </div>
                     {result?.horizonMonths && !HORIZONS.includes(result.horizonMonths) && (
                       <div className="text-muted-syn mt-1" style={{ fontSize: '0.8rem' }}>
-                        Current saved forecast used {result.horizonMonths} month(s); pick 3, 6 or 12 to regenerate.
+                        Saved forecast: {result.horizonMonths} months.
                       </div>
                     )}
                   </div>
@@ -273,7 +272,6 @@ export default function ForecastPage() {
                   </div>
                 </div>
               </div>
-            </Reveal>
 
             {loading && !result && (
               <div className="d-grid gap-3 mb-4" aria-label="Generating forecast">
@@ -283,11 +281,12 @@ export default function ForecastPage() {
             )}
 
             {!result && !loading && (
-              <EmptyState
-                  icon={TrendingUp}
-                  title="No forecast yet"
-                message="Choose a horizon above and generate a forecast from this dataset's monthly revenue."
-              />
+              <div className="card-syn premium-card p-3 mb-4 d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <span>No forecast yet. Choose a horizon and generate one.</span>
+                <button type="button" className="btn btn-syn btn-sm" onClick={generate} disabled={loading}>
+                  <RefreshCw size={15} className="me-2" />Generate forecast
+                </button>
+              </div>
             )}
 
             {result?.warning && (
@@ -301,26 +300,22 @@ export default function ForecastPage() {
               <>
                 {kpis.length > 0 && (
                   <div className="row g-3 mb-4">
-                    {kpis.map((kpi, index) => (
+                    {kpis.map((kpi) => (
                       <div key={kpi.label} className="col-6 col-lg-3">
-                        <Reveal delay={index * 70} className="h-100">
-                          <SpotlightCard className="kpi-card p-3 h-100">
-                            <div className="eyebrow">{kpi.label}</div>
-                            <div className="h4 fw-bold mb-0 mt-1">
-                              <AnimatedNumber value={kpi.value} format={kpi.format} />
+                          <div className="kpi-card premium-card p-3 h-100">
+                            <div className="syn-label">{kpi.label}</div>
+                            <div className="h3 fw-bold mb-0 mt-1" style={TABULAR}>
+                              {kpi.format(kpi.value)}
                             </div>
-                          </SpotlightCard>
-                        </Reveal>
+                          </div>
                       </div>
                     ))}
                   </div>
                 )}
 
-                <Reveal delay={60}>
-                  <div className="card-syn p-3 p-md-4 mb-4">
+                  <div className="card-syn premium-card p-3 p-md-4 mb-4">
                     <div className="d-flex flex-wrap align-items-start justify-content-between gap-2">
                       <div>
-                        <div className="eyebrow">Revenue outlook</div>
                         <h2 className="h5 fw-bold mt-1">Historical vs forecast revenue</h2>
                       </div>
                       <div className="chart-actions d-flex gap-2 no-print">
@@ -350,43 +345,38 @@ export default function ForecastPage() {
                         </button>
                       </div>
                     </div>
-                    <p className="text-muted-syn">
-                      Solid teal line = actual monthly revenue. Dashed amber line = forecast
-                      estimate. Shaded teal area = confidence range.
-                      {scenarioActive && ' Dotted sky line = your what-if scenario (simulation).'}
-                    </p>
                     <div ref={chartRef} style={{ height: 360 }}>
                       <ResponsiveContainer width="100%" height="100%">
                         <ComposedChart data={chartData}>
                           <defs>
                             <linearGradient id="forecastBand" x1="0" y1="0" x2="0" y2="1">
-                              <stop offset="0%" stopColor="#14B8A6" stopOpacity={0.22} />
-                              <stop offset="100%" stopColor="#14B8A6" stopOpacity={0.03} />
+                              <stop offset="0%" stopColor="#4C8DFF" stopOpacity={0.22} />
+                              <stop offset="100%" stopColor="#4C8DFF" stopOpacity={0.03} />
                             </linearGradient>
                             <linearGradient id="actualFill" x1="0" y1="0" x2="0" y2="1">
-                              <stop offset="0%" stopColor="#14B8A6" stopOpacity={0.14} />
-                              <stop offset="100%" stopColor="#14B8A6" stopOpacity={0.01} />
+                              <stop offset="0%" stopColor="#4C8DFF" stopOpacity={0.16} />
+                              <stop offset="100%" stopColor="#4C8DFF" stopOpacity={0.01} />
                             </linearGradient>
                           </defs>
-                          <CartesianGrid stroke="rgba(148,163,184,0.14)" vertical={false} />
-                          <XAxis dataKey="period" tick={{ fill: '#94A3B8', fontSize: 12 }} tickLine={{ stroke: 'rgba(148,163,184,0.14)' }} axisLine={{ stroke: 'rgba(148,163,184,0.14)' }} />
+                          <CartesianGrid stroke="rgba(76,141,255,0.16)" vertical={false} />
+                          <XAxis dataKey="period" tick={{ fill: 'rgba(232,235,242,0.62)', fontSize: 12 }} tickLine={{ stroke: 'rgba(76,141,255,0.16)' }} axisLine={{ stroke: 'rgba(76,141,255,0.16)' }} />
                           <YAxis
-                            tick={{ fill: '#94A3B8', fontSize: 12 }}
+                            tick={{ fill: 'rgba(232,235,242,0.62)', fontSize: 12 }}
                             tickFormatter={(value) => `$${Math.round(value / 1000)}k`}
                             width={56}
                           />
-                          <Tooltip content={<ForecastTooltip />} />
-                          <Legend />
-                          <Area dataKey="band" name="Confidence range" stroke="none" fill="url(#forecastBand)" />
-                          <Area dataKey="actual" name="Actual revenue" stroke="none" fill="url(#actualFill)" connectNulls legendType="none" />
-                          <Line type="monotone" dataKey="actual" name="Actual revenue" stroke="#14B8A6" strokeWidth={3} dot={{ r: 3, fill: '#14B8A6' }} connectNulls />
-                          <Line type="monotone" dataKey="forecast" name="Forecast (estimate)" stroke="#F59E0B" strokeWidth={3} strokeDasharray="7 5" dot={{ r: 3, fill: '#F59E0B' }} connectNulls />
+                          <Tooltip content={<ForecastTooltip />} cursor={{ stroke: 'rgba(76,141,255,0.35)' }} />
+                          <Legend wrapperStyle={{ color: 'rgba(232,235,242,0.72)', fontSize: 12 }} />
+                          <Area isAnimationActive={false} dataKey="band" name="Confidence range" stroke="none" fill="url(#forecastBand)" />
+                          <Area isAnimationActive={false} dataKey="actual" name="Actual revenue" stroke="none" fill="url(#actualFill)" connectNulls legendType="none" />
+                          <Line isAnimationActive={false} type="monotone" dataKey="actual" name="Actual revenue" stroke="#4C8DFF" strokeWidth={3} dot={{ r: 3, fill: '#4C8DFF' }} connectNulls />
+                          <Line isAnimationActive={false} type="monotone" dataKey="forecast" name="Forecast (estimate)" stroke="#4C8DFF" strokeWidth={3} strokeDasharray="7 5" dot={{ r: 3, fill: '#4C8DFF' }} connectNulls />
                           {scenarioActive && (
                             <Line
                               type="monotone"
                               dataKey="scenario"
                               name={`What-if scenario (${formatPercent(growth)})`}
-                              stroke="#38BDF8"
+                              stroke="#E8EBF2"
                               strokeWidth={2.5}
                               strokeDasharray="2 4"
                               dot={{ r: 3 }}
@@ -397,7 +387,6 @@ export default function ForecastPage() {
                       </ResponsiveContainer>
                     </div>
                   </div>
-                </Reveal>
 
                 {chartExpanded && (
                   <div
@@ -408,24 +397,19 @@ export default function ForecastPage() {
                     onClick={() => setChartExpanded(false)}
                     style={{
                       position: 'fixed', inset: 0, zIndex: 1050,
-                      background: 'rgba(10,14,19,0.82)',
+                      background: 'rgba(14,17,22,0.72)',
                       display: 'flex', alignItems: 'center', justifyContent: 'center',
                       padding: 16,
                     }}
                   >
                     <div
-                      className="card-syn p-3 p-md-4"
-                      style={{ width: 'min(1100px, 100%)', background: '#0D141B' }}
+                      className="card-syn premium-card p-3 p-md-4"
+                      style={{ width: 'min(1100px, 100%)', background: '#12161F' }}
                       onClick={(event) => event.stopPropagation()}
                     >
                       <div className="d-flex align-items-start justify-content-between gap-2 mb-2">
                         <div>
-                          <div className="eyebrow">Revenue outlook</div>
-                          <h2 className="h5 fw-bold mt-1 mb-0">Historical vs forecast revenue</h2>
-                          <p className="text-muted-syn mb-0" style={{ fontSize: '0.85rem' }}>
-                            Solid teal = actual · dashed amber = forecast estimate · shaded teal = confidence range
-                            {scenarioActive && ' · dotted sky = what-if scenario (simulation)'}.
-                          </p>
+                            <h2 className="h5 fw-bold mt-1 mb-0">Historical vs forecast revenue</h2>
                         </div>
                         <button
                           type="button"
@@ -443,33 +427,33 @@ export default function ForecastPage() {
                           <ComposedChart data={chartData}>
                             <defs>
                               <linearGradient id="forecastBandExpanded" x1="0" y1="0" x2="0" y2="1">
-                                <stop offset="0%" stopColor="#14B8A6" stopOpacity={0.22} />
-                                <stop offset="100%" stopColor="#14B8A6" stopOpacity={0.03} />
+                                <stop offset="0%" stopColor="#4C8DFF" stopOpacity={0.22} />
+                                <stop offset="100%" stopColor="#4C8DFF" stopOpacity={0.03} />
                               </linearGradient>
                               <linearGradient id="actualFillExpanded" x1="0" y1="0" x2="0" y2="1">
-                                <stop offset="0%" stopColor="#14B8A6" stopOpacity={0.14} />
-                                <stop offset="100%" stopColor="#14B8A6" stopOpacity={0.01} />
+                                <stop offset="0%" stopColor="#4C8DFF" stopOpacity={0.14} />
+                                <stop offset="100%" stopColor="#4C8DFF" stopOpacity={0.01} />
                               </linearGradient>
                             </defs>
-                            <CartesianGrid stroke="rgba(148,163,184,0.14)" vertical={false} />
-                            <XAxis dataKey="period" tick={{ fill: '#94A3B8', fontSize: 12 }} tickLine={{ stroke: 'rgba(148,163,184,0.14)' }} axisLine={{ stroke: 'rgba(148,163,184,0.14)' }} />
+                            <CartesianGrid stroke="rgba(76,141,255,0.16)" vertical={false} />
+                            <XAxis dataKey="period" tick={{ fill: 'rgba(232,235,242,0.62)', fontSize: 12 }} tickLine={{ stroke: 'rgba(76,141,255,0.16)' }} axisLine={{ stroke: 'rgba(76,141,255,0.16)' }} />
                             <YAxis
-                              tick={{ fill: '#94A3B8', fontSize: 12 }}
+                              tick={{ fill: 'rgba(232,235,242,0.62)', fontSize: 12 }}
                               tickFormatter={(value) => `$${Math.round(value / 1000)}k`}
                               width={56}
                             />
-                            <Tooltip content={<ForecastTooltip />} />
-                            <Legend />
-                            <Area dataKey="band" name="Confidence range" stroke="none" fill="url(#forecastBandExpanded)" />
-                            <Area dataKey="actual" name="Actual revenue" stroke="none" fill="url(#actualFillExpanded)" connectNulls legendType="none" />
-                            <Line type="monotone" dataKey="actual" name="Actual revenue" stroke="#14B8A6" strokeWidth={3} dot={{ r: 3, fill: '#14B8A6' }} connectNulls />
-                            <Line type="monotone" dataKey="forecast" name="Forecast (estimate)" stroke="#F59E0B" strokeWidth={3} strokeDasharray="7 5" dot={{ r: 3, fill: '#F59E0B' }} connectNulls />
+                            <Tooltip content={<ForecastTooltip />} cursor={{ stroke: 'rgba(76,141,255,0.35)' }} />
+                            <Legend wrapperStyle={{ color: 'rgba(232,235,242,0.72)', fontSize: 12 }} />
+                            <Area isAnimationActive={false} dataKey="band" name="Confidence range" stroke="none" fill="url(#forecastBandExpanded)" />
+                            <Area isAnimationActive={false} dataKey="actual" name="Actual revenue" stroke="none" fill="url(#actualFillExpanded)" connectNulls legendType="none" />
+                            <Line isAnimationActive={false} type="monotone" dataKey="actual" name="Actual revenue" stroke="#4C8DFF" strokeWidth={3} dot={{ r: 3, fill: '#4C8DFF' }} connectNulls />
+                            <Line isAnimationActive={false} type="monotone" dataKey="forecast" name="Forecast (estimate)" stroke="#4C8DFF" strokeWidth={3} strokeDasharray="7 5" dot={{ r: 3, fill: '#4C8DFF' }} connectNulls />
                             {scenarioActive && (
                               <Line
                                 type="monotone"
                                 dataKey="scenario"
                                 name={`What-if scenario (${formatPercent(growth)})`}
-                                stroke="#38BDF8"
+                                stroke="#E8EBF2"
                                 strokeWidth={2.5}
                                 strokeDasharray="2 4"
                                 dot={{ r: 3 }}
@@ -484,21 +468,15 @@ export default function ForecastPage() {
                 )}
 
                 {forecastPoints.length > 0 && (
-                  <Reveal delay={80}>
-                    <div className="scenario-panel card-syn p-3 p-md-4 mb-4 no-print">
+                    <div className="scenario-panel card-syn premium-card p-3 p-md-4 mb-4 no-print" >
                       <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-1">
                         <h2 className="h5 fw-bold mb-0">
                           <SlidersHorizontal size={18} className="me-2" />What-if scenario
                         </h2>
-                        <span className="chip">Simulation — client-side only, not saved</span>
+                        <span className="status-pill warn">Not saved</span>
                       </div>
-                      <p className="text-muted-syn">
-                        What-if simulation (client-side, not saved): drag to apply a growth
-                        adjustment to every forecast month and see the scenario total update live.
-                        Your saved forecast does not change.
-                      </p>
                       <label className="form-label" htmlFor="growth-slider">
-                        Growth adjustment: <strong>{formatPercent(growth)}</strong>
+                        Growth: <strong>{formatPercent(growth)}</strong>
                       </label>
                       <input
                         id="growth-slider"
@@ -516,20 +494,20 @@ export default function ForecastPage() {
                       </div>
                       <div className="row g-3 mt-2 align-items-center">
                         <div className="col-6 col-md-3">
-                          <div className="eyebrow">Base forecast total</div>
-                          <div className="h5 fw-bold mb-0">{formatMoney(totals.base)}</div>
+                          <div className="syn-label">Base forecast total</div>
+                          <div className="h4 fw-bold mb-0" style={TABULAR}>{formatMoney(totals.base)}</div>
                         </div>
                         <div className="col-6 col-md-3">
-                          <div className="eyebrow">Scenario total</div>
-                          <div className="h5 fw-bold mb-0">
-                            <AnimatedNumber value={totals.scenario} format={formatMoney} />
+                          <div className="syn-label">Scenario total</div>
+                          <div className="h4 fw-bold mb-0" style={TABULAR}>
+                            {formatMoney(totals.scenario)}
                           </div>
                         </div>
                         <div className="col-6 col-md-3">
-                          <div className="eyebrow">Difference</div>
+                          <div className="syn-label">Difference</div>
                           <div
-                            className="h5 fw-bold mb-0"
-                            style={{ color: totals.delta > 0 ? '#10B981' : totals.delta < 0 ? '#F87171' : undefined }}
+                            className={`h4 fw-bold mb-0 delta-chip ${totals.delta >= 0 ? 'up' : 'down'}`}
+                            style={TABULAR}
                           >
                             {totals.delta > 0 ? '+' : ''}{formatMoney(totals.delta)}
                             {growth !== 0 && ` (${formatPercent(growth)})`}
@@ -542,22 +520,20 @@ export default function ForecastPage() {
                             onClick={() => setGrowth(0)}
                             disabled={growth === 0}
                           >
-                            <RotateCcw size={15} className="me-2" />Reset scenario
+                            <RotateCcw size={15} className="me-2" />Reset
                           </button>
                         </div>
                       </div>
                     </div>
-                  </Reveal>
                 )}
 
                 <div className="row g-4">
                   <div className="col-lg-7">
-                    <Reveal delay={100}>
-                      <div className="card-syn p-3 p-md-4 h-100">
+                      <div className="card-syn premium-card p-3 p-md-4 h-100">
                         <h2 className="h5 fw-bold">Forecast values</h2>
                         {forecastPoints.length ? (
                           <div className="table-responsive">
-                            <table className="table table-syn align-middle mb-0">
+                            <table className="table table-syn align-middle mb-0" style={TABULAR}>
                               <thead>
                                 <tr>
                                   <th>Month</th>
@@ -582,52 +558,40 @@ export default function ForecastPage() {
                           </div>
                         ) : (
                           <p className="text-muted-syn mb-0">
-                            No forecast values — see the insufficient-data warning above.
+                            No forecast values.
                           </p>
                         )}
                       </div>
-                    </Reveal>
                   </div>
                   <div className="col-lg-5">
-                    <Reveal delay={140}>
-                      <SpotlightCard className="card-syn p-3 p-md-4 h-100">
+                      <div className="card-syn premium-card p-3 p-md-4 h-100">
                         <h2 className="h5 fw-bold d-flex align-items-center gap-2">
-                          <Info size={18} /> Model information
+                          <Info size={18} /> Model
                         </h2>
                         {hasMape && (
                           <div className="d-flex align-items-center gap-3 mb-3">
-                            <div
-                              style={accuracy >= 75
-                                ? { '--accent': '#10B981', '--accent-3': '#14B8A6', '--accent-rgb': '16 185 129' }
-                                : { '--accent': '#F59E0B', '--accent-3': '#F97316', '--accent-rgb': '245 158 11' }}
-                            >
+                            <div>
                               <QualityRing value={accuracy} size={104} label="Accuracy" />
                             </div>
                             <div>
-                              <div className="eyebrow">Backtest accuracy</div>
-                              <div className="h5 fw-bold mb-0">{accuracy.toFixed(1)}%</div>
-                              <div className="text-muted-syn" style={{ fontSize: '0.82rem' }}>
-                                100% − MAPE ({Number(mape)}%) on held-out months
-                              </div>
+                              <div className="syn-label">Backtest accuracy</div>
+                              <div className="h5 fw-bold mb-0" style={TABULAR}>{accuracy.toFixed(1)}%</div>
+<div className="text-muted-syn" style={{ fontSize: '0.82rem', ...TABULAR }}>MAPE {Number(mape).toFixed(2).replace(/\.?0+$/, '')}%</div>
                             </div>
                           </div>
                         )}
                         <ul className="text-muted-syn mb-0 ps-3">
-                          <li><strong style={{ color: '#E8EEF4' }}>Model:</strong> {result.model?.name || '—'}</li>
-                          <li><strong style={{ color: '#E8EEF4' }}>Methods:</strong> {(result.model?.methods || []).join('; ') || '—'}</li>
-                          <li><strong style={{ color: '#E8EEF4' }}>Historical months:</strong> {result.model?.historicalMonths ?? '—'}</li>
+                          <li><strong style={{ color: '#E8EBF2' }}>Model:</strong> {result.model?.name || '—'}</li>
+                          <li><strong style={{ color: '#E8EBF2' }}>Methods:</strong> {(result.model?.methods || []).join('; ') || '—'}</li>
+                          <li><strong style={{ color: '#E8EBF2' }}>Historical months:</strong> {result.model?.historicalMonths ?? '—'}</li>
                           <li>
-                            <strong style={{ color: '#E8EEF4' }}>Backtest MAPE:</strong>{' '}
-                            {hasMape ? `${Number(mape)}%` : 'unavailable'}
+                            <strong style={{ color: '#E8EBF2' }}>Backtest MAPE:</strong>{' '}
+                            {hasMape ? `${Number(mape).toFixed(2).replace(/\.?0+$/, '')}%` : 'unavailable'}
                           </li>
                           {result.model?.backtestNote && <li>{result.model.backtestNote}</li>}
-                          <li>
-                            Generated {result.createdAt ? new Date(result.createdAt).toLocaleString() : ''}.
-                            Forecasts are estimates based on past patterns, not guarantees.
-                          </li>
+<li>Generated {result.createdAt ? new Date(result.createdAt).toLocaleString() : ''}.</li>
                         </ul>
-                      </SpotlightCard>
-                    </Reveal>
+                      </div>
                   </div>
                 </div>
               </>

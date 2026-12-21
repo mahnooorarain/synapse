@@ -1,7 +1,7 @@
 import api from './api';
 
-export async function registerRequest({ name, email, password }) {
-  const { data } = await api.post('/auth/register', { name, email, password });
+export async function registerRequest({ name, email, password, role }) {
+  const { data } = await api.post('/auth/register', { name, email, password, role });
   return data; // { accessToken, user }
 }
 

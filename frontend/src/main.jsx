@@ -4,7 +4,9 @@ import { BrowserRouter } from 'react-router-dom';
 import { Provider } from 'react-redux';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import './styles/index.css';
-// Importing the store applies persisted accent/density to <html> synchronously,
+import './styles/refine.css';
+// Importing the store applies the dark theme + persisted accent/density to
+// <html> synchronously,
 // before first paint, so there is no theme flash.
 import { store } from './store/index.js';
 import App from './App.jsx';

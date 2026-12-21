@@ -6,6 +6,7 @@ import AppShell from '../components/AppShell';
 import { DatasetPicker, NoDatasetEmptyState } from '../components/DatasetPicker';
 import { EmptyState, Reveal, Skeleton, SpotlightCard } from '../components/ui';
 import { useDatasets } from '../context/DatasetContext';
+import { useAuth } from '../context/AuthContext';
 import { useToast } from '../hooks/useToast';
 import { getErrorMessage } from '../services/api';
 import {
@@ -13,39 +14,41 @@ import {
 } from '../services/insightsService';
 import { downloadXlsx } from '../services/productService';
 import { formatMoney, formatNumber, formatPercent } from '../utils/format';
+import WhatsAppShareButton from '../components/WhatsAppShareButton';
+import '../styles/inner-pages.css';
 
 const REPORT_TYPES = [
   {
-    value: 'executive', label: 'Executive report', icon: Briefcase, accent: '#14B8A6',
-    description: 'KPIs, trends, anomalies, recommendations.',
+    value: 'executive', label: 'Executive report', icon: Briefcase, accent: '#4C8DFF',
+    description: 'Full summary.',
   },
   {
-    value: 'sales', label: 'Sales report', icon: ShoppingCart, accent: '#F59E0B',
-    description: 'Orders and category sales performance.',
+    value: 'sales', label: 'Sales report', icon: ShoppingCart, accent: '#F2B24C',
+    description: 'Orders & categories.',
   },
   {
-    value: 'revenue', label: 'Revenue report', icon: TrendingUp, accent: '#38BDF8',
-    description: 'Revenue, profit and margins over time.',
+    value: 'revenue', label: 'Revenue report', icon: TrendingUp, accent: '#22C7D6',
+    description: 'Revenue & profit.',
   },
   {
-    value: 'products', label: 'Product report', icon: Package, accent: '#10B981',
-    description: 'Revenue, profit, margin and units by product.',
+    value: 'products', label: 'Product report', icon: Package, accent: '#3DD6A5',
+    description: 'By product.',
   },
   {
-    value: 'forecast', label: 'Forecast report', icon: TrendingUp, accent: '#F59E0B',
-    description: 'Estimates, confidence ranges, model accuracy.',
+    value: 'forecast', label: 'Forecast report', icon: TrendingUp, accent: '#F2B24C',
+    description: 'Forecast estimates.',
   },
   {
-    value: 'ai-insights', label: 'AI insights report', icon: Sparkles, accent: '#14B8A6',
-    description: 'Anomalies and evidence-based recommendations.',
+    value: 'ai-insights', label: 'AI insights report', icon: Sparkles, accent: '#4C8DFF',
+    description: 'Alerts & actions.',
   },
 ];
 
 // Severity / priority badge colours shared by the report view.
 const LEVEL_COLORS = {
-  critical: '#F87171', high: '#F97316', medium: '#F59E0B', low: '#38BDF8',
+  critical: '#EF6B6B', high: '#F2B24C', medium: '#22C7D6', low: '#98A1B3',
 };
-const PRIORITY_COLORS = { high: '#F59E0B', medium: '#38BDF8', low: '#10B981' };
+const PRIORITY_COLORS = { high: '#F2B24C', medium: '#22C7D6', low: '#4C8DFF' };
 
 function levelBadgeStyle(level, palette = LEVEL_COLORS) {
   const color = palette[level] || palette.low;
@@ -79,16 +82,40 @@ function SummaryTable({ title, headers, rows }) {
       {title && <h3 className="h6 fw-bold">{title}</h3>}
       <div className="table-responsive">
         <table className="table table-syn align-middle mb-0">
-          <thead><tr>{headers.map((header) => <th key={header}>{header}</th>)}</tr></thead>
+          <thead><tr>{headers.map((header) => <th key={header} style={{ minWidth: /product/i.test(header) ? 180 : 110, whiteSpace: 'nowrap' }}>{header}</th>)}</tr></thead>
           <tbody>
             {rows.map((row, index) => (
-              <tr key={index}>{row.map((cell, cellIndex) => <td key={cellIndex}>{cell}</td>)}</tr>
+              <tr key={index}>{row.map((cell, cellIndex) => <td key={cellIndex} style={{ minWidth: /product/i.test(headers[cellIndex] || '') ? 180 : 110, whiteSpace: 'nowrap' }}>{cell}</td>)}</tr>
             ))}
           </tbody>
         </table>
       </div>
     </div>
   );
+}
+
+function reportShareText(report) {
+  const summary = report.summary || {};
+  const overview = summary.overview || {};
+  const has = (value) => value !== undefined && value !== null && value !== '';
+  const typeLabel = REPORT_TYPES.find((item) => item.value === report.type)?.label || report.type;
+  const kpis = [
+    has(overview.totalRevenue) ? `Total revenue: ${formatMoney(overview.totalRevenue)}` : null,
+    has(overview.totalProfit) ? `Total profit: ${formatMoney(overview.totalProfit)}` : null,
+    has(overview.profitMargin) ? `Profit margin: ${formatPercent(overview.profitMargin)}` : null,
+    has(overview.totalOrders) ? `Orders: ${formatNumber(overview.totalOrders)}` : null,
+    has(overview.totalCustomers) ? `Customers: ${formatNumber(overview.totalCustomers)}` : null,
+    has(overview.averageOrderValue)
+      ? `Avg order value: ${formatMoney(overview.averageOrderValue)}` : null,
+  ].filter(Boolean);
+  return [
+    'SYNAPSE report',
+    report.title,
+    typeLabel ? `Type: ${typeLabel}` : null,
+    summary.dataset?.fileName ? `Dataset: ${summary.dataset.fileName}` : null,
+    report.createdAt ? `Generated: ${new Date(report.createdAt).toLocaleString()}` : null,
+    ...kpis,
+  ].filter(Boolean).join('\n');
 }
 
 function ReportView({ report }) {
@@ -103,7 +130,7 @@ function ReportView({ report }) {
 
   return (
     <div className="print-area">
-      <div className="eyebrow">SYNAPSE report</div>
+      <div className="syn-label">SYNAPSE report</div>
       <h2 className="h4 fw-bold">{report.title}</h2>
       <p className="text-muted-syn">
         Generated {report.createdAt ? new Date(report.createdAt).toLocaleString() : '—'}
@@ -124,9 +151,9 @@ function ReportView({ report }) {
           ['Avg order value', formatMoney(overview.averageOrderValue)],
         ].map(([label, value]) => (
           <div key={label} className="col-6 col-lg-4">
-            <div className="kpi-card card-syn p-3 h-100">
-              <div className="eyebrow">{label}</div>
-              <div className="h5 fw-bold mb-0 mt-1">{value}</div>
+            <div className="kpi-card kpi-card-premium premium-card card-syn p-3 h-100">
+              <div className="syn-label">{label}</div>
+              <div className="h3 fw-bold mb-0 mt-1">{value}</div>
             </div>
           </div>
         ))}
@@ -153,10 +180,11 @@ function ReportView({ report }) {
                   <div
                     className="progress-fill"
                     style={{
-                      width: maxProductRevenue > 0
-                        ? `${Math.max(2, ((Number(product.revenue) || 0) / maxProductRevenue) * 100)}%`
-                        : '0%',
-                      background: 'linear-gradient(90deg, #14B8A6, #10B981)',
+                      width: '100%',
+                      transform: `scaleX(${maxProductRevenue > 0
+                        ? Math.max(0.02, (Number(product.revenue) || 0) / maxProductRevenue)
+                        : 0})`,
+                      background: 'linear-gradient(90deg, #4C8DFF, #22C7D6)',
                     }}
                   />
                 </div>
@@ -186,7 +214,7 @@ function ReportView({ report }) {
 
       {forecast && (
         <div className="mb-4">
-          <h3 className="h6 fw-bold">Forecast (estimate, not actual results)</h3>
+          <h3 className="h6 fw-bold">Forecast (estimate)</h3>
           {forecast.warning && <p className="text-muted-syn">{forecast.warning}</p>}
           <SummaryTable
             title=""
@@ -213,7 +241,7 @@ function ReportView({ report }) {
             {summary.anomalies.slice(0, 10).map((anomaly, index) => (
               <li key={index} className="d-flex flex-wrap align-items-center gap-2">
                 <span
-                  className={`severity-badge ${anomaly.severity || 'low'} text-capitalize`}
+                  className={`severity-badge status-pill ${['critical','high'].includes(anomaly.severity) ? 'bad' : anomaly.severity === 'medium' ? 'warn' : 'ok'} ${anomaly.severity || 'low'} text-capitalize`}
                   style={levelBadgeStyle(anomaly.severity || 'low')}
                 >
                   {anomaly.severity}
@@ -238,12 +266,12 @@ function ReportView({ report }) {
             {summary.recommendations.map((item, index) => (
               <li key={index} className="mb-2">
                 <span
-                  className={`severity-badge ${item.priority || 'low'} me-2 text-capitalize`}
+                  className={`severity-badge status-pill ${item.priority === 'high' ? 'bad' : item.priority === 'medium' ? 'warn' : 'ok'} ${item.priority || 'low'} me-2 text-capitalize`}
                   style={levelBadgeStyle(item.priority || 'low', PRIORITY_COLORS)}
                 >
                   {item.priority}
                 </span>
-                <strong style={{ color: '#E8EEF4' }}>{item.title}.</strong>{' '}
+                <strong style={{ color: '#E8EBF2' }}>{item.title}.</strong>{' '}
                 {item.description} Action: {item.suggestedAction}
               </li>
             ))}
@@ -261,6 +289,7 @@ function ReportView({ report }) {
 
 export default function ReportsPage() {
   const { datasets, selectedDatasetId } = useDatasets();
+  const { canEdit } = useAuth();
   const notify = useNotify();
   const [type, setType] = useState('executive');
   const [csvKind, setCsvKind] = useState('records');
@@ -351,10 +380,9 @@ export default function ReportsPage() {
 
   return (
     <AppShell
-      title="Reports & Exports"
-      subtitle="Generate reports from real analytics, download CSV or Excel exports, or print / save a report as PDF."
+      title="Reports"
     >
-      <div className="page-enter">
+      <div className="page-enter syn-inner syn-page-reports">
         <DatasetPicker />
         <NoDatasetEmptyState />
         {error && <div className="alert-syn-error mb-4 no-print d-flex align-items-center flex-wrap gap-2" role="alert"><span>{error}</span><button type="button" className="btn btn-sm btn-ghost-syn ms-3" onClick={() => loadReports()}>Retry</button></div>}
@@ -363,9 +391,16 @@ export default function ReportsPage() {
         {datasets.length > 0 && (
           <div className="row g-4">
             <div className="col-lg-4 no-print">
+              {!canEdit && (
+                <div className="alert-syn-info mb-4" role="note">
+                  Viewer role is read-only — you can open existing reports, but
+                  generating and exporting needs an Analyst or Admin account.
+                </div>
+              )}
+              {canEdit && (
               <Reveal>
-                <SpotlightCard className="card-syn p-3 mb-4">
-                  <div className="eyebrow">Generate</div>
+                <SpotlightCard className="card-syn premium-card p-3 mb-4">
+                  <div className="syn-label mb-1">Report builder</div>
                   <h2 className="h5 fw-bold mb-3">Report type</h2>
                   <div className="row g-2 mb-3" role="group" aria-label="Choose a report type">
                     {REPORT_TYPES.map((item) => {
@@ -440,18 +475,14 @@ export default function ReportsPage() {
                     {busy === 'xlsx'
                       ? <span className="spinner-border spinner-border-sm me-2" role="status" />
                       : <FileSpreadsheet size={16} className="me-2" />}
-                    Download Excel (.xlsx)
+                    Download Excel
                   </button>
-                  <p className="text-muted-syn mb-0 mt-2" style={{ fontSize: '0.82rem' }}>
-                    Exports this dataset&apos;s records as a real .xlsx workbook
-                    generated by the backend.
-                  </p>
                 </SpotlightCard>
               </Reveal>
+              )}
 
               <Reveal delay={80}>
-                <div className="card-syn p-3">
-                  <div className="eyebrow">History</div>
+                <div className="card-syn premium-card p-3">
                   <h2 className="h5 fw-bold mb-3">Report history</h2>
                   {loading && (
                     <div className="d-grid gap-2" aria-label="Loading report history">
@@ -462,7 +493,7 @@ export default function ReportsPage() {
                   )}
                   {!loading && reports.length === 0 && (
                     <p className="text-muted-syn mb-0">
-                      No reports generated yet. Pick a type above and generate your first report.
+                      No reports yet.
                     </p>
                   )}
                   <div className="d-grid gap-2">
@@ -489,8 +520,8 @@ export default function ReportsPage() {
             </div>
 
             <div className="col-lg-8">
-              <Reveal delay={60}>
-                <div className="card-syn p-3 p-md-4">
+              <Reveal delay={40}>
+                <div className="card-syn premium-card p-3 p-md-4">
                   {busy === 'open' || busy === 'generate' ? (
                     <div className="d-grid gap-3" aria-label="Loading report">
                       <Skeleton height={34} />
@@ -499,14 +530,20 @@ export default function ReportsPage() {
                     </div>
                   ) : selectedReport ? (
                     <>
-                      <div className="d-flex justify-content-end mb-3 no-print">
-                        <button
-                          type="button"
-                          className="btn btn-ghost-syn"
-                          onClick={() => window.print()}
-                        >
-                          <Printer size={16} className="me-2" />Print / Save as PDF
-                        </button>
+                      <div className="d-flex justify-content-end gap-2 mb-3 no-print">
+                        <WhatsAppShareButton
+                          className="btn btn-ghost-syn d-inline-flex align-items-center gap-2"
+                          text={reportShareText(selectedReport)}
+                        />
+                        {canEdit && (
+                          <button
+                            type="button"
+                            className="btn btn-ghost-syn"
+                            onClick={() => window.print()}
+                          >
+                            <Printer size={16} className="me-2" />Print / PDF
+                          </button>
+                        )}
                       </div>
                       <ReportView report={selectedReport} />
                     </>
@@ -514,7 +551,7 @@ export default function ReportsPage() {
                     <EmptyState
                       icon={FileText}
                       title="No report open"
-                      message="Generate a report or open one from history to view, print, or save it as PDF."
+                      message={canEdit ? 'Generate or open a report.' : 'Open a report from the history.'}
                     />
                   )}
                 </div>

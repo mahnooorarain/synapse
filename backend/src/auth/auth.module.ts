@@ -1,10 +1,13 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
+import { ActivityController } from '../activity/activity.controller';
+import { UsersController } from '../users/users.controller';
+import { UsersModule } from '../users/users.module';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
-import { UsersModule } from '../users/users.module';
+import { RolesGuard } from './guards/roles.guard';
 
 @Module({
   imports: [
@@ -21,8 +24,14 @@ import { UsersModule } from '../users/users.module';
       }),
     }),
   ],
-  controllers: [AuthController],
-  providers: [AuthService, JwtAuthGuard],
-  exports: [JwtAuthGuard, JwtModule],
+  // UsersController and ActivityController are registered here (rather than
+  // in UsersModule/ActivityModule) because their guards need JwtService +
+  // UsersService, and AuthModule already imports UsersModule — registering
+  // them in their own modules would create a circular module import.
+  controllers: [AuthController, UsersController, ActivityController],
+  providers: [AuthService, JwtAuthGuard, RolesGuard],
+  // UsersModule is re-exported because RolesGuard (instantiated in each
+  // consuming module via @UseGuards) depends on UsersService.
+  exports: [JwtAuthGuard, RolesGuard, JwtModule, UsersModule],
 })
 export class AuthModule {}

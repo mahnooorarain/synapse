@@ -1,20 +1,17 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
   BarChart3,
   BrainCircuit,
-  Check,
-  Database,
+  ChevronDown,
+  Compass,
   FileText,
   FileUp,
-  LineChart,
-  ShieldCheck,
-  Sparkles,
-  TrendingUp,
+  LayoutDashboard,
+  ScanSearch,
   TriangleAlert,
-  UploadCloud,
-  WandSparkles,
+  TrendingUp,
 } from 'lucide-react';
 import {
   Area,
@@ -26,10 +23,11 @@ import {
   YAxis,
 } from 'recharts';
 import Brand from '../components/Brand';
-import { AnimatedNumber, Reveal, SpotlightCard } from '../components/ui';
+import { AnimatedNumber, Reveal } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
+import '../styles/landing.css';
 
-// Clearly-labelled SAMPLE data for the marketing preview only.
+// Sample data for the marketing preview only.
 // Real dashboard numbers always come from the backend analytics engine.
 const samplePreview = [
   { month: 'Jul', revenue: 18400, profit: 5200 },
@@ -41,233 +39,180 @@ const samplePreview = [
 ];
 
 const sampleKpis = [
-  { label: 'Revenue', value: 32600, prefix: '$', suffix: '', accent: '#14B8A6' },
-  { label: 'Profit', value: 10800, prefix: '$', suffix: '', accent: '#F59E0B' },
-  { label: 'Orders', value: 1284, prefix: '', suffix: '', accent: '#38BDF8' },
-  { label: 'Growth', value: 12, prefix: '+', suffix: '%', accent: '#10B981' },
+  { label: 'Revenue', value: 32600, prefix: '$', suffix: '', delta: '+12.8%' },
+  { label: 'Profit', value: 10800, prefix: '$', suffix: '', delta: '+14.9%' },
+  { label: 'Orders', value: 1284, prefix: '', suffix: '', delta: '+8.4%' },
+  { label: 'Growth', value: 12, prefix: '+', suffix: '%', delta: '' },
 ];
 
-const heroTicks = [
-  'CSV & Excel upload',
-  'Backend-computed KPIs',
-  'JWT-secured workspaces',
+const consoleNav = [
+  { icon: LayoutDashboard, label: 'Dashboard', active: true },
+  { icon: FileUp, label: 'Data' },
+  { icon: BrainCircuit, label: 'Ask AI' },
+  { icon: TrendingUp, label: 'Forecast' },
+  { icon: TriangleAlert, label: 'Anomalies' },
+  { icon: FileText, label: 'Reports' },
+];
+
+const sampleAnomalies = [
+  { name: 'Returns spike, North region', severity: 'High', tone: 'is-high' },
+  { name: 'Discount depth above trend', severity: 'Medium', tone: 'is-med' },
+  { name: 'Weekend order dip', severity: 'Medium', tone: 'is-med' },
 ];
 
 const features = [
-  {
-    icon: FileUp,
-    accent: '#14B8A6',
-    title: 'Smart Data Upload',
-    text: 'Drop in a CSV or Excel file. SYNAPSE recognises columns, maps fields, and flags missing values and duplicates before any analysis runs.',
-    wide: true,
-  },
-  {
-    icon: BarChart3,
-    accent: '#38BDF8',
-    title: 'Executive Dashboard',
-    text: 'Revenue, profit, orders, customers and growth — calculated by the NestJS analytics engine from your real data, never invented by AI.',
-    wide: true,
-  },
-  {
-    icon: BrainCircuit,
-    accent: '#10B981',
-    title: 'AI Data Analyst',
-    text: 'Ask questions in plain language. Gemini calls approved backend analytics functions and explains the actual results, with the supporting evidence attached.',
-    wide: true,
-  },
-  {
-    icon: LineChart,
-    accent: '#F59E0B',
-    title: 'Predictive Forecasting',
-    text: 'Moving averages and exponential smoothing project sales and revenue with confidence ranges — and honest warnings when data is thin.',
-    wide: false,
-  },
-  {
-    icon: TriangleAlert,
-    accent: '#F97316',
-    title: 'Anomaly Detection',
-    text: 'Statistical detection of unusual revenue, sales and refund patterns, ranked by severity with clear explanations.',
-    wide: false,
-  },
-  {
-    icon: FileText,
-    accent: '#14B8A6',
-    title: 'Recommendations & Reports',
-    text: 'Prioritised, evidence-backed actions plus executive, sales and revenue reports you can download as CSV or print to PDF.',
-    wide: false,
-    banner: true,
-  },
+  { icon: BarChart3, title: 'Executive dashboard', text: 'Revenue, profit, orders and growth, calculated from your rows.' },
+  { icon: ScanSearch, title: 'Data profiling', text: 'Columns are mapped and quality issues flagged before analysis.' },
+  { icon: BrainCircuit, title: 'AI analyst', text: 'Ask in plain words. Every answer shows the numbers behind it.' },
+  { icon: TrendingUp, title: 'Forecasting', text: 'A forward revenue outlook, kept separate from actuals.' },
+  { icon: TriangleAlert, title: 'Anomaly detection', text: 'Unusual spikes and dips ranked by severity.' },
+  { icon: Compass, title: 'Decision studio', text: 'Prioritised recommendations tied to your data.' },
 ];
 
 const steps = [
+  { title: 'Import', text: 'Upload CSV or Excel, paste rows, or link a Google Sheet.' },
+  { title: 'Review', text: 'Check the column mapping and data quality summary.' },
+  { title: 'Analyze', text: 'Explore KPIs, forecasts, anomalies and ask the AI analyst.' },
+  { title: 'Export', text: 'Download reports and spreadsheets, or print to PDF.' },
+];
+
+const faqs = [
   {
-    icon: UploadCloud,
-    title: 'Upload & map',
-    text: 'Drop in a CSV or Excel sales file and confirm how its columns map to SYNAPSE fields.',
+    q: 'What data can I use?',
+    a: 'Sales-style tables. Upload CSV or Excel, paste rows, import a shared Google Sheet, load the sample dataset, or enter records manually.',
   },
   {
-    icon: WandSparkles,
-    title: 'Clean & validate',
-    text: 'Missing values, duplicates and data-quality issues are detected and reported up front.',
+    q: 'Are the numbers on this page real?',
+    a: 'No. Every figure in the previews here is sample data. Inside your workspace, all figures are calculated from the dataset you upload.',
   },
   {
-    icon: BarChart3,
-    title: 'Explore insights',
-    text: 'KPIs, charts, forecasts, anomalies and recommendations are generated automatically.',
+    q: 'How does the AI analyst work?',
+    a: 'The backend calculates the numbers first. The AI then explains those results in plain language and shows its evidence.',
   },
   {
-    icon: BrainCircuit,
-    title: 'Ask & export',
-    text: 'Chat with the AI analyst over real evidence, then export reports for your team.',
+    q: 'Is my workspace private?',
+    a: 'Yes. Each account has its own workspace, and the API is protected with JWT authentication.',
   },
 ];
 
-const techStack = [
-  'React',
-  'NestJS',
-  'PostgreSQL',
-  'TypeORM',
-  'Redux Toolkit',
-  'JWT',
-  'Gemini AI',
-  'GitHub Actions CI',
-];
+const chartTooltipStyle = {
+  background: '#12161F',
+  border: '1px solid #262D3D',
+  borderRadius: 10,
+  color: '#E8EBF2',
+  fontSize: 13,
+};
 
-/** True when the viewport is at least `query` wide; updates on resize. */
-function useMediaQuery(query) {
-  const [matches, setMatches] = useState(
-    () => typeof window !== 'undefined' && window.matchMedia(query).matches,
-  );
-  useEffect(() => {
-    const media = window.matchMedia(query);
-    const onChange = (event) => setMatches(event.matches);
-    setMatches(media.matches);
-    media.addEventListener('change', onChange);
-    return () => media.removeEventListener('change', onChange);
-  }, [query]);
-  return matches;
-}
-
-/** 3D tilt that follows the pointer; disabled for reduced-motion users. */
-function useTilt(maxDegrees = 6) {
-  const ref = useRef(null);
-  const [transform, setTransform] = useState('');
-
-  const onMouseMove = useCallback((event) => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const rect = ref.current?.getBoundingClientRect();
-    if (!rect) return;
-    const x = (event.clientX - rect.left) / rect.width - 0.5;
-    const y = (event.clientY - rect.top) / rect.height - 0.5;
-    setTransform(
-      `perspective(1100px) rotateX(${(-y * maxDegrees).toFixed(2)}deg) rotateY(${(x * maxDegrees).toFixed(2)}deg)`,
-    );
-  }, [maxDegrees]);
-
-  const onMouseLeave = useCallback(() => setTransform(''), []);
-
-  return { ref, transform, onMouseMove, onMouseLeave };
-}
-
-function HeroPreview() {
-  const tilt = useTilt();
-
+function ConsolePreview() {
   return (
-    <div className="tilt-wrap position-relative">
-      <div
-        ref={tilt.ref}
-        className="hero-preview"
-        onMouseMove={tilt.onMouseMove}
-        onMouseLeave={tilt.onMouseLeave}
-        style={{
-          transform: tilt.transform,
-          transition: tilt.transform ? 'transform 0.12s ease-out' : 'transform 0.45s ease',
-          willChange: 'transform',
-        }}
-      >
-        <div className="d-flex justify-content-between align-items-center mb-1">
-          <div>
-            <div className="text-muted-syn" style={{ fontSize: '0.68rem', fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase' }}>
-              Workspace preview
-            </div>
-            <h2 className="h6 mb-0 mt-1">Revenue vs Profit</h2>
-          </div>
-          <span className="sample-tag">Sample preview</span>
-        </div>
-        <p className="text-muted-syn" style={{ fontSize: '0.85rem' }}>
-          Illustrative sample data only — your dashboard uses your uploaded dataset.
-        </p>
-
-        <div className="hero-preview-kpis mb-3">
-          {sampleKpis.map((kpi) => (
-            <div key={kpi.label} className="glass-syn hero-preview-kpi" style={{ borderTop: `2px solid ${kpi.accent}` }}>
-              <div className="hero-preview-kpi-label">{kpi.label}</div>
-              <div className="hero-preview-kpi-value">
-                <AnimatedNumber value={kpi.value} prefix={kpi.prefix} suffix={kpi.suffix} />
-              </div>
-            </div>
+    <div
+      className="ln-console"
+      role="img"
+      aria-label="Sample preview of the SYNAPSE dashboard showing revenue, profit, orders and growth"
+    >
+      <div className="ln-console-bar" aria-hidden="true">
+        <span className="ln-console-dots"><span /><span /><span /></span>
+        <span className="ln-console-url">synapse / dashboard</span>
+        <span className="ln-sample-tag">Sample preview</span>
+      </div>
+      <div className="ln-console-body">
+        <div className="ln-console-side" aria-hidden="true">
+          {consoleNav.map(({ icon: Icon, label, active }) => (
+            <span key={label} className={`ln-side-item${active ? ' is-active' : ''}`}>
+              <Icon size={16} /> {label}
+            </span>
           ))}
         </div>
-
-        <div style={{ width: '100%', height: 250 }}>
-          <ResponsiveContainer>
-            <AreaChart data={samplePreview}>
-              <defs>
-                <linearGradient id="landing-rev" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#14B8A6" stopOpacity={0.38} />
-                  <stop offset="100%" stopColor="#14B8A6" stopOpacity={0.03} />
-                </linearGradient>
-                <linearGradient id="landing-prof" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#F59E0B" stopOpacity={0.28} />
-                  <stop offset="100%" stopColor="#F59E0B" stopOpacity={0.03} />
-                </linearGradient>
-              </defs>
-              <CartesianGrid stroke="rgba(148,163,184,0.14)" vertical={false} />
-              <XAxis dataKey="month" stroke="#94A3B8" tickLine={false} axisLine={false} tick={{ fontSize: 12 }} />
-              <YAxis
-                stroke="#94A3B8"
-                tickLine={false}
-                axisLine={false}
-                tickFormatter={(value) => `$${Math.round(value / 1000)}k`}
-              />
-              <Tooltip
-                contentStyle={{ background: '#0D141B', border: '1px solid rgba(20,184,166,0.35)', borderRadius: 10, color: '#E8EEF4' }}
-                formatter={(value, name) => [`$${Number(value).toLocaleString()} (sample)`, name]}
-              />
-              <Area type="monotone" dataKey="revenue" name="Revenue" stroke="#14B8A6" fill="url(#landing-rev)" strokeWidth={2.5} />
-              <Area type="monotone" dataKey="profit" name="Profit" stroke="#F59E0B" fill="url(#landing-prof)" strokeWidth={2} strokeDasharray="6 4" />
-            </AreaChart>
-          </ResponsiveContainer>
-        </div>
-        <div className="chart-legend mt-2" aria-hidden="true">
-          <span className="d-inline-flex align-items-center gap-2 text-muted-syn">
-            <span style={{ width: 18, height: 3, borderRadius: 2, background: '#14B8A6', display: 'inline-block' }} />
-            Revenue (sample)
-          </span>
-          <span className="d-inline-flex align-items-center gap-2 text-muted-syn">
-            <span style={{ width: 18, height: 0, borderTop: '3px dashed #F59E0B', display: 'inline-block' }} />
-            Profit (sample)
-          </span>
+        <div className="ln-console-main">
+          <div className="ln-kpi-row">
+            {sampleKpis.map((kpi) => (
+              <div key={kpi.label} className="ln-kpi">
+                <div className="ln-kpi-label">{kpi.label}</div>
+                <div className="ln-kpi-value">
+                  <AnimatedNumber value={kpi.value} prefix={kpi.prefix} suffix={kpi.suffix} />
+                  {kpi.delta && <span className="ln-kpi-delta">{kpi.delta}</span>}
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="ln-console-grid">
+            <div className="ln-panel">
+              <div className="ln-panel-head">
+                <p className="ln-panel-title">Revenue and profit</p>
+                <div className="ln-legend" aria-hidden="true">
+                  <span className="is-revenue"><i />Revenue</span>
+                  <span className="is-profit"><i />Profit</span>
+                </div>
+              </div>
+              <div className="ln-chart" aria-hidden="true">
+                <ResponsiveContainer>
+                  <AreaChart data={samplePreview} margin={{ top: 6, right: 6, bottom: 0, left: 0 }}>
+                    <defs>
+                      <linearGradient id="ln-rev" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="#4C8DFF" stopOpacity={0.3} />
+                        <stop offset="100%" stopColor="#22C7D6" stopOpacity={0.02} />
+                      </linearGradient>
+                      <linearGradient id="ln-rev-stroke" x1="0" y1="0" x2="1" y2="0">
+                        <stop offset="0%" stopColor="#4C8DFF" />
+                        <stop offset="100%" stopColor="#22C7D6" />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid stroke="rgba(38,45,61,0.9)" vertical={false} />
+                    <XAxis dataKey="month" stroke="rgba(232,235,242,0.5)" tickLine={false} axisLine={false} tick={{ fontSize: 12 }} />
+                    <YAxis
+                      stroke="rgba(232,235,242,0.5)"
+                      tickLine={false}
+                      axisLine={false}
+                      width={40}
+                      tick={{ fontSize: 12 }}
+                      tickFormatter={(value) => `$${Math.round(value / 1000)}k`}
+                    />
+                    <Tooltip
+                      contentStyle={chartTooltipStyle}
+                      formatter={(value, name) => [`$${Number(value).toLocaleString()}`, name]}
+                    />
+                    <Area type="monotone" dataKey="revenue" name="Revenue" stroke="url(#ln-rev-stroke)" fill="url(#ln-rev)" strokeWidth={2} />
+                    <Area type="monotone" dataKey="profit" name="Profit" stroke="#3DD6A5" fill="transparent" strokeWidth={2} />
+                  </AreaChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+            <div className="ln-panel">
+              <p className="ln-panel-title">Anomalies</p>
+              {sampleAnomalies.map((item) => (
+                <div key={item.name} className="ln-anomaly-row">
+                  <span className="ln-anomaly-name">{item.name}</span>
+                  <span className={`ln-sev ${item.tone}`}>{item.severity}</span>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
+    </div>
+  );
+}
 
-      <div
-        className="chip glass-syn preview-float-chip d-none d-md-flex align-items-center gap-2 position-absolute"
-        style={{ top: -18, right: 18, zIndex: 2 }}
-        aria-hidden="true"
-      >
-        <TriangleAlert size={15} style={{ color: '#F59E0B' }} />
-        Anomaly detected
-        <span className="sample-tag">Sample</span>
-      </div>
-      <div
-        className="chip glass-syn preview-float-chip d-none d-md-flex align-items-center gap-2 position-absolute"
-        style={{ bottom: -18, left: 18, zIndex: 2 }}
-        aria-hidden="true"
-      >
-        <TrendingUp size={15} style={{ color: '#10B981' }} />
-        Forecast +12%
-        <span className="sample-tag">Sample</span>
+function FaqItem({ item, open, onToggle }) {
+  const panelId = useId();
+  return (
+    <div className={`ln-faq-item${open ? ' is-open' : ''}`}>
+      <h3 className="ln-faq-heading">
+        <button
+          type="button"
+          className="ln-faq-q"
+          aria-expanded={open}
+          aria-controls={panelId}
+          onClick={onToggle}
+        >
+          <span>{item.q}</span>
+          <ChevronDown size={18} className="ln-faq-chevron" aria-hidden="true" />
+        </button>
+      </h3>
+      <div className="ln-faq-panel" id={panelId} role="region" aria-hidden={!open}>
+        <div className="ln-faq-panel-inner">
+          <p className="ln-faq-body">{item.a}</p>
+        </div>
       </div>
     </div>
   );
@@ -275,224 +220,177 @@ function HeroPreview() {
 
 export default function LandingPage() {
   const { user } = useAuth();
-  const isDesktop = useMediaQuery('(min-width: 992px)');
+  const [navScrolled, setNavScrolled] = useState(false);
+  const [openFaq, setOpenFaq] = useState(0);
+  const previewRef = useRef(null);
+
+  useEffect(() => {
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    let raf = 0;
+    const onScroll = () => {
+      setNavScrolled(window.scrollY > 24);
+      if (reduced || !previewRef.current) return;
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        if (!previewRef.current) return;
+        const shift = Math.max(-20, Math.min(0, -window.scrollY * 0.035));
+        previewRef.current.style.transform = `translateY(${shift}px)`;
+      });
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', onScroll);
+    };
+  }, []);
+  const primaryTo = user ? '/dashboard' : '/register';
+  const primaryLabel = user ? 'Open dashboard' : 'Get started';
 
   return (
-    <div className="page-enter">
-      <nav className="navbar navbar-syn sticky-top">
-        <div className="container py-2">
+    <div className="ln-root">
+      <a className="ln-skip" href="#main">Skip to content</a>
+      <nav className={`ln-nav${navScrolled ? ' is-scrolled' : ''}`} aria-label="Main">
+        <div className="ln-wrap ln-nav-inner">
           <Brand />
-          <div className="d-none d-lg-flex align-items-center gap-4">
-            <a href="#features" className="nav-link-syn text-decoration-none">Features</a>
-            <a href="#how-it-works" className="nav-link-syn text-decoration-none">How it works</a>
-            <a href="#stack" className="nav-link-syn text-decoration-none">Stack</a>
+          <div className="ln-nav-links">
+            <a href="#features">Features</a>
+            <a href="#how-it-works">How it works</a>
+            <a href="#faq">FAQ</a>
           </div>
-          <div className="d-flex align-items-center gap-2">
+          <div className="ln-nav-actions">
             {user ? (
-              <Link to="/dashboard" className="btn btn-syn">
-                Open dashboard <ArrowRight size={17} className="ms-1" />
-              </Link>
+              <Link to="/dashboard" className="ln-btn ln-btn-primary ln-btn-sm">Open dashboard</Link>
             ) : (
               <>
-                <Link to="/login" className="btn btn-ghost-syn">Sign in</Link>
-                <Link to="/register" className="btn btn-syn">Get started</Link>
+                <Link to="/login" className="ln-btn ln-btn-ghost ln-btn-sm">Sign in</Link>
+                <Link to="/register" className="ln-btn ln-btn-primary ln-btn-sm">Get started</Link>
               </>
             )}
           </div>
         </div>
       </nav>
 
-      <header className="hero-syn">
-        <div className="container">
-          <div className="row align-items-center g-5">
-            <div className="col-lg-6">
-              <Reveal>
-                <span className="eyebrow hero-eyebrow">
-                  <Sparkles size={15} /> AI-Powered Business Intelligence
-                </span>
-                <h1 className="hero-title mt-4">
-                  Turn raw business data into <span className="hero-accent">decisions</span>.
-                </h1>
-                <p className="lead text-muted-syn mt-3" style={{ fontSize: '1.05rem', lineHeight: 1.65, maxWidth: 540 }}>
-                  SYNAPSE transforms your sales datasets into interactive dashboards,
-                  predictive forecasts, anomaly alerts and AI-generated recommendations —
-                  every number grounded in your actual data, computed by the backend
-                  before the AI ever sees it.
-                </p>
-                <div className="d-flex flex-wrap gap-3 mt-4">
-                  <Link to={user ? '/dashboard' : '/register'} className="btn btn-syn btn-lg link-arrow">
-                    {user ? 'Open dashboard' : 'Create free account'} <ArrowRight size={18} className="ms-1" />
-                  </Link>
-                  {!user && (
-                    <Link to="/login" className="btn btn-ghost-syn btn-lg">I already have an account</Link>
-                  )}
-                </div>
-                <ul className="stat-strip list-unstyled mt-4 mb-0">
-                  {heroTicks.map((tick) => (
-                    <li key={tick} className="d-flex align-items-center gap-2 text-muted-syn" style={{ fontSize: '0.92rem' }}>
-                      <Check size={16} style={{ color: '#10B981' }} /> {tick}
-                    </li>
-                  ))}
-                </ul>
-                <p className="text-muted-syn mt-3 mb-0" style={{ fontSize: '0.9rem' }}>
-                  <Database size={15} className="me-1" />
-                  Built with React, NestJS and Supabase PostgreSQL.
-                </p>
-              </Reveal>
-            </div>
-
-            <div className="col-lg-6">
-              <Reveal style={{ transitionDelay: '120ms' }}>
-                <HeroPreview />
-              </Reveal>
+      <main id="main">
+      <header className="ln-hero">
+        <div className="ln-wrap">
+          <h1 className="ln-rise ln-rise-1">
+            Turn sales data into <span className="ln-grad">decisions you can defend.</span>
+          </h1>
+          <p className="ln-hero-sub ln-rise ln-rise-2">
+            Upload a sales file. SYNAPSE calculates your KPIs, flags anomalies,
+            forecasts revenue and answers questions with the evidence shown.
+          </p>
+          <div className="ln-hero-ctas ln-rise ln-rise-3">
+            <Link to={primaryTo} className="ln-btn ln-btn-primary ln-btn-lg">
+              {primaryLabel} <ArrowRight size={18} aria-hidden="true" />
+            </Link>
+            <a href="#how-it-works" className="ln-btn ln-btn-ghost ln-btn-lg">How it works</a>
+          </div>
+          <div className="ln-preview-stage ln-preview-enter">
+            <div className="ln-preview-parallax" ref={previewRef}>
+              <ConsolePreview />
             </div>
           </div>
         </div>
       </header>
 
-      <section className="section-syn" id="features">
-        <div className="container">
+      <section className="ln-section" id="features">
+        <div className="ln-wrap">
           <Reveal>
-            <div className="text-center mb-5">
-              <span className="eyebrow">01 · Platform</span>
-              <h2 className="section-title fw-bold mt-3">Everything you need to understand your business</h2>
-              <p className="text-muted-syn">
-                Six working modules, one pipeline: upload → analyse → forecast → act.
-              </p>
+            <div className="ln-section-head">
+              <h2>One workspace, from spreadsheet to strategy</h2>
+              <p>Every figure is calculated from the dataset you upload, not typed in by hand.</p>
             </div>
           </Reveal>
-
-          <div className="bento-grid">
-            {features.map(({ icon: Icon, accent, title, text, wide, banner }, index) => (
-              <Reveal
-                key={title}
-                style={{
-                  transitionDelay: `${(index % 3) * 90}ms`,
-                  ...(isDesktop && banner ? { gridColumn: 'span 4' } : {}),
-                  ...(isDesktop && wide ? { gridColumn: 'span 2' } : {}),
-                }}
-              >
-                <SpotlightCard className="bento-card feature-card h-100">
-                  <span className="icon-chip mb-3" style={{ color: accent }}><Icon size={22} /></span>
-                  <h3 className="h5">{title}</h3>
-                  <p className="text-muted-syn mb-0">{text}</p>
-                  {title === 'AI Data Analyst' && (
-                    <div className="d-flex flex-wrap gap-2 mt-3">
-                      <span className="chip">“Why did profit dip in March?”</span>
-                      <span className="chip">“Which region grows fastest?”</span>
-                    </div>
-                  )}
-                  {banner && (
-                    <div className="d-flex flex-wrap gap-2 mt-3">
-                      <span className="chip">Executive report</span>
-                      <span className="chip">Sales report</span>
-                      <span className="chip">Revenue report</span>
-                      <span className="chip">CSV download</span>
-                      <span className="chip">Print / Save as PDF</span>
-                    </div>
-                  )}
-                </SpotlightCard>
+          <div className="ln-features">
+            {features.map(({ icon: Icon, title, text }, index) => (
+              <Reveal as="article" key={title} className="ln-feature" delay={index * 60}>
+                <span className="ln-feature-icon">
+                  <Icon size={20} aria-hidden="true" />
+                </span>
+                <h3>{title}</h3>
+                <p>{text}</p>
               </Reveal>
             ))}
           </div>
-
-          <Reveal style={{ transitionDelay: '120ms' }}>
-            <p className="text-muted-syn text-center mt-4 mb-0" style={{ fontSize: '0.92rem' }}>
-              <ShieldCheck size={16} className="me-1" style={{ color: '#10B981' }} />
-              Secure by design: JWT authentication, bcrypt password hashing, DTO validation,
-              and ownership checks so users only ever see their own data.
-            </p>
-          </Reveal>
         </div>
       </section>
 
-      <div className="container"><div className="glass-divider" /></div>
-
-      <section className="section-syn" id="how-it-works">
-        <div className="container">
+      <section className="ln-section" id="how-it-works">
+        <div className="ln-wrap">
           <Reveal>
-            <div className="text-center mb-5">
-              <span className="eyebrow">02 · Workflow</span>
-              <h2 className="section-title fw-bold mt-3">How SYNAPSE works</h2>
-              <p className="text-muted-syn">From a raw spreadsheet to an evidence-backed decision in four steps.</p>
+            <div className="ln-section-head">
+              <h2>How it works</h2>
+              <p>Four steps from a raw sales file to a report you can share.</p>
             </div>
           </Reveal>
-          <div className="row g-4">
-            {steps.map(({ icon: Icon, title, text }, index) => (
-              <div className="col-md-6 col-lg-3" key={title}>
-                <Reveal style={{ transitionDelay: `${index * 110}ms` }} className="h-100">
-                  <div className="card-syn feature-card h-100 text-center">
-                    <span className="step-number mb-3" style={{ color: '#14B8A6' }}>{index + 1}</span>
-                    <div className="d-flex justify-content-center mb-2">
-                      <span className="icon-chip"><Icon size={20} /></span>
-                    </div>
-                    <h3 className="h5">{title}</h3>
-                    <p className="text-muted-syn mb-0">{text}</p>
-                  </div>
-                </Reveal>
-              </div>
+          <ol className="ln-steps">
+            {steps.map(({ title, text }, index) => (
+              <Reveal as="li" key={title} className="ln-step" delay={index * 60}>
+                <span className="ln-step-num">{index + 1}</span>
+                <h3>{title}</h3>
+                <p>{text}</p>
+              </Reveal>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <section className="ln-section" id="faq">
+        <div className="ln-wrap ln-faq-wrap">
+          <Reveal>
+            <div className="ln-section-head">
+              <h2>Questions</h2>
+            </div>
+          </Reveal>
+          <div className="ln-faq">
+            {faqs.map((item, index) => (
+              <FaqItem
+                key={item.q}
+                item={item}
+                open={openFaq === index}
+                onToggle={() => setOpenFaq(openFaq === index ? -1 : index)}
+              />
             ))}
           </div>
         </div>
       </section>
 
-      <section className="section-syn pt-0" id="stack">
-        <div className="container">
+      <section className="ln-section" aria-label="Get started with SYNAPSE">
+        <div className="ln-wrap">
           <Reveal>
-            <div className="text-center mb-4">
-              <span className="eyebrow">03 · Tech &amp; course coverage</span>
-              <h2 className="section-title fw-bold mt-3">Built on a modern full-stack architecture</h2>
-              <p className="text-muted-syn">
-                React frontend, NestJS API with guards, pipes and DTO validation,
-                PostgreSQL via TypeORM — shipped with CI on every push.
-              </p>
-            </div>
-            <div className="tech-strip">
-              {techStack.map((tech) => (
-                <span key={tech} className="chip">{tech}</span>
-              ))}
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
-      <section className="section-syn pt-0">
-        <div className="container">
-          <Reveal>
-            <div className="glass-syn cta-panel p-4 p-lg-5 text-center position-relative overflow-hidden">
-              <span className="eyebrow">
-                <Sparkles size={15} /> Ready when your data is
-              </span>
-              <h2 className="section-title fw-bold mt-3">
-                See what your numbers are <span className="hero-accent">really</span> saying
-              </h2>
-              <p className="text-muted-syn mx-auto" style={{ maxWidth: 560 }}>
-                Create an account, upload a sales file, and get a dashboard, forecast,
-                anomaly scan and AI analyst working on your own data.
-              </p>
-              <div className="d-flex flex-wrap justify-content-center gap-3 mt-4">
-                <Link to={user ? '/dashboard' : '/register'} className="btn btn-syn btn-lg link-arrow">
-                  {user ? 'Open dashboard' : 'Get started'} <ArrowRight size={18} className="ms-1" />
+            <div className="ln-cta">
+              <div>
+                <h2>Start with your own data</h2>
+                <p>Bring a CSV or Excel file, or load the sample dataset to see the workspace first.</p>
+              </div>
+              <div className="ln-hero-ctas">
+                <Link to={primaryTo} className="ln-btn ln-btn-primary ln-btn-lg">
+                  {primaryLabel} <ArrowRight size={18} aria-hidden="true" />
                 </Link>
-                <a href="#features" className="btn btn-ghost-syn btn-lg">Explore features</a>
+                {!user && <Link to="/login" className="ln-btn ln-btn-ghost ln-btn-lg">Sign in</Link>}
               </div>
             </div>
           </Reveal>
         </div>
       </section>
+      </main>
 
-      <footer className="footer-syn">
-        <div className="container d-flex flex-wrap align-items-center justify-content-between gap-3">
+      <footer className="ln-footer">
+        <div className="ln-wrap ln-footer-inner">
           <Brand />
-          <div className="d-flex flex-wrap gap-4">
-            <a href="#features" className="nav-link-syn text-decoration-none">Features</a>
-            <a href="#how-it-works" className="nav-link-syn text-decoration-none">How it works</a>
-            <a href="#stack" className="nav-link-syn text-decoration-none">Stack</a>
-            <Link to={user ? '/dashboard' : '/login'} className="text-muted-syn text-decoration-none">
-              {user ? 'Open dashboard' : 'Sign in'}
-            </Link>
+          <div className="ln-footer-links">
+            <a href="#features">Features</a>
+            <a href="#how-it-works">How it works</a>
+            <a href="#faq">FAQ</a>
+            {user ? (
+              <Link to="/dashboard">Dashboard</Link>
+            ) : (
+              <Link to="/login">Sign in</Link>
+            )}
           </div>
-          <span className="text-muted-syn">SYNAPSE — AI business intelligence &amp; decision support.</span>
+          <span className="ln-footer-note">Preview figures are sample data.</span>
         </div>
       </footer>
     </div>

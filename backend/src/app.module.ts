@@ -1,6 +1,8 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { ActivityLog } from './activity/activity-log.entity';
+import { ActivityModule } from './activity/activity.module';
 import { AnalyticsModule } from './analytics/analytics.module';
 import { AuthModule } from './auth/auth.module';
 import { DataRecord } from './datasets/data-record.entity';
@@ -38,6 +40,7 @@ import { User } from './users/user.entity';
           entities: [
             User, Workspace, WorkspaceMember, Dataset, DataRecord,
             AIConversation, AIMessage, Forecast, Anomaly, Recommendation, Report,
+            ActivityLog,
           ],
           // Off by default. Set DATABASE_SYNCHRONIZE=true only for first local
           // setup; production schema changes should use migrations.
@@ -53,8 +56,11 @@ import { User } from './users/user.entity';
     AnalyticsModule,
     // AI analyst, forecasting, anomalies, recommendations, reports.
     InsightsModule,
-    // Still planned (see docs/ARCHITECTURE.md): NotificationsModule,
-    // ActivityLogsModule.
+    // Activity log (global service; admin reads it via GET /activity).
+    // NOTE: the new activity_logs table needs DATABASE_SYNCHRONIZE=true for
+    // one backend start (then back to false) unless migrations are used.
+    ActivityModule,
+    // Still planned (see docs/ARCHITECTURE.md): NotificationsModule.
   ],
   controllers: [HealthController],
 })

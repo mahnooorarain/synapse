@@ -16,9 +16,9 @@ export const SAVED_VIEWS_STORAGE_KEY = 'synapse-dashboard-saved-views';
 
 const PRESET_LABELS = {
   all: 'All time',
-  '30d': 'Last 30 days',
-  '90d': 'Last 90 days',
-  '6m': 'Last 6 months',
+  '30d': '30 days',
+  '90d': '90 days',
+  '6m': '6 months',
   custom: 'Custom range',
 };
 const METRIC_LABELS = { revenue: 'Revenue', profit: 'Profit', orders: 'Orders' };
@@ -87,8 +87,8 @@ function describeConfig(config) {
     parts.push(PRESET_LABELS[config.preset]);
   }
   parts.push(`${METRIC_LABELS[config.metricKey]} ${config.chartType} chart`);
-  if (config.compare) parts.push('compare on');
-  parts.push(`currency ${config.currency}`);
+  if (config.compare) parts.push('compare');
+  parts.push(config.currency);
   return parts.join(' · ');
 }
 
@@ -136,15 +136,12 @@ export default function SavedViews({ currentConfig, onApply, onSaved }) {
   }
 
   return (
-    <section className="card-syn p-3 mb-4" aria-label="Saved dashboard views">
+    <section className="syn-saved-views mt-3 pt-3" style={{ borderTop: '1px solid var(--border)' }} aria-label="Saved views">
       <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
         <h2 className="h6 fw-bold mb-0 d-flex align-items-center gap-2">
-          <Bookmark size={16} aria-hidden="true" style={{ color: '#14B8A6' }} />
+          <Bookmark size={16} aria-hidden="true" style={{ color: '#22C7D6' }} />
           Saved views
         </h2>
-        <span className="text-muted-syn" style={{ fontSize: '0.82rem' }}>
-          Stored in this browser; data always reloads from the backend.
-        </span>
       </div>
 
       <div className="d-flex flex-wrap gap-2 align-items-center mb-2">
@@ -154,7 +151,7 @@ export default function SavedViews({ currentConfig, onApply, onSaved }) {
           type="text"
           className="form-control form-control-syn"
           style={{ maxWidth: 280 }}
-          placeholder="Name this view (e.g. Last 30 days, profit)"
+          placeholder="View name"
           value={name}
           maxLength={60}
           onChange={(event) => { setName(event.target.value); setError(''); }}
@@ -162,22 +159,15 @@ export default function SavedViews({ currentConfig, onApply, onSaved }) {
         />
         <button type="button" className="btn btn-ghost-syn btn-sm text-nowrap" onClick={saveView}>
           <Save size={14} className="me-1" aria-hidden="true" />
-          Save current view
+          Save view
         </button>
-        <span className="text-muted-syn" style={{ fontSize: '0.82rem' }}>
-          Saves date range, chart type/metric, compare and display currency.
-          Saving with an existing name replaces that view.
-        </span>
       </div>
       {error && (
-        <p className="mb-2" role="alert" style={{ fontSize: '0.85rem', color: '#F87171' }}>{error}</p>
+        <p className="mb-2" role="alert" style={{ fontSize: '0.875rem', color: '#EF6B6B' }}>{error}</p>
       )}
 
       {views.length === 0 ? (
-        <p className="text-muted-syn mb-0" style={{ fontSize: '0.88rem' }}>
-          No saved views yet. Set up the dashboard the way you like it, name it
-          above, and save it to reapply in one click.
-        </p>
+        <p className="text-muted-syn mb-0" style={{ fontSize: '0.88rem' }}>No saved views yet.</p>
       ) : (
         <ul className="list-unstyled d-grid gap-2 mb-0">
           {views.map((view) => (
@@ -185,9 +175,9 @@ export default function SavedViews({ currentConfig, onApply, onSaved }) {
               key={view.name}
               className="d-flex align-items-center flex-wrap gap-2 p-2"
               style={{
-                border: '1px solid rgba(148, 163, 184, 0.18)',
-                borderRadius: 10,
-                background: 'rgba(148, 163, 184, 0.05)',
+                border: '1px solid #262D3D',
+                borderRadius: 12,
+                background: '#12161F',
               }}
             >
               <div className="min-w-0 flex-grow-1">

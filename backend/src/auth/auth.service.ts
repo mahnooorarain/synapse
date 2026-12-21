@@ -1,10 +1,13 @@
 import {
   ConflictException,
   Injectable,
+  Optional,
   UnauthorizedException,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcryptjs';
+import { ActivityService } from '../activity/activity.service';
+import { resolveRegistrationRole } from '../users/role-rules';
 import { UsersService } from '../users/users.service';
 import { User } from '../users/user.entity';
 import { RegisterDto } from './dto/register.dto';
@@ -28,6 +31,7 @@ export class AuthService {
   constructor(
     private readonly usersService: UsersService,
     private readonly jwtService: JwtService,
+    @Optional() private readonly activity?: ActivityService,
   ) {}
 
   async register(dto: RegisterDto): Promise<AuthResponse> {
@@ -36,11 +40,26 @@ export class AuthService {
       throw new ConflictException('An account with this email already exists.');
     }
 
+    // Role policy (see users/role-rules.ts): the chosen role is honoured,
+    // defaulting to analyst — except the very first account ever created,
+    // which is forced to admin so a fresh deployment always has one.
+    const role = resolveRegistrationRole({
+      requestedRole: dto.role,
+      existingUserCount: await this.usersService.count(),
+    });
+
     const passwordHash = await bcrypt.hash(dto.password, 12);
     const user = await this.usersService.create({
       name: dto.name,
       email: dto.email,
       passwordHash,
+      role,
+    });
+    await this.activity?.record({
+      userId: user.id,
+      userEmail: user.email,
+      action: 'register',
+      detail: `Registered with role ${user.role}.`,
     });
     return this.buildAuthResponse(user);
   }
@@ -51,6 +70,12 @@ export class AuthService {
     if (!user || !(await bcrypt.compare(dto.password, user.passwordHash))) {
       throw new UnauthorizedException('Invalid email or password.');
     }
+    await this.activity?.record({
+      userId: user.id,
+      userEmail: user.email,
+      action: 'login',
+      detail: `Logged in (role ${user.role}).`,
+    });
     return this.buildAuthResponse(user);
   }
 
@@ -63,6 +88,9 @@ export class AuthService {
   }
 
   private async buildAuthResponse(user: User): Promise<AuthResponse> {
+    // The token carries the role as a convenience for the frontend, but
+    // RolesGuard re-reads the current role from the database on every
+    // guarded request, so role changes apply without re-login.
     const accessToken = await this.jwtService.signAsync({
       sub: user.id,
       email: user.email,

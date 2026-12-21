@@ -18,13 +18,14 @@ import {
   pasteDataset,
 } from '../services/dataService';
 import { formatNumber } from '../utils/format';
+import '../styles/inner-pages.css';
 
 const METHODS = [
-  { id: 'upload', label: 'Upload file', icon: UploadCloud },
-  { id: 'paste', label: 'Paste data', icon: ClipboardPaste },
+  { id: 'upload', label: 'Upload', icon: UploadCloud },
+  { id: 'paste', label: 'Paste', icon: ClipboardPaste },
   { id: 'sheets', label: 'Google Sheets', icon: Link2 },
-  { id: 'sample', label: 'Sample dataset', icon: Sparkles },
-  { id: 'manual', label: 'Manual entry', icon: PenLine },
+  { id: 'sample', label: 'Sample', icon: Sparkles },
+  { id: 'manual', label: 'Manual', icon: PenLine },
 ];
 
 const today = () => new Date().toISOString().slice(0, 10);
@@ -212,7 +213,7 @@ export default function ImportMethods({ uploadPanel, selectedDataset, workspaceI
     });
     setManualErrors(errors);
     if (Object.keys(errors).length) {
-      setError('Fix the highlighted manual-entry rows: date and product are required, quantity must be above 0, and prices cannot be negative.');
+      setError('Fix the highlighted rows.');
       return;
     }
     const rows = manualRows.map(toManualPayload);
@@ -244,7 +245,7 @@ export default function ImportMethods({ uploadPanel, selectedDataset, workspaceI
         {...props}
       />
       {manualErrors[row.key]?.[field] && (
-        <div className="mt-1" style={{ fontSize: '0.78rem', color: '#F59E0B' }} role="alert">
+        <div className="mt-1" style={{ fontSize: '0.78rem', color: 'var(--accent-bright, var(--accent))' }} role="alert">
           {manualErrors[row.key][field]}
         </div>
       )}
@@ -252,16 +253,15 @@ export default function ImportMethods({ uploadPanel, selectedDataset, workspaceI
   );
 
   return (
-    <section className="card-syn p-4 mb-4">
-      <div className="eyebrow">Step 1 · Add data</div>
+    <section className="card-syn syn-import p-4 mb-4">
       <h2 className="section-title h5 fw-bold mb-3">
-        <Database size={20} className="me-2" />Add a dataset
+        <Database size={20} className="me-2" style={{ color: 'var(--accent)' }} />Add a dataset
       </h2>
 
       <div
         role="tablist"
         aria-label="Dataset import methods"
-        className="d-flex flex-wrap gap-2 mb-3"
+        className="d-flex flex-nowrap gap-2 mb-3 overflow-auto pb-1" style={{ scrollbarWidth: 'thin' }}
         onKeyDown={onTabKeyDown}
       >
         {METHODS.map(({ id, label, icon: Icon }) => (
@@ -274,7 +274,11 @@ export default function ImportMethods({ uploadPanel, selectedDataset, workspaceI
             aria-selected={method === id}
             aria-controls={`import-panel-${id}`}
             tabIndex={method === id ? 0 : -1}
-            className={`filter-chip${method === id ? ' active' : ''}`}
+            className={`filter-chip flex-shrink-0${method === id ? ' active' : ''}`}
+            style={{
+              flex: '1 1 0', justifyContent: 'center', whiteSpace: 'nowrap',
+              fontSize: '0.85rem', paddingInline: '0.6rem',
+            }}
             onClick={() => selectMethod(id)}
           >
             <Icon size={15} aria-hidden="true" /> {label}
@@ -295,12 +299,7 @@ export default function ImportMethods({ uploadPanel, selectedDataset, workspaceI
 
         {method === 'paste' && (
           <form onSubmit={handlePaste}>
-            <p className="text-muted-syn" style={{ fontSize: '0.9rem' }}>
-              Copy rows from Excel or Google Sheets (including the header row) and paste them
-              here — or paste raw CSV text. Columns like <code>order_date</code>,{' '}
-              <code>product</code>, <code>quantity</code> and <code>revenue</code> are detected
-              automatically.
-            </p>
+<p className="text-muted-syn" style={{ fontSize: '0.9rem' }}>Paste rows with headers, or raw CSV.</p>
             <div className="mb-3">
               <label className="form-label" htmlFor="paste-name">Dataset name (optional)</label>
               <input
@@ -328,37 +327,33 @@ export default function ImportMethods({ uploadPanel, selectedDataset, workspaceI
             <div className="d-flex align-items-center flex-wrap gap-2 mb-3" role="status" aria-live="polite">
               {pastePreview ? (
                 <>
-                  <span className="chip">{formatNumber(pastePreview.dataRows)} data row{pastePreview.dataRows === 1 ? '' : 's'}</span>
-                  <span className="chip">{formatNumber(pastePreview.columns)} column{pastePreview.columns === 1 ? '' : 's'}</span>
-                  <span className="chip">{pastePreview.delimiterLabel}</span>
+                  <span className="status-pill ok">{formatNumber(pastePreview.dataRows)} data row{pastePreview.dataRows === 1 ? '' : 's'}</span>
+                  <span className="status-pill ok">{formatNumber(pastePreview.columns)} column{pastePreview.columns === 1 ? '' : 's'}</span>
+                  <span className="status-pill ok">{pastePreview.delimiterLabel}</span>
                   <span className="text-muted-syn text-truncate" style={{ fontSize: '0.85rem', maxWidth: '100%' }}>
                     Columns: {pastePreview.headers.join(', ')}
                   </span>
                 </>
               ) : (
                 <span className="text-muted-syn" style={{ fontSize: '0.88rem' }}>
-                  Nothing pasted yet — a live row and column count will appear here.
+                  Nothing pasted yet.
                 </span>
               )}
             </div>
             {pastePreview?.sampleRows.length > 0 && (
               <div className="table-responsive mb-3" style={{ maxHeight: 180, overflowY: 'auto' }}>
-                <table className="table table-syn table-sm mb-0" aria-label="Preview of pasted rows">
+                <table className="table table-syn table-sm mb-0" aria-label="Preview of pasted rows" style={{ minWidth: Math.max(480, pastePreview.headers.length * 130) }}>
                   <thead>
-                    <tr>{pastePreview.headers.map((h, i) => <th key={i}>{h || `Column ${i + 1}`}</th>)}</tr>
+                    <tr>{pastePreview.headers.map((h, i) => <th key={i} style={{ minWidth: /product/i.test(h) ? 180 : 120, whiteSpace: 'nowrap', background: '#12161F', color: '#E8EBF2' }}>{h || `Column ${i + 1}`}</th>)}</tr>
                   </thead>
                   <tbody>
                     {pastePreview.sampleRows.map((row, i) => (
                       <tr key={i}>
-                        {pastePreview.headers.map((_, j) => <td key={j}>{row[j] ?? '—'}</td>)}
+                        {pastePreview.headers.map((h, j) => <td key={j} style={{ minWidth: /product/i.test(h) ? 180 : 120, whiteSpace: 'nowrap' }}>{row[j] ?? '—'}</td>)}
                       </tr>
                     ))}
                   </tbody>
                 </table>
-                <p className="text-muted-syn mt-1 mb-0" style={{ fontSize: '0.82rem' }}>
-                  Showing the first {pastePreview.sampleRows.length} pasted row(s) of{' '}
-                  {formatNumber(pastePreview.dataRows)}.
-                </p>
               </div>
             )}
             <button
@@ -366,18 +361,14 @@ export default function ImportMethods({ uploadPanel, selectedDataset, workspaceI
               className="btn btn-syn"
               disabled={busy === 'paste' || !pastePreview || pastePreview.dataRows < 1}
             >
-              {busy === 'paste' ? 'Importing…' : 'Import pasted data'}
+              {busy === 'paste' ? 'Importing…' : 'Import'}
             </button>
           </form>
         )}
 
         {method === 'sheets' && (
           <form onSubmit={handleSheets}>
-            <p className="text-muted-syn" style={{ fontSize: '0.9rem' }}>
-              Paste the link to a Google Sheet and SYNAPSE will import its first sheet as a
-              dataset. <strong>The sheet must be shared as “Anyone with the link”</strong> —
-              private sheets cannot be read and the import will fail with an error from Google.
-            </p>
+<p className="text-muted-syn" style={{ fontSize: '0.9rem' }}>Share the sheet as <strong>“Anyone with the link”</strong> first.</p>
             <div className="mb-3">
               <label className="form-label" htmlFor="sheet-url">Google Sheets link</label>
               <input
@@ -402,34 +393,26 @@ export default function ImportMethods({ uploadPanel, selectedDataset, workspaceI
               />
             </div>
             <button type="submit" className="btn btn-syn" disabled={busy === 'sheets' || !sheetUrl.trim()}>
-              {busy === 'sheets' ? 'Importing from Google Sheets…' : 'Import from Google Sheets'}
+              {busy === 'sheets' ? 'Importing…' : 'Import sheet'}
             </button>
           </form>
         )}
 
         {method === 'sample' && (
           <div>
-            <p className="text-muted-syn" style={{ fontSize: '0.9rem' }}>
-              No data handy? Load the built-in <strong>sample dataset</strong> — realistic demo
-              sales data generated by SYNAPSE so you can explore the dashboard, forecasts and AI
-              analyst. It is sample data, not your business data, and you can delete it any time.
-            </p>
+<p className="text-muted-syn" style={{ fontSize: '0.9rem' }}>Demo sales data. Delete it any time.</p>
             <button type="button" className="btn btn-syn" onClick={handleSample} disabled={busy === 'sample'}>
               <Sparkles size={16} className="me-2" aria-hidden="true" />
-              {busy === 'sample' ? 'Creating sample dataset…' : 'Load sample dataset'}
+              {busy === 'sample' ? 'Loading…' : 'Load sample'}
             </button>
           </div>
         )}
 
         {method === 'manual' && (
           <form onSubmit={handleManual}>
-            <p className="text-muted-syn" style={{ fontSize: '0.9rem' }}>
-              Type sales rows in by hand. Date, product, quantity and unit price are required;
-              category, customer and cost are optional. Revenue is calculated from quantity ×
-              unit price.
-            </p>
+<p className="text-muted-syn" style={{ fontSize: '0.9rem' }}>* required. Revenue = quantity × unit price.</p>
             <fieldset className="mb-3">
-              <legend className="form-label" style={{ fontSize: '0.95rem' }}>Where should these rows go?</legend>
+              <legend className="form-label" style={{ fontSize: '0.95rem' }}>Destination</legend>
               <div className="d-flex flex-wrap gap-2">
                 <button
                   type="button"
@@ -437,7 +420,7 @@ export default function ImportMethods({ uploadPanel, selectedDataset, workspaceI
                   aria-pressed={effectiveManualMode === 'create'}
                   onClick={() => setManualMode('create')}
                 >
-                  Create new dataset
+                  New dataset
                 </button>
                 <button
                   type="button"
@@ -447,15 +430,15 @@ export default function ImportMethods({ uploadPanel, selectedDataset, workspaceI
                   disabled={!appendTarget}
                   title={appendTarget ? undefined : 'Select a dataset first to append rows to it'}
                 >
-                  Append to selected dataset
+                  Append to selected
                 </button>
               </div>
               <p className="text-muted-syn mt-2 mb-0" style={{ fontSize: '0.86rem' }}>
                 {effectiveManualMode === 'append'
-                  ? `Rows will be added to “${appendTarget.originalFileName}” (${formatNumber(appendTarget.rowCount)} rows now).`
+                  ? `Adding to “${appendTarget.originalFileName}”.`
                   : appendTarget
-                    ? 'A brand-new dataset will be created from these rows.'
-                    : 'No dataset is selected, so these rows will create a new dataset.'}
+                    ? 'Creates a new dataset.'
+                    : 'Creates a new dataset.'}
               </p>
             </fieldset>
 
@@ -478,7 +461,7 @@ export default function ImportMethods({ uploadPanel, selectedDataset, workspaceI
                 <div
                   key={row.key}
                   className="p-3"
-                  style={{ border: '1px solid rgba(148,163,184,0.28)', borderRadius: 14 }}
+                  style={{ border: '1px solid var(--border)', borderRadius: 8, background: 'transparent' }}
                 >
                   <div className="d-flex justify-content-between align-items-center mb-2">
                     <span className="fw-semibold" style={{ fontSize: '0.9rem' }}>Row {index + 1}</span>
@@ -501,7 +484,7 @@ export default function ImportMethods({ uploadPanel, selectedDataset, workspaceI
                     <div className="col-4 col-md-3">{manualField(row, 'unitPrice', 'Unit price *', { type: 'number', min: '0', step: 'any', placeholder: '0.00', required: true })}</div>
                     <div className="col-4 col-md-3">{manualField(row, 'cost', 'Cost (total)', { type: 'number', min: '0', step: 'any', placeholder: 'Optional' })}</div>
                     <div className="col-12 col-md-3 d-flex align-items-end">
-                      <span className="text-muted-syn" style={{ fontSize: '0.85rem' }} role="status">
+                      <span className="text-muted-syn" style={{ fontSize: '0.85rem', fontVariantNumeric: 'tabular-nums' }} role="status">
                         Revenue:{' '}
                         {row.quantity !== '' && row.unitPrice !== '' && !Number.isNaN(Number(row.quantity) * Number(row.unitPrice))
                           ? formatNumber(Number(row.quantity) * Number(row.unitPrice))

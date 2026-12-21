@@ -3,28 +3,48 @@ import { createSlice } from '@reduxjs/toolkit';
 /**
  * UI preferences + toast queue (Redux Toolkit — Lab 14).
  * Accent / density / sidebar state persist to localStorage and are mirrored
- * onto <html data-accent data-density> by the store subscriber (store/index.js),
- * Legacy persisted accent values are not in ACCENTS, so loadPrefs() migrates
- * them to the teal default automatically.
- * which the design system in index.css keys off.
+ * onto <html data-theme data-accent data-density> by the store subscriber
+ * (store/index.js), which the design system in index.css keys off.
+ * SYNAPSE is Slate dark-only: theme is always 'dark'. Persisted
+ * legacy prefs (a light theme or a retired accent name) migrate to
+ * ocean dark / cyan on load and the stored prefs are rewritten.
  */
 
-export const ACCENTS = ['teal', 'emerald', 'blue', 'amber', 'graphite'];
+export const ACCENTS = ['cyan', 'aqua', 'sky', 'gold', 'navy'];
+// Retired accent names from earlier themes — all migrate to cyan.
+const LEGACY_ACCENT_MIGRATION = {
+  emerald: 'cyan',
+  'sea-glass': 'cyan',
+  champagne: 'cyan',
+  forest: 'cyan',
+  ivory: 'cyan',
+};
 export const DENSITIES = ['comfortable', 'compact'];
 export const UI_PREFS_KEY = 'synapse_ui_prefs';
 
-const DEFAULT_PREFS = { accent: 'teal', density: 'comfortable', sidebarCollapsed: false };
+const DEFAULT_PREFS = { theme: 'dark', accent: 'cyan', density: 'comfortable', sidebarCollapsed: false };
 
 function loadPrefs() {
   try {
     const raw = localStorage.getItem(UI_PREFS_KEY);
     if (!raw) return { ...DEFAULT_PREFS };
     const parsed = JSON.parse(raw);
-    return {
-      accent: ACCENTS.includes(parsed?.accent) ? parsed.accent : DEFAULT_PREFS.accent,
+    const prefs = {
+      theme: 'dark', // dark-only: any persisted legacy theme migrates to dark
+      accent: ACCENTS.includes(parsed?.accent)
+        ? parsed.accent
+        : LEGACY_ACCENT_MIGRATION[parsed?.accent] || DEFAULT_PREFS.accent,
       density: DENSITIES.includes(parsed?.density) ? parsed.density : DEFAULT_PREFS.density,
       sidebarCollapsed: Boolean(parsed?.sidebarCollapsed),
     };
+    if (parsed?.theme !== 'dark' || parsed?.accent !== prefs.accent) {
+      try {
+        localStorage.setItem(UI_PREFS_KEY, JSON.stringify(prefs));
+      } catch {
+        // Storage unavailable — the in-memory dark theme still applies.
+      }
+    }
+    return prefs;
   } catch {
     return { ...DEFAULT_PREFS };
   }
@@ -39,8 +59,14 @@ const uiSlice = createSlice({
     toasts: [], // [{ id, type: 'success'|'error'|'info'|'warning', message }]
   },
   reducers: {
+    setTheme(state) {
+      state.theme = 'dark';
+    },
     setAccent(state, action) {
       if (ACCENTS.includes(action.payload)) state.accent = action.payload;
+      else if (LEGACY_ACCENT_MIGRATION[action.payload]) {
+        state.accent = LEGACY_ACCENT_MIGRATION[action.payload];
+      }
     },
     setDensity(state, action) {
       if (DENSITIES.includes(action.payload)) state.density = action.payload;
@@ -76,6 +102,7 @@ const uiSlice = createSlice({
 });
 
 export const {
+  setTheme,
   setAccent,
   setDensity,
   toggleSidebar,
@@ -84,6 +111,7 @@ export const {
   dismissToast,
 } = uiSlice.actions;
 
+export const selectTheme = (state) => state.ui.theme;
 export const selectAccent = (state) => state.ui.accent;
 export const selectDensity = (state) => state.ui.density;
 export const selectSidebarCollapsed = (state) => state.ui.sidebarCollapsed;

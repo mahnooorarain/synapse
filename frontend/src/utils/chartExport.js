@@ -1,7 +1,7 @@
 /**
  * Export the Recharts SVG inside a container element as a PNG file.
  * Serializes the live SVG (real rendered chart), draws it onto a canvas
- * with the graphite dashboard background, then downloads the PNG.
+ * with the Slate dashboard background, then downloads the PNG.
  * Throws with a readable message when there is nothing to export.
  */
 export async function downloadChartPng(container, fileName = 'synapse-chart.png') {
@@ -18,9 +18,9 @@ export async function downloadChartPng(container, fileName = 'synapse-chart.png'
   clone.setAttribute('width', String(width));
   clone.setAttribute('height', String(height));
   // Axis/label text inherits page CSS in the browser; pin a readable fill
-  // so the exported image is legible on the graphite background.
+  // so the exported image is legible on the dark ocean background.
   clone.querySelectorAll('text').forEach((node) => {
-    if (!node.getAttribute('fill')) node.setAttribute('fill', '#94A3B8');
+    if (!node.getAttribute('fill')) node.setAttribute('fill', 'rgba(232,235,242,0.72)');
   });
 
   const serialized = new XMLSerializer().serializeToString(clone);
@@ -39,7 +39,7 @@ export async function downloadChartPng(container, fileName = 'synapse-chart.png'
     canvas.height = height * scale;
     const ctx = canvas.getContext('2d');
     if (!ctx) throw new Error('Canvas is not available in this browser.');
-    ctx.fillStyle = '#0A0E13';
+    ctx.fillStyle = '#0E1116';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
     const pngBlob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));

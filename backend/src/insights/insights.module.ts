@@ -16,6 +16,7 @@ import {
   AiController,
   AnomaliesController,
   ForecastController,
+  InsightsStreamController,
   RecommendationsController,
   ReportsController,
 } from './insights.controller';
@@ -37,6 +38,7 @@ import { InsightsService } from './insights.service';
   ],
   controllers: [
     AiController,
+    InsightsStreamController,
     ForecastController,
     AnomaliesController,
     RecommendationsController,

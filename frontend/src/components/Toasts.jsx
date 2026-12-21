@@ -11,10 +11,10 @@ const ICONS = {
 };
 
 const TYPE_COLORS = {
-  success: '#10B981',
-  error: '#F87171',
-  info: '#38BDF8',
-  warning: '#F59E0B',
+  success: '#3DD6A5',
+  error: '#EF6B6B',
+  info: '#22C7D6',
+  warning: '#F2B24C',
 };
 
 const AUTO_DISMISS_MS = 4500;
@@ -35,10 +35,10 @@ function ToastItem({ toast }) {
       className={`toast-item toast-${type} ${type}`}
       role="status"
       style={{
-        background: 'rgba(10, 14, 19, 0.96)',
-        borderColor: 'rgba(148, 163, 184, 0.28)',
+        background: '#1A2030',
+        borderColor: '#262D3D',
         borderLeft: `3px solid ${color}`,
-        color: '#E8EEF4',
+        color: '#E8EBF2',
       }}
     >
       <Icon
@@ -53,7 +53,7 @@ function ToastItem({ toast }) {
         className="toast-close btn btn-sm p-0 ms-auto"
         aria-label="Dismiss notification"
         onClick={() => dispatch(dismissToast(toast.id))}
-        style={{ color: '#94A3B8' }}
+        style={{ color: '#98A1B3' }}
       >
         <X size={15} aria-hidden="true" />
       </button>

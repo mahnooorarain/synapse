@@ -1,5 +1,13 @@
-import { IsEmail, IsString, MaxLength, MinLength } from 'class-validator';
+import {
+  IsEmail,
+  IsEnum,
+  IsOptional,
+  IsString,
+  MaxLength,
+  MinLength,
+} from 'class-validator';
 import { Transform } from 'class-transformer';
+import { UserRole } from '../../users/user.entity';
 
 export class RegisterDto {
   @IsString()
@@ -19,4 +27,16 @@ export class RegisterDto {
   @MinLength(8, { message: 'Password must be at least 8 characters.' })
   @MaxLength(72)
   password!: string;
+
+  /**
+   * Role chosen at registration (admin / analyst / viewer).
+   * Optional — defaults to analyst. Exception: the very first account ever
+   * created is always forced to admin (bootstrap), whatever is sent here.
+   */
+  @IsOptional()
+  @IsEnum(UserRole, { message: 'Role must be one of: admin, analyst, viewer.' })
+  @Transform(({ value }) =>
+    typeof value === 'string' ? value.trim().toLowerCase() : value,
+  )
+  role?: UserRole;
 }

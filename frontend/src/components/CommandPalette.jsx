@@ -13,6 +13,7 @@ import {
   PanelLeft,
   Search,
   Settings,
+  ShieldCheck,
   Sparkles,
   TriangleAlert,
   UploadCloud,
@@ -25,7 +26,9 @@ import {
   toggleSidebar,
 } from '../store/uiSlice';
 import { useDatasets } from '../context/DatasetContext';
+import { useAuth } from '../context/AuthContext';
 import { formatNumber } from '../utils/format';
+import '../styles/pages-polish.css';
 
 /**
  * Ctrl/Cmd+K command palette. Mounted by AppShell, which owns the open state
@@ -40,6 +43,7 @@ export default function CommandPalette({ open, onClose, onOpenShortcuts }) {
   const dispatch = useDispatch();
   const accent = useSelector(selectAccent);
   const { datasets, selectedDatasetId, selectDataset } = useDatasets();
+  const { isAdmin, canEdit } = useAuth();
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef(null);
@@ -83,7 +87,7 @@ export default function CommandPalette({ open, onClose, onOpenShortcuts }) {
           {
             id: 'dataset-none',
             group: 'Datasets',
-            label: 'No datasets yet — upload data',
+            label: 'Upload data',
             hint: 'CSV / Excel',
             icon: UploadCloud,
             keywords: 'dataset upload csv excel import empty',
@@ -91,16 +95,19 @@ export default function CommandPalette({ open, onClose, onOpenShortcuts }) {
           },
         ];
 
-    return [
+    const allItems = [
       // Navigate
       { id: 'nav-dashboard', group: 'Navigate', label: 'Dashboard', hint: 'Overview & KPIs', icon: LayoutDashboard, keywords: 'home overview kpi', run: go('/dashboard') },
       { id: 'nav-data', group: 'Navigate', label: 'Data Management', hint: 'Datasets & uploads', icon: Database, keywords: 'datasets upload csv excel', run: go('/data') },
       { id: 'nav-ai', group: 'Navigate', label: 'AI Analyst', hint: 'Ask your data', icon: BrainCircuit, keywords: 'ai analyst chat question gemini', run: go('/ai') },
       { id: 'nav-forecast', group: 'Navigate', label: 'Forecasting', hint: 'Revenue outlook', icon: LineChart, keywords: 'forecast predict revenue future', run: go('/forecast') },
       { id: 'nav-anomalies', group: 'Navigate', label: 'Anomalies', hint: 'Outliers & alerts', icon: TriangleAlert, keywords: 'anomalies outliers alerts z-score', run: go('/anomalies') },
-      { id: 'nav-recommendations', group: 'Navigate', label: 'Recommendations', hint: 'Evidence-based actions', icon: Lightbulb, keywords: 'recommendations actions advice', run: go('/recommendations') },
+      { id: 'nav-recommendations', group: 'Navigate', label: 'Decision Studio', hint: 'Evidence-based actions', icon: Lightbulb, keywords: 'recommendations actions advice', run: go('/recommendations') },
       { id: 'nav-reports', group: 'Navigate', label: 'Reports', hint: 'Exports & PDF', icon: FileText, keywords: 'reports export csv pdf download', run: go('/reports') },
       { id: 'nav-settings', group: 'Navigate', label: 'Settings', hint: 'Profile & appearance', icon: Settings, keywords: 'settings profile theme appearance account', run: go('/settings') },
+      ...(isAdmin
+        ? [{ id: 'nav-admin', group: 'Navigate', label: 'Admin', hint: 'Users & activity log', icon: ShieldCheck, keywords: 'admin users roles activity log manage', run: go('/admin') }]
+        : []),
       // Datasets (real, from context)
       ...datasetItems,
       // Actions
@@ -162,7 +169,15 @@ export default function CommandPalette({ open, onClose, onOpenShortcuts }) {
           ]
         : []),
     ];
-  }, [accent, datasets, dispatch, navigate, onOpenShortcuts, selectDataset, selectedDatasetId]);
+    if (canEdit) return allItems;
+    const viewerHidden = new Set([
+      'nav-ai', 'nav-forecast', 'nav-anomalies', 'nav-recommendations',
+      'act-upload', 'act-ask-ai', 'act-forecast', 'act-recommendations', 'act-report',
+    ]);
+    return allItems.filter(
+      (item) => !viewerHidden.has(item.id) && !item.id.startsWith('act-accent'),
+    );
+  }, [accent, canEdit, datasets, dispatch, isAdmin, navigate, onOpenShortcuts, selectDataset, selectedDatasetId]);
 
   const filtered = useMemo(() => {
     const tokens = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
@@ -239,31 +254,31 @@ export default function CommandPalette({ open, onClose, onOpenShortcuts }) {
 
   return (
     <div
-      className="palette-overlay"
+      className="palette-overlay syn-palette-overlay"
       role="presentation"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
     >
       <div
-        className="palette-panel"
+        className="palette-panel premium-card syn-palette"
         role="dialog"
         aria-modal="true"
         aria-label="Command palette"
         onKeyDown={handleKeyDown}
         style={{
-          background: '#101722',
-          border: '1px solid rgba(148, 163, 184, 0.24)',
-          color: '#E8EEF4',
+          background: '#1A2030',
+          border: '1px solid #262D3D',
+          color: '#E8EBF2',
         }}
       >
         <div className="palette-search d-flex align-items-center gap-2">
-          <Search size={18} aria-hidden="true" className="flex-shrink-0" style={{ color: '#14B8A6' }} />
+          <Search size={18} aria-hidden="true" className="flex-shrink-0" style={{ color: '#22C7D6' }} />
           <input
             ref={inputRef}
             type="text"
             className="palette-input form-control form-control-syn border-0 shadow-none"
-            placeholder="Jump to a page, dataset or action…"
+            placeholder="Search pages, datasets, actions…"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             role="combobox"
@@ -274,14 +289,14 @@ export default function CommandPalette({ open, onClose, onOpenShortcuts }) {
             }
             aria-label="Search commands"
             autoComplete="off"
-            style={{ color: '#E8EEF4' }}
+            style={{ color: '#E8EBF2' }}
           />
           <kbd className="kbd kbd-hint">esc</kbd>
         </div>
 
         <div ref={listRef} className="palette-list" id="command-palette-list" role="listbox" aria-label="Commands">
           {filtered.length === 0 && (
-            <p className="palette-empty mb-0 px-3 py-4 text-center" style={{ color: '#94A3B8' }}>
+            <p className="palette-empty mb-0 px-3 py-4 text-center" style={{ color: '#98A1B3' }}>
               No commands match “{query}”.
             </p>
           )}
@@ -290,7 +305,7 @@ export default function CommandPalette({ open, onClose, onOpenShortcuts }) {
               <div
                 className="palette-group-label nav-section-label"
                 aria-hidden="true"
-                style={{ color: '#94A3B8' }}
+                style={{ color: '#98A1B3' }}
               >
                 {group.name}
               </div>
@@ -308,15 +323,15 @@ export default function CommandPalette({ open, onClose, onOpenShortcuts }) {
                     className={`palette-item${isActive ? ' active' : ''}`}
                     onMouseEnter={() => setActiveIndex(item.index)}
                     onClick={() => runItem(item)}
-                    style={isActive ? { background: 'rgba(20, 184, 166, 0.12)', color: '#E8EEF4' } : undefined}
+                    style={isActive ? { background: 'rgba(76, 141, 255, 0.16)', color: '#E8EBF2' } : undefined}
                   >
                     <span
                       className="palette-item-icon icon-chip"
                       aria-hidden="true"
                       style={{
-                        background: 'rgba(20, 184, 166, 0.12)',
-                        color: '#14B8A6',
-                        border: '1px solid rgba(20, 184, 166, 0.3)',
+                        background: '#12161F',
+                        color: '#98A1B3',
+                        border: '1px solid #262D3D',
                         boxShadow: 'none',
                       }}
                     >
@@ -325,7 +340,7 @@ export default function CommandPalette({ open, onClose, onOpenShortcuts }) {
                     <span className="palette-item-label text-truncate">{item.label}</span>
                     <span
                       className="palette-item-hint ms-auto text-truncate"
-                      style={{ color: '#94A3B8', maxWidth: '45%' }}
+                      style={{ color: '#98A1B3', maxWidth: '45%' }}
                     >
                       {item.hint}
                     </span>
@@ -336,7 +351,7 @@ export default function CommandPalette({ open, onClose, onOpenShortcuts }) {
           ))}
         </div>
 
-        <div className="palette-footer d-flex gap-3" style={{ color: '#94A3B8' }}>
+        <div className="palette-footer d-flex gap-3" style={{ color: '#98A1B3' }}>
           <span><kbd className="kbd kbd-hint">↑↓</kbd> navigate</span>
           <span><kbd className="kbd kbd-hint">↵</kbd> open</span>
           <span><kbd className="kbd kbd-hint">esc</kbd> close</span>

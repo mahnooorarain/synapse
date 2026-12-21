@@ -1,4 +1,4 @@
-import api from './api';
+import api, { API_BASE_URL, TOKEN_KEY } from './api';
 
 // AI Data Analyst
 export async function askAi(datasetId, question, conversationId) {
@@ -8,6 +8,93 @@ export async function askAi(datasetId, question, conversationId) {
     { timeout: 60000 },
   );
   return data;
+}
+
+/**
+ * Streaming AI ask over Server-Sent Events (POST /insights/ask/stream).
+ * EventSource cannot send an Authorization header, so this uses fetch with
+ * the Bearer token from localStorage and parses the SSE frames manually:
+ *   event: meta  -> { source, sourceLabel?, ... }
+ *   event: token -> { text }          (appended live via onToken)
+ *   event: done  -> full response     (same shape as askAi)
+ *   event: error -> { message }
+ * Resolves with the done payload; throws on HTTP/SSE/network failure so the
+ * caller can fall back to the non-streaming askAi.
+ */
+export async function askAiStream(datasetId, question, conversationId, { onMeta, onToken } = {}) {
+  const token = localStorage.getItem(TOKEN_KEY);
+  const response = await fetch(`${API_BASE_URL}/insights/ask/stream`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Accept: 'text/event-stream',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    body: JSON.stringify({
+      datasetId,
+      question,
+      ...(conversationId ? { conversationId } : {}),
+    }),
+  });
+
+  if (!response.ok || !response.body) {
+    let message = `Streaming request failed (${response.status}).`;
+    try {
+      const data = await response.json();
+      if (data?.message) message = Array.isArray(data.message) ? data.message.join(' ') : data.message;
+    } catch { /* non-JSON error body — keep the status message */ }
+    const error = new Error(message);
+    error.status = response.status;
+    throw error;
+  }
+
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '';
+  let streamedText = '';
+  let donePayload = null;
+
+  const handleFrame = (frame) => {
+    let event = 'message';
+    const dataLines = [];
+    for (const line of frame.split('\n')) {
+      if (line.startsWith('event:')) event = line.slice(6).trim();
+      else if (line.startsWith('data:')) dataLines.push(line.slice(5).trim());
+    }
+    if (!dataLines.length) return;
+    let data;
+    try { data = JSON.parse(dataLines.join('\n')); } catch { data = { text: dataLines.join('\n') }; }
+    if (event === 'meta') {
+      onMeta?.(data);
+    } else if (event === 'token') {
+      const text = data?.text ?? data?.token ?? '';
+      if (text) {
+        streamedText += text;
+        onToken?.(text);
+      }
+    } else if (event === 'done') {
+      donePayload = data?.response || data?.result || data;
+    } else if (event === 'error') {
+      throw new Error(data?.message || 'The AI analyst stream failed.');
+    }
+  };
+
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    let boundary = buffer.indexOf('\n\n');
+    while (boundary !== -1) {
+      handleFrame(buffer.slice(0, boundary));
+      buffer = buffer.slice(boundary + 2);
+      boundary = buffer.indexOf('\n\n');
+    }
+  }
+  if (buffer.trim()) handleFrame(buffer);
+
+  if (donePayload) return donePayload;
+  if (streamedText) return { answer: streamedText };
+  throw new Error('The AI analyst stream ended without an answer.');
 }
 
 export async function fetchAiHistory(datasetId) {

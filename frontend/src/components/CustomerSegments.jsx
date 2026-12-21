@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import { RefreshCw, Users } from 'lucide-react';
+import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts';
 import { Skeleton } from './ui';
 import { getErrorMessage } from '../services/api';
 import { fetchCustomerSegments } from '../services/productService';
 import { formatMoney, formatNumber } from '../utils/format';
+import '../styles/inner-pages.css';
 
 /**
  * Customer segments (Phase B) — rule-based RFM segmentation from
@@ -17,7 +19,7 @@ import { formatMoney, formatNumber } from '../utils/format';
  * avgRecencyDays) are shown only when the backend actually returns them.
  */
 
-const SEGMENT_COLORS = ['#14B8A6', '#F59E0B', '#38BDF8', '#10B981', '#94A3B8', '#F97316'];
+const SEGMENT_COLORS = ['#4C8DFF', '#7FB0FF', '#98A1B3', '#5B6B82', '#3A4457', '#262D3D'];
 
 function numberOrNull(value) {
   if (value === null || value === undefined || Number.isNaN(Number(value))) return null;
@@ -30,7 +32,6 @@ function normalizeSegment(raw, index) {
   return {
     key: `${raw.name || raw.segment || 'segment'}-${index}`,
     name: raw.name || raw.segment || raw.label || `Segment ${index + 1}`,
-    description: typeof raw.description === 'string' ? raw.description : null,
     count: numberOrNull(raw.count ?? raw.customerCount ?? raw.customers),
     revenue: numberOrNull(raw.revenue ?? raw.totalRevenue),
     avgSpend: numberOrNull(raw.avgSpend ?? raw.averageSpend ?? raw.avgRevenue),
@@ -76,24 +77,28 @@ export default function CustomerSegments({ datasetId, fmtMoney = formatMoney }) 
       ? segments.reduce((sum, s) => sum + (s.count || 0), 0)
       : null);
   const maxRevenue = Math.max(0, ...segments.map((s) => Math.abs(s.revenue || 0)));
+  const donutByCount = segments.some((seg) => seg.count !== null && seg.count > 0);
+  const donutData = segments
+    .map((seg) => ({ name: seg.name, value: donutByCount ? (seg.count || 0) : Math.abs(seg.revenue || 0) }))
+    .filter((row) => row.value > 0);
+  const donutTotal = donutData.reduce((sum, row) => sum + row.value, 0);
   const methodLabel = typeof payload?.method === 'string' && payload.method.trim()
     ? payload.method
     : 'Rule-based RFM';
-  const note = typeof payload?.note === 'string' ? payload.note : null;
 
   return (
-    <section className="card-syn p-4 mb-4" aria-label="Customer segments">
-      <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <section className="card-syn segments-card p-3 mb-4" aria-label="Customer segments">
+      <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
         <h2 className="h5 fw-bold mb-0 d-flex align-items-center gap-2">
-          <Users size={18} aria-hidden="true" style={{ color: '#14B8A6' }} />
+          <Users size={18} aria-hidden="true" style={{ color: 'var(--accent)' }} />
           Customer segments
         </h2>
         <div className="d-flex align-items-center gap-2 flex-wrap">
-          <span className="chip" title="Deterministic recency, frequency and monetary scoring — not machine learning">
-            {methodLabel} · rule-based, not ML
+          <span className="chip" title="Rule-based recency / frequency / monetary scoring">
+            {methodLabel}
           </span>
           {totalCustomers !== null && totalCustomers > 0 && (
-            <span className="chip">{formatNumber(totalCustomers)} customers segmented</span>
+            <span className="chip" style={{ fontVariantNumeric: 'tabular-nums' }}>{formatNumber(totalCustomers)} customers</span>
           )}
           <button
             type="button"
@@ -108,10 +113,10 @@ export default function CustomerSegments({ datasetId, fmtMoney = formatMoney }) 
       </div>
 
       {status === 'loading' && (
-        <div className="row g-3" aria-label="Loading customer segments">
+        <div className="row g-2" aria-label="Loading customer segments">
           {[0, 1, 2].map((i) => (
             <div className="col-md-4" key={i}>
-              <Skeleton className="skeleton" style={{ height: 118, borderRadius: 16 }} />
+              <Skeleton className="skeleton" style={{ height: 84, borderRadius: 8 }} />
             </div>
           ))}
         </div>
@@ -127,16 +132,76 @@ export default function CustomerSegments({ datasetId, fmtMoney = formatMoney }) 
       )}
 
       {status === 'ready' && segments.length === 0 && (
-        <p className="text-muted-syn mb-0">
-          {note
-            || 'No customer segments for this dataset. Segmentation needs a mapped '
-              + 'customer column with identifiable customers in the uploaded data.'}
-        </p>
+        <div className="segments-empty" role="status">
+          <p className="text-muted-syn mb-0">
+            {'No customer segments for this dataset.'}
+          </p>
+        </div>
       )}
 
       {status === 'ready' && segments.length > 0 && (
-        <>
-          <div className="row g-3">
+        <div className="row g-2">
+          {donutData.length > 0 && (
+            <div className="col-lg-4">
+              <div className="position-relative h-100 d-flex flex-column justify-content-center">
+                <div className="position-relative">
+                  <ResponsiveContainer width="100%" height={180}>
+                    <PieChart>
+                      <Tooltip
+                        contentStyle={{
+                          background: 'var(--surface, #12161F)', border: '1px solid var(--border)',
+                          borderRadius: 8, color: 'inherit',
+                        }}
+                        formatter={(value, name) => [
+                          donutByCount ? `${formatNumber(value)} customers` : fmtMoney(value), name,
+                        ]} />
+                      <Pie data={donutData} dataKey="value" nameKey="name"
+                        innerRadius="62%" outerRadius="88%" paddingAngle={2}
+                        stroke="rgba(14,17,22,0.9)" strokeWidth={2}
+                        isAnimationActive={false}>
+                        {donutData.map((row, index) => (
+                          <Cell key={row.name}
+                            fill={SEGMENT_COLORS[segments.findIndex((seg) => seg.name === row.name) % SEGMENT_COLORS.length]} />
+                        ))}
+                      </Pie>
+                    </PieChart>
+                  </ResponsiveContainer>
+                  <div className="position-absolute top-50 start-50 translate-middle text-center" aria-hidden="true">
+                    <div className="fw-bold" style={{ fontSize: '1.15rem', fontVariantNumeric: 'tabular-nums', lineHeight: 1.1 }}>
+                      {donutByCount ? formatNumber(donutTotal) : fmtMoney(donutTotal)}
+                    </div>
+                    <div className="text-muted-syn" style={{ fontSize: '0.7rem', }}>
+                      {donutByCount ? 'Customers' : 'Revenue'}
+                    </div>
+                  </div>
+                </div>
+                <div className="d-flex flex-column gap-1 mt-1">
+                  {segments.map((segment, index) => {
+                    const share = totalCustomers > 0 && segment.count !== null
+                      ? (segment.count / totalCustomers) * 100 : null;
+                    return (
+                      <div key={segment.key} className="segment-legend-row d-flex align-items-center gap-2"
+                        style={{ fontSize: '0.86rem', fontVariantNumeric: 'tabular-nums' }}>
+                        <span aria-hidden="true" style={{
+                          width: 9, height: 9, borderRadius: '50%', flexShrink: 0,
+                          background: SEGMENT_COLORS[index % SEGMENT_COLORS.length],
+                        }} />
+                        <span className="flex-grow-1 text-truncate">{segment.name}</span>
+                        <span className="fw-semibold">
+                          {segment.count !== null ? formatNumber(segment.count) : '—'}
+                        </span>
+                        <span className="status-pill ok">
+                          {share !== null ? `${share.toFixed(1)}%` : '—'}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          )}
+          <div className={donutData.length > 0 ? 'col-lg-8' : 'col-12'}>
+          <div className="row g-2">
             {segments.map((segment, index) => {
               const color = SEGMENT_COLORS[index % SEGMENT_COLORS.length];
               const share = totalCustomers > 0 && segment.count !== null
@@ -146,15 +211,8 @@ export default function CustomerSegments({ datasetId, fmtMoney = formatMoney }) 
                 ? (Math.abs(segment.revenue) / maxRevenue) * 100
                 : 0;
               return (
-                <div className="col-md-6 col-xl-4" key={segment.key}>
-                  <div
-                    className="p-3 h-100"
-                    style={{
-                      border: '1px solid rgba(148, 163, 184, 0.18)',
-                      borderRadius: 14,
-                      background: 'rgba(148, 163, 184, 0.05)',
-                    }}
-                  >
+                <div className="col-md-6" key={segment.key}>
+                  <div className="segment-card h-100" style={{ border: '1px solid var(--border)', borderRadius: 8, background: 'transparent', padding: '0.65rem 0.75rem', fontVariantNumeric: 'tabular-nums' }}>
                     <div className="d-flex justify-content-between align-items-baseline gap-2 flex-wrap">
                       <span className="fw-bold">
                         <span
@@ -175,14 +233,8 @@ export default function CustomerSegments({ datasetId, fmtMoney = formatMoney }) 
                       </span>
                     </div>
 
-                    {segment.description && (
-                      <p className="text-muted-syn mb-2 mt-1" style={{ fontSize: '0.84rem' }}>
-                        {segment.description}
-                      </p>
-                    )}
-
                     <div
-                      className="progress-track mt-2"
+                      className="progress-track mt-1"
                       role="progressbar"
                       aria-valuenow={Math.round(barWidth)}
                       aria-valuemin={0}
@@ -191,14 +243,11 @@ export default function CustomerSegments({ datasetId, fmtMoney = formatMoney }) 
                     >
                       <div
                         className="progress-fill"
-                        style={{
-                          width: `${barWidth}%`,
-                          background: `linear-gradient(90deg, ${color}, #38BDF8)`,
-                        }}
+                        style={{ width: `${barWidth}%`, background: color }}
                       />
                     </div>
 
-                    <div className="d-flex flex-wrap gap-3 mt-2" style={{ fontSize: '0.85rem' }}>
+                    <div className="d-flex flex-wrap gap-2 mt-1" style={{ fontSize: '0.82rem', fontVariantNumeric: 'tabular-nums' }}>
                       <span>
                         <span className="text-muted-syn">Revenue </span>
                         <strong>{segment.revenue !== null ? fmtMoney(segment.revenue) : '—'}</strong>
@@ -225,14 +274,8 @@ export default function CustomerSegments({ datasetId, fmtMoney = formatMoney }) 
               );
             })}
           </div>
-          <p className="text-muted-syn mb-0 mt-3" style={{ fontSize: '0.82rem' }}>
-            {note
-              || 'Segments are computed from real recency (days since last order), '
-                + 'frequency (order count) and monetary (total spend) values in this '
-                + 'dataset using fixed rules. Bars show revenue relative to the '
-                + 'highest-revenue segment.'}
-          </p>
-        </>
+          </div>
+        </div>
       )}
     </section>
   );

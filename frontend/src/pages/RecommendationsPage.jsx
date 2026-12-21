@@ -2,25 +2,18 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowRight, Lightbulb, RefreshCw } from 'lucide-react';
 import AppShell from '../components/AppShell';
 import { DatasetPicker, NoDatasetEmptyState } from '../components/DatasetPicker';
-import { AnimatedNumber, EmptyState, Reveal, Skeleton, SpotlightCard } from '../components/ui';
+import { EmptyState, Skeleton } from '../components/ui';
 import { useDatasets } from '../context/DatasetContext';
 import { useToast } from '../hooks/useToast';
 import { getErrorMessage } from '../services/api';
 import { fetchRecommendations, generateRecommendations } from '../services/insightsService';
-import { formatNumber } from '../utils/format';
+import { formatMoney, formatNumber } from '../utils/format';
+import WhatsAppShareButton from '../components/WhatsAppShareButton';
+import '../styles/inner-pages.css';
 
 const PRIORITY_ORDER = ['high', 'medium', 'low'];
 const PRIORITY_LABELS = { high: 'High priority', medium: 'Medium priority', low: 'Low priority' };
-// The backend returns priority only (no impact/effort scores), so the bar shows
-// the priority level itself and is labelled as such.
-const PRIORITY_LEVEL = { high: 100, medium: 66, low: 33 };
-const PRIORITY_BADGE = { high: 'high', medium: 'medium', low: 'low' };
-const PRIORITY_COLORS = { high: '#F59E0B', medium: '#38BDF8', low: '#10B981' };
-
-function priorityBadgeStyle(priority) {
-  const color = PRIORITY_COLORS[priority] || PRIORITY_COLORS.low;
-  return { color, background: `${color}1F`, border: `1px solid ${color}73` };
-}
+const TABULAR = { fontVariantNumeric: 'tabular-nums' };
 
 function useNotify() {
   const toastApi = useToast();
@@ -35,30 +28,90 @@ function useNotify() {
   }, [toastApi]);
 }
 
+const EVIDENCE_LABELS = {
+  product: 'Product',
+  category: 'Category',
+  productRevenue: 'Product revenue',
+  categoryRevenue: 'Category revenue',
+  categoryProfit: 'Category profit',
+  totalRevenue: 'Total revenue',
+  totalProfit: 'Total profit',
+  forecastRevenue: 'Forecast revenue',
+  latestActualRevenue: 'Latest actual revenue',
+  averageOrderValue: 'Average order value',
+  revenueSharePercent: 'Revenue share',
+  categoryMarginPercent: 'Category margin',
+  overallMarginPercent: 'Overall margin',
+  marginPercent: 'Margin',
+  profitMarginPercent: 'Profit margin',
+  repeatCustomerRatePercent: 'Repeat customer rate',
+  revenueGrowthPercent: 'Revenue growth',
+  refundRatePercent: 'Refund rate',
+  changePercent: 'Change',
+  backtestMapePercent: 'Backtest MAPE',
+  totalCustomers: 'Total customers',
+  repeatCustomers: 'Repeat customers',
+  totalOrders: 'Total orders',
+  totalAnomalies: 'Total anomalies',
+  seriousAnomalies: 'Serious anomalies',
+  worstMetric: 'Metric',
+  worstPeriod: 'Period',
+  worstObservedValue: 'Observed value',
+  forecastPeriod: 'Forecast period',
+  refundRows: 'Refund rows',
+  duplicateRows: 'Duplicate rows',
+  missingValues: 'Missing values',
+  invalidRows: 'Invalid rows',
+  totalRows: 'Total rows',
+  quantity: 'Quantity',
+};
+
+/** Raw key -> sentence-case label, e.g. productRevenue -> "Product revenue". */
 function prettyKey(key) {
-  return String(key)
-    .replace(/_/g, ' ')
-    .replace(/([A-Z])/g, ' $1')
-    .replace(/\s+/g, ' ')
+  if (EVIDENCE_LABELS[key]) return EVIDENCE_LABELS[key];
+  const words = String(key)
+    .replace(/Percent$/, '')
+    .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+    .replace(/[_-]+/g, ' ')
     .trim()
-    .replace(/^./, (c) => c.toUpperCase());
+    .toLowerCase();
+  return words ? words.charAt(0).toUpperCase() + words.slice(1) : String(key);
 }
 
-function formatMetricValue(value) {
-  if (value === null || value === undefined) return '—';
-  return typeof value === 'number' ? formatNumber(value) : String(value);
+function fmtPlain(value) {
+  return new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(Number(value));
+}
+
+/** Format an evidence value by what its key means: money, percent, count or text. */
+function formatMetricValue(key, value) {
+  if (value === null || value === undefined || value === '') return '—';
+  if (typeof value !== 'number') {
+    return key === 'worstMetric' ? prettyKey(value) : String(value);
+  }
+  if (/Percent$/.test(key)) {
+    const sign = value > 0 && /(Growth|Change)/.test(key) ? '+' : '';
+    return `${sign}${fmtPlain(value)}%`;
+  }
+  if (/(Revenue|Profit)$/.test(key) || key === 'averageOrderValue') return formatMoney(value);
+  return fmtPlain(value);
+}
+
+function prettyCategory(category) {
+  const words = String(category || '').replace(/[_-]+/g, ' ').trim().toLowerCase();
+  return words ? words.charAt(0).toUpperCase() + words.slice(1) : '';
 }
 
 function EvidenceList({ metrics }) {
   const entries = Object.entries(metrics || {});
   if (entries.length === 0) return null;
   return (
-    <div className="evidence-panel mt-3">
-      <div className="eyebrow mb-2">Supporting evidence</div>
+    <div className="evidence-panel insights-panel mt-3">
+      <div className="syn-label mb-2">Evidence</div>
       <div className="d-flex flex-wrap gap-2">
         {entries.map(([key, value]) => (
-          <span key={key} className="chip">
-            {prettyKey(key)}: <strong>{formatMetricValue(value)}</strong>
+          <span key={key} className="chip d-inline-flex align-items-baseline gap-2">
+            <span className="text-muted-syn">{prettyKey(key)}</span>
+            <strong style={TABULAR}>{formatMetricValue(key, value)}</strong>
           </span>
         ))}
       </div>
@@ -66,12 +119,12 @@ function EvidenceList({ metrics }) {
   );
 }
 
-function ScoreBar({ label, percent, caption, color = '#14B8A6' }) {
+function ScoreBar({ label, percent, caption }) {
   const clamped = Math.max(0, Math.min(100, Number(percent) || 0));
   return (
     <div className="mt-3">
       <div className="d-flex justify-content-between align-items-baseline mb-1">
-        <span className="eyebrow">{label}</span>
+        <span className="syn-label">{label}</span>
         <span className="text-muted-syn" style={{ fontSize: '0.82rem' }}>{caption}</span>
       </div>
       <div
@@ -79,54 +132,62 @@ function ScoreBar({ label, percent, caption, color = '#14B8A6' }) {
         role="img"
         aria-label={`${label}: ${caption}`}
       >
-        <div className="progress-fill" style={{ width: `${clamped}%`, background: color }} />
+        <div className="progress-fill" style={{ width: `${clamped}%` }} />
       </div>
     </div>
   );
+}
+
+function recommendationShareText(item, priority) {
+  const evidence = Object.entries(item.supportingMetrics || {})
+    .slice(0, 4)
+    .map(([key, value]) => `${prettyKey(key)} ${formatMetricValue(key, value)}`);
+  return [
+    'SYNAPSE recommendation',
+    item.title,
+    `Priority: ${PRIORITY_LABELS[priority] || priority}`,
+    item.category ? `Category: ${item.category}` : null,
+    item.description || null,
+    item.suggestedAction ? `Next: ${item.suggestedAction}` : null,
+    evidence.length ? `Evidence: ${evidence.join('; ')}` : null,
+  ].filter(Boolean).join('\n');
 }
 
 function RecommendationCard({ item, priority }) {
   const impact = [item.impactScore, item.impact].find((v) => typeof v === 'number');
   const effort = [item.effortScore, item.effort].find((v) => typeof v === 'number');
   return (
-    <SpotlightCard className="card-syn p-3 p-md-4 h-100">
+    <div className="card-syn premium-card p-3 p-md-4 h-100">
       <article>
         <div className="d-flex flex-wrap align-items-center gap-2 mb-2">
-          <span
-            className={`severity-badge ${PRIORITY_BADGE[priority]}`}
-            style={priorityBadgeStyle(priority)}
-          >
-            {PRIORITY_LABELS[priority]}
-          </span>
-          {item.category && <span className="chip text-capitalize">{item.category}</span>}
+          <span className="severity-badge status-pill">{PRIORITY_LABELS[priority]}</span>
+          {item.category && <span className="chip">{prettyCategory(item.category)}</span>}
         </div>
         <h3 className="h5 fw-bold">{item.title}</h3>
         <p className="text-muted-syn">{item.description}</p>
 
         {impact !== undefined && (
-          <ScoreBar label="Impact" percent={impact} caption={`${impact}/100`} color={PRIORITY_COLORS[priority]} />
+          <ScoreBar label="Impact" percent={impact} caption={`${fmtPlain(impact)}/100`} />
         )}
         {effort !== undefined && (
-          <ScoreBar label="Effort" percent={effort} caption={`${effort}/100`} color="#94A3B8" />
-        )}
-        {impact === undefined && effort === undefined && (
-          <ScoreBar
-            label="Priority level"
-            percent={PRIORITY_LEVEL[priority]}
-            caption={PRIORITY_LABELS[priority]}
-            color={PRIORITY_COLORS[priority]}
-          />
+          <ScoreBar label="Effort" percent={effort} caption={`${fmtPlain(effort)}/100`} />
         )}
 
         {item.suggestedAction && (
           <p className="mt-3 mb-0">
-            <ArrowRight size={16} className="me-1" style={{ color: PRIORITY_COLORS[priority] }} />
-            <strong>Suggested next action:</strong> {item.suggestedAction}
+            <ArrowRight size={16} className="me-1" />
+            <strong>Next:</strong> {item.suggestedAction}
           </p>
         )}
         <EvidenceList metrics={item.supportingMetrics} />
+        <div className="mt-3 d-flex justify-content-end">
+          <WhatsAppShareButton
+            className="btn btn-sm btn-ghost-syn d-inline-flex align-items-center gap-1"
+            text={recommendationShareText(item, priority)}
+          />
+        </div>
       </article>
-    </SpotlightCard>
+    </div>
   );
 }
 
@@ -187,10 +248,9 @@ export default function RecommendationsPage() {
 
   return (
     <AppShell
-      title="Recommendation Center"
-      subtitle="Evidence-based actions generated from your real analytics, anomalies, and forecast — every card shows its supporting metrics."
+      title="Decision Studio"
     >
-      <div className="page-enter">
+      <div className="page-enter syn-inner syn-page-decisions">
         <DatasetPicker />
         <NoDatasetEmptyState />
         {error && <div className="alert-syn-error mb-4 d-flex align-items-center flex-wrap gap-2" role="alert"><span>{error}</span><button type="button" className="btn btn-sm btn-ghost-syn ms-3" onClick={() => load()}>Retry</button></div>}
@@ -199,41 +259,31 @@ export default function RecommendationsPage() {
           <>
             <div className="row g-3 mb-4">
               <div className="col-6 col-lg-3">
-                <SpotlightCard className="kpi-card p-3 h-100">
-                  <div className="eyebrow">Total recommendations</div>
-                  <div className="h4 fw-bold mb-0 mt-1">
-                    <AnimatedNumber value={recommendations.length} format={formatNumber} />
-                  </div>
-                </SpotlightCard>
+                <div className="kpi-card premium-card p-3 h-100">
+                  <div className="syn-label">Total</div>
+                  <div className="h3 fw-bold mb-0 mt-1" style={TABULAR}>{formatNumber(recommendations.length)}</div>
+                </div>
               </div>
               {PRIORITY_ORDER.map((priority) => (
                 <div key={priority} className="col-6 col-lg-3">
-                  <SpotlightCard className="kpi-card p-3 h-100">
+                  <div className="kpi-card premium-card p-3 h-100">
                     <div className="d-flex align-items-center justify-content-between gap-2">
-                      <span className="eyebrow">{PRIORITY_LABELS[priority]}</span>
-                      <span
-                        className={`severity-badge ${PRIORITY_BADGE[priority]}`}
-                        style={priorityBadgeStyle(priority)}
-                      >
-                        {priority}
-                      </span>
+                      <span className="syn-label">{PRIORITY_LABELS[priority]}</span>
+                      <span className="severity-badge status-pill">{priority.charAt(0).toUpperCase() + priority.slice(1)}</span>
                     </div>
-                    <div className="h4 fw-bold mb-0 mt-1">
-                      <AnimatedNumber value={grouped[priority].length} format={formatNumber} />
-                    </div>
-                  </SpotlightCard>
+                    <div className="h3 fw-bold mb-0 mt-1" style={TABULAR}>{formatNumber(grouped[priority].length)}</div>
+                  </div>
                 </div>
               ))}
             </div>
 
-            <Reveal>
-              <div className="card-syn p-3 mb-4 no-print">
+            <div className="card-syn premium-card p-3 mb-4 no-print">
                 <div className="d-flex flex-wrap align-items-center gap-3">
                   <button type="button" className="btn btn-syn" onClick={generate} disabled={generating}>
                     {generating
                       ? <span className="spinner-border spinner-border-sm me-2" role="status" />
                       : <RefreshCw size={16} className="me-2" />}
-                    {recommendations.length ? 'Regenerate recommendations' : 'Generate recommendations'}
+                    {recommendations.length ? 'Regenerate' : 'Generate'}
                   </button>
                   <div className="d-flex flex-wrap gap-2" role="group" aria-label="Filter by priority">
                     <button
@@ -257,8 +307,7 @@ export default function RecommendationsPage() {
                     ))}
                   </div>
                 </div>
-              </div>
-            </Reveal>
+            </div>
 
             {(loading || generating) && recommendations.length === 0 && (
               <div className="row g-4" aria-label="Loading recommendations">
@@ -272,7 +321,7 @@ export default function RecommendationsPage() {
               <EmptyState
                   icon={Lightbulb}
                   title="No recommendations yet"
-                  message="Generate recommendations from this dataset's margins, concentration, retention, growth, anomalies, refunds, and forecast."
+                  message="Generate suggestions for this dataset."
                   action={(
                     <button type="button" className="btn btn-syn" onClick={generate} disabled={generating}>
                       <RefreshCw size={15} className="me-2" />Generate recommendations
@@ -285,14 +334,14 @@ export default function RecommendationsPage() {
               <EmptyState
                   icon={Lightbulb}
                   title={`No ${PRIORITY_LABELS[priorityFilter]?.toLowerCase() || ''} recommendations`}
-                  message="There are no recommendations at this priority level for the current dataset. Try another filter."
+                  message="Try another filter."
                   action={(
                     <button
                       type="button"
                       className="btn btn-ghost-syn"
                       onClick={() => setPriorityFilter('')}
                     >
-                      Show all priorities
+                      Show all
                     </button>
                   )}
               />
@@ -310,9 +359,7 @@ export default function RecommendationsPage() {
                   <div className="row g-4">
                     {grouped[priority].map((item, index) => (
                       <div key={item.id ?? `${priority}-${index}`} className="col-md-6">
-                        <Reveal delay={Math.min(index, 5) * 60} className="h-100">
-                          <RecommendationCard item={item} priority={priority} />
-                        </Reveal>
+                        <RecommendationCard item={item} priority={priority} />
                       </div>
                     ))}
                   </div>

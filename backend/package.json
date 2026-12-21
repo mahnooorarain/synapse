@@ -36,7 +36,8 @@
     "start:prod": "node dist/main.js",
     "test:smoke": "ts-node scripts/smoke-test.ts",
     "test:insights": "ts-node scripts/insights-service-smoke.ts",
-    "test:sources": "ts-node scripts/dataset-sources-smoke.ts"
+    "test:sources": "ts-node scripts/dataset-sources-smoke.ts",
+    "test:roles": "ts-node scripts/roles-smoke.ts"
   },
   "version": "0.1.0"
 }

@@ -6,14 +6,16 @@ import {
 import {
   Bot, BrainCircuit, Copy, Database, History, Plus, Send, Sparkles, User,
 } from 'lucide-react';
+import { useLocation, useSearchParams } from 'react-router-dom';
 import AppShell from '../components/AppShell';
 import { chartTooltipStyle, DatasetPicker, NoDatasetEmptyState } from '../components/DatasetPicker';
 import { EmptyState, Reveal, Skeleton } from '../components/ui';
 import { useDatasets } from '../context/DatasetContext';
 import { useToast } from '../hooks/useToast';
 import { getErrorMessage } from '../services/api';
-import { askAi, fetchAiHistory, fetchConversation } from '../services/insightsService';
+import { askAi, askAiStream, fetchAiHistory, fetchConversation } from '../services/insightsService';
 import { formatMoney, formatNumber } from '../utils/format';
+import '../styles/inner-pages.css';
 
 const FALLBACK_SUGGESTIONS = [
   'What is my total revenue and profit?',
@@ -77,18 +79,18 @@ function evidenceEntries(evidence) {
 
 function AnswerChart({ chart }) {
   if (!chart || !chart.data?.length || !chart.yKeys?.length) return null;
-  const colors = ['#14B8A6', '#38BDF8', '#F59E0B', '#10B981', '#94A3B8', '#F97316'];
+  const colors = ['#4C8DFF', '#22C7D6', '#3DD6A5', '#F2B24C', '#98A1B3', '#5B6B82'];
   const common = (
     <>
-      <CartesianGrid stroke="rgba(148,163,184,0.14)" vertical={false} />
-      <XAxis dataKey={chart.xKey} tick={{ fill: '#94A3B8', fontSize: 12 }} tickLine={{ stroke: 'rgba(148,163,184,0.14)' }} axisLine={{ stroke: 'rgba(148,163,184,0.14)' }} />
-      <YAxis tick={{ fill: '#94A3B8', fontSize: 12 }} tickLine={{ stroke: 'rgba(148,163,184,0.14)' }} axisLine={{ stroke: 'rgba(148,163,184,0.14)' }} />
-      <Tooltip contentStyle={chartTooltipStyle} />
-      <Legend />
+      <CartesianGrid stroke="rgba(76,141,255,0.16)" vertical={false} />
+      <XAxis dataKey={chart.xKey} tick={{ fill: 'rgba(232,235,242,0.62)', fontSize: 12 }} tickLine={{ stroke: 'rgba(76,141,255,0.16)' }} axisLine={{ stroke: 'rgba(76,141,255,0.16)' }} />
+      <YAxis tick={{ fill: 'rgba(232,235,242,0.62)', fontSize: 12 }} tickLine={{ stroke: 'rgba(76,141,255,0.16)' }} axisLine={{ stroke: 'rgba(76,141,255,0.16)' }} />
+      <Tooltip contentStyle={chartTooltipStyle} cursor={{ fill: 'rgba(76,141,255,0.10)', stroke: 'rgba(76,141,255,0.25)' }} />
+      <Legend wrapperStyle={{ color: 'rgba(232,235,242,0.72)', fontSize: 12 }} />
     </>
   );
   return (
-    <div className="mt-3">
+    <div className="mt-3 glow-chart">
       {chart.title && <div className="fw-semibold mb-2">{chart.title}</div>}
       <div style={{ height: 260 }}>
         <ResponsiveContainer width="100%" height="100%">
@@ -96,21 +98,29 @@ function AnswerChart({ chart }) {
             <BarChart data={chart.data}>
               {common}
               {chart.yKeys.map((key, index) => (
-                <Bar key={key} dataKey={key} fill={colors[index % colors.length]} radius={[6, 6, 0, 0]} />
+                <Bar animationDuration={400} key={key} dataKey={key} fill={colors[index % colors.length]} radius={[6, 6, 0, 0]} />
               ))}
             </BarChart>
           ) : chart.type === 'line' ? (
             <LineChart data={chart.data}>
               {common}
               {chart.yKeys.map((key, index) => (
-                <Line key={key} type="monotone" dataKey={key} stroke={colors[index % colors.length]} strokeWidth={2} connectNulls />
+                <Line animationDuration={400} key={key} type="monotone" dataKey={key} stroke={colors[index % colors.length]} strokeWidth={2} connectNulls />
               ))}
             </LineChart>
           ) : (
             <AreaChart data={chart.data}>
+              <defs>
+                {chart.yKeys.map((key, index) => (
+                  <linearGradient key={key} id={`ai-area-${index}`} x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor={colors[index % colors.length]} stopOpacity={0.45} />
+                    <stop offset="100%" stopColor={colors[index % colors.length]} stopOpacity={0.02} />
+                  </linearGradient>
+                ))}
+              </defs>
               {common}
               {chart.yKeys.map((key, index) => (
-                <Area key={key} type="monotone" dataKey={key} stroke={colors[index % colors.length]} fill={colors[index % colors.length]} fillOpacity={0.25} />
+                <Area animationDuration={400} key={key} type="monotone" dataKey={key} stroke={colors[index % colors.length]} strokeWidth={2.5} fill={`url(#ai-area-${index})`} />
               ))}
             </AreaChart>
           )}
@@ -143,6 +153,11 @@ function TypewriterText({ text, animate }) {
     return () => window.clearInterval(timer);
   }, [text, animate]);
 
+  // Streaming answers grow token by token — show them verbatim, no reveal lag.
+  if (!animate) {
+    return <div style={{ whiteSpace: 'pre-wrap' }}>{text}</div>;
+  }
+
   return (
     <div
       style={{ whiteSpace: 'pre-wrap', cursor: done ? 'default' : 'pointer' }}
@@ -161,28 +176,25 @@ function EvidencePanel({ message }) {
     || (message.sourceLabel || '').toLowerCase().includes('gemini');
   if (!message.sourceLabel && entries.length === 0 && !message.chart) return null;
   return (
-    <div className="evidence-panel mt-3">
+    <div className="evidence-panel insights-panel mt-3">
       <div className="d-flex flex-wrap align-items-center gap-2 mb-2">
         <span
-          className="chip"
+          className={`status-pill ${isGemini ? 'ok' : 'warn'}`}
           style={isGemini
-            ? { color: '#2DD4BF', background: 'rgba(20,184,166,0.12)', border: '1px solid rgba(20,184,166,0.45)' }
-            : { color: '#F59E0B', background: 'rgba(245,158,11,0.10)', border: '1px solid rgba(245,158,11,0.45)' }}
+            ? { color: '#4C8DFF', background: 'rgba(76,141,255,0.12)', border: '1px solid rgba(76,141,255,0.45)' }
+            : { color: '#F2B24C', background: 'rgba(242,178,76,0.10)', border: '1px solid rgba(242,178,76,0.45)' }}
         >
           {isGemini ? <Sparkles size={13} className="me-1" /> : <Database size={13} className="me-1" />}
-          {isGemini ? 'Explained by Gemini' : 'Calculated fallback (no AI)'}
+          {isGemini ? 'Gemini' : 'Calculated'}
         </span>
         {message.intent && <span className="chip">Intent: {prettyKey(message.intent)}</span>}
       </div>
-      {message.sourceLabel && (
-        <p className="text-muted-syn mb-2" style={{ fontSize: '0.8rem' }}>{message.sourceLabel}</p>
-      )}
       {entries.length > 0 && (
         <>
-          <div className="eyebrow mb-2">Evidence from your dataset</div>
+          <div className="syn-label mb-2">Evidence</div>
           <div className="d-flex flex-wrap gap-2">
             {entries.map(([key, value]) => (
-              <span key={key} className="chip">
+              <span key={key} className="chip insight-card">
                 {prettyKey(key)}: <strong>{formatEvidenceValue(key, value)}</strong>
               </span>
             ))}
@@ -201,7 +213,10 @@ export default function AiPage() {
   const [conversations, setConversations] = useState([]);
   const [suggestions, setSuggestions] = useState(FALLBACK_SUGGESTIONS);
   const [conversationId, setConversationId] = useState(null);
-  const [question, setQuestion] = useState('');
+  const location = useLocation();
+  const [searchParams] = useSearchParams();
+  const prefilledQuestion = location.state?.question || searchParams.get('q') || '';
+  const [question, setQuestion] = useState(prefilledQuestion);
   const [loading, setLoading] = useState(false);
   const [historyLoading, setHistoryLoading] = useState(false);
   const [error, setError] = useState('');
@@ -226,6 +241,11 @@ export default function AiPage() {
     setConversationId(null);
     loadHistory();
   }, [loadHistory]);
+
+  useEffect(() => {
+    if (prefilledQuestion) setQuestion(prefilledQuestion);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [prefilledQuestion]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -261,28 +281,63 @@ export default function AiPage() {
     if (!trimmed || !selectedDatasetId || loading) return;
     setError('');
     setQuestion('');
-    setMessages((current) => [...current, { role: 'user', content: trimmed }]);
+    // Placeholder assistant bubble that streaming tokens append into live.
+    const streamId = `stream-${Date.now()}`;
+    setMessages((current) => [
+      ...current,
+      { role: 'user', content: trimmed },
+      { id: streamId, role: 'assistant', content: '', streaming: true },
+    ]);
     setLoading(true);
-    try {
-      const data = await askAi(selectedDatasetId, trimmed, conversationId);
-      setConversationId(data.conversationId);
+
+    const patchStream = (patch) => setMessages((current) => current.map(
+      (message) => (message.id === streamId ? { ...message, ...patch(message) } : message),
+    ));
+    const finishWith = (data) => {
+      if (data.conversationId) setConversationId(data.conversationId);
       if (data.suggestedQuestions?.length) setSuggestions(data.suggestedQuestions);
-      setMessages((current) => [
-        ...current,
-        {
-          role: 'assistant',
-          content: data.answer,
-          chart: data.chart,
-          evidence: data.evidence ?? null,
-          intent: data.intent ?? null,
-          source: data.source ?? null,
-          sourceLabel: data.sourceLabel,
-          animate: true,
-        },
-      ]);
+      patchStream((message) => ({
+        streaming: false,
+        content: data.answer ?? data.content ?? message.content,
+        chart: data.chart ?? message.chart ?? null,
+        evidence: data.evidence ?? message.evidence ?? null,
+        intent: data.intent ?? message.intent ?? null,
+        source: data.source ?? message.source ?? null,
+        sourceLabel: data.sourceLabel ?? message.sourceLabel ?? null,
+      }));
       loadHistory();
-    } catch (err) {
-      setError(getErrorMessage(err, 'The AI analyst could not answer. Please try again.'));
+    };
+
+    try {
+      const data = await askAiStream(selectedDatasetId, trimmed, conversationId, {
+        onMeta: (meta) => patchStream(() => ({
+          source: meta?.source ?? null,
+          sourceLabel: meta?.sourceLabel
+            || (meta?.source === 'gemini'
+              ? 'Explained by Gemini from backend-calculated evidence'
+              : meta?.source
+                ? 'Generated from backend-calculated evidence without AI'
+                : null),
+          intent: meta?.intent ?? null,
+        })),
+        onToken: (tokenText) => patchStream((message) => ({
+          content: (message.content || '') + tokenText,
+        })),
+      });
+      finishWith(data);
+    } catch (streamError) {
+      // Honest fallback: streaming failed, retry once with the standard ask.
+      try {
+        const data = await askAi(selectedDatasetId, trimmed, conversationId);
+        notify('Live streaming was unavailable — showing the standard response.', 'info');
+        finishWith(data);
+      } catch (err) {
+        setMessages((current) => current.filter((message) => message.id !== streamId));
+        setError(getErrorMessage(
+          err?.response ? err : streamError,
+          'The AI analyst could not answer. Please try again.',
+        ));
+      }
     } finally {
       setLoading(false);
     }
@@ -306,10 +361,9 @@ export default function AiPage() {
 
   return (
     <AppShell
-      title="AI Data Analyst"
-      subtitle="Ask questions in plain language. Answers are calculated by the backend from your dataset first — AI only explains the evidence."
+      title="Ask AI"
     >
-      <div className="page-enter">
+      <div className="page-enter syn-inner syn-page-ai">
         <DatasetPicker />
         <NoDatasetEmptyState />
         {error && <div className="alert-syn-error mb-4 d-flex align-items-center flex-wrap gap-2" role="alert"><span>{error}</span><button type="button" className="btn btn-sm btn-ghost-syn ms-3" onClick={() => loadHistory()}>Retry</button></div>}
@@ -318,7 +372,7 @@ export default function AiPage() {
           <div className="row g-4">
             <div className="col-lg-3">
               <Reveal>
-                <div className="card-syn p-3">
+                <div className="card-syn premium-card p-3">
                   <button
                     type="button"
                     className="btn btn-syn w-100 mb-3"
@@ -326,7 +380,7 @@ export default function AiPage() {
                   >
                     <Plus size={16} className="me-2" />New conversation
                   </button>
-                  <div className="eyebrow mb-2">
+                  <div className="syn-label mb-2">
                     <History size={13} className="me-1" />Chat history
                   </div>
                   {historyLoading && (
@@ -337,7 +391,7 @@ export default function AiPage() {
                     </div>
                   )}
                   {!historyLoading && conversations.length === 0 && (
-                    <p className="text-muted-syn mb-0">No conversations yet for this dataset.</p>
+                    <p className="text-muted-syn mb-0">No conversations yet.</p>
                   )}
                   <div className="d-grid gap-2">
                     {conversations.map((conversation) => (
@@ -363,8 +417,11 @@ export default function AiPage() {
 
             <div className="col-lg-9">
               <Reveal delay={80}>
-                <div className="card-syn p-3 p-md-4">
-                  <div className="eyebrow mb-2">Suggested questions</div>
+                <div className="card-syn premium-card insights-panel syn-ai-panel p-3 p-md-4">
+                  <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                    <span className="syn-label">Suggestions</span>
+                    <span className="status-pill ok">Evidence</span>
+                  </div>
                   <div className="d-flex flex-wrap gap-2 mb-3">
                     {suggestions.map((suggestion) => (
                       <button
@@ -374,7 +431,7 @@ export default function AiPage() {
                         disabled={loading}
                         onClick={() => submit(suggestion)}
                       >
-                        <Sparkles size={13} className="me-1" style={{ color: '#14B8A6' }} />{suggestion}
+                        <Sparkles size={13} className="me-1" style={{ color: '#4C8DFF' }} />{suggestion}
                       </button>
                     ))}
                   </div>
@@ -384,7 +441,7 @@ export default function AiPage() {
                       <EmptyState
                         icon={BrainCircuit}
                         title="Ask your data anything"
-                        message="Ask about revenue, products, customers, forecasts, anomalies, or recommendations. Every answer is grounded in backend-calculated evidence from this dataset."
+                        message="Try a suggested question below."
                       />
                     )}
                     {messages.map((message, index) => (
@@ -394,7 +451,7 @@ export default function AiPage() {
                       >
                         <span
                           className="icon-chip flex-shrink-0"
-                          style={{ width: 34, height: 34, color: message.role === 'user' ? '#38BDF8' : '#14B8A6' }}
+                          style={{ width: 34, height: 34, color: message.role === 'user' ? '#22C7D6' : '#4C8DFF' }}
                           aria-hidden="true"
                         >
                           {message.role === 'user' ? <User size={17} /> : <Bot size={17} />}
@@ -405,7 +462,14 @@ export default function AiPage() {
                           {message.role === 'assistant' ? (
                             <>
                               <TypewriterText text={message.content || ''} animate={Boolean(message.animate)} />
+                              {message.streaming && !message.content && (
+                                <span className="text-muted-syn">Calculating…</span>
+                              )}
+                              {message.streaming && message.content && (
+                                <span aria-hidden="true">▍</span>
+                              )}
                               <EvidencePanel message={message} />
+                              {!message.streaming && (
                               <div className="mt-2">
                                 <button
                                   type="button"
@@ -415,6 +479,7 @@ export default function AiPage() {
                                   <Copy size={14} className="me-1" />Copy answer
                                 </button>
                               </div>
+                              )}
                             </>
                           ) : (
                             <div style={{ whiteSpace: 'pre-wrap' }}>{message.content}</div>
@@ -422,16 +487,16 @@ export default function AiPage() {
                         </div>
                       </div>
                     ))}
-                    {loading && (
+                    {loading && !messages.some((message) => message.streaming) && (
                       <div className="d-flex gap-2 mb-3" role="status" aria-label="Calculating from your dataset">
-                        <span className="icon-chip flex-shrink-0" style={{ width: 34, height: 34, color: '#14B8A6' }} aria-hidden="true">
+                        <span className="icon-chip flex-shrink-0" style={{ width: 34, height: 34, color: '#4C8DFF' }} aria-hidden="true">
                           <Bot size={17} />
                         </span>
                         <div className="chat-bubble assistant d-flex align-items-center gap-2">
                           <span className="typing-dots" aria-hidden="true">
                             <span /><span /><span />
                           </span>
-                          <span className="text-muted-syn">Calculating from your dataset…</span>
+                          <span className="text-muted-syn">Calculating…</span>
                         </div>
                       </div>
                     )}
@@ -444,7 +509,7 @@ export default function AiPage() {
                   >
                     <textarea
                       className="form-control form-control-syn"
-                      placeholder="Ask about your data… e.g. Which product has the highest profit? (Enter to send, Shift+Enter for a new line)"
+                      placeholder="Ask about your data…"
                       value={question}
                       onChange={(event) => setQuestion(event.target.value)}
                       onKeyDown={onKeyDown}

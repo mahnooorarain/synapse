@@ -18,12 +18,14 @@ import {
 } from 'lucide-react';
 import AppShell from '../components/AppShell';
 import ImportMethods from '../components/ImportMethods';
-import { EmptyState, QualityRing, Reveal, Skeleton } from '../components/ui';
+import { EmptyState, QualityRing, Skeleton } from '../components/ui';
 import { useDatasets } from '../context/DatasetContext';
+import { useAuth } from '../context/AuthContext';
 import { useToast } from '../hooks/useToast';
 import { getErrorMessage } from '../services/api';
 import { fetchDatasetPreview, uploadDataset } from '../services/dataService';
 import { formatNumber } from '../utils/format';
+import '../styles/inner-pages.css';
 
 const FIELDS = [
   ['orderId', 'Order ID'],
@@ -48,18 +50,13 @@ function qualityScore(quality) {
   return Math.max(0, Math.min(100, Math.round(100 - (issues / quality.totalRows) * 100)));
 }
 
-function IssueBar({ label, value, totalRows, color, delay = 0 }) {
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => {
-    const frame = requestAnimationFrame(() => setMounted(true));
-    return () => cancelAnimationFrame(frame);
-  }, []);
+function IssueBar({ label, value, totalRows }) {
   const percent = totalRows > 0 ? Math.min(100, ((value || 0) / totalRows) * 100) : 0;
   return (
     <div className="quality-issue">
       <div className="d-flex justify-content-between align-items-baseline gap-2">
         <span style={{ fontSize: '0.88rem' }}>{label}</span>
-        <span className="fw-semibold" style={{ fontSize: '0.88rem' }}>
+        <span className="fw-semibold" style={{ fontSize: '0.88rem', fontVariantNumeric: 'tabular-nums' }}>
           {formatNumber(value)}
           <span className="text-muted-syn fw-normal ms-2">{percent.toFixed(1)}% of rows</span>
         </span>
@@ -70,9 +67,8 @@ function IssueBar({ label, value, totalRows, color, delay = 0 }) {
         <div
           className="progress-fill"
           style={{
-            width: mounted ? `${percent}%` : '0%',
-            background: color,
-            transition: `width 900ms cubic-bezier(0.22,1,0.36,1) ${delay}ms`,
+            width: `${percent}%`,
+            background: 'var(--accent)',
           }}
         />
       </div>
@@ -84,32 +80,40 @@ function QualityCards({ quality }) {
   if (!quality) return null;
   const score = qualityScore(quality);
   const cards = [
-    { icon: Rows3, label: 'Rows processed', value: formatNumber(quality.totalRows) },
-    { icon: AlertTriangle, label: 'Missing values', value: formatNumber(quality.missingValues) },
-    { icon: Copy, label: 'Duplicate rows', value: formatNumber(quality.duplicateRows) },
-    { icon: AlertTriangle, label: 'Invalid rows', value: formatNumber(quality.invalidRows) },
+    { icon: Rows3, label: 'Rows processed', value: formatNumber(quality.totalRows), accent: 'var(--accent)' },
+    { icon: AlertTriangle, label: 'Missing values', value: formatNumber(quality.missingValues), accent: 'var(--accent)' },
+    { icon: Copy, label: 'Duplicate rows', value: formatNumber(quality.duplicateRows), accent: 'var(--accent)' },
+    { icon: AlertTriangle, label: 'Invalid rows', value: formatNumber(quality.invalidRows), accent: 'var(--accent)' },
   ];
   return (
     <div className="mb-4">
+      <div className="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+        <h3 className="h6 fw-bold mb-0" style={{ letterSpacing: '0.02em' }}>
+          Smart data profiling
+        </h3>
+        {score !== null && (
+          <span className="chip" style={{ fontVariantNumeric: 'tabular-nums' }}>
+            Quality {score}/100
+          </span>
+        )}
+      </div>
       <div className="row g-3 align-items-stretch">
         <div className="col-md-4">
-          <div className="dataset-health card-syn p-3 h-100 d-flex align-items-center gap-3">
+          <div className="dataset-health card-syn p-3 h-100 d-flex align-items-center gap-3"
+            >
             {score !== null ? (
               <>
                 <div className="ring-wrap flex-shrink-0">
                   <QualityRing value={score} score={score} label="Data quality" />
                 </div>
                 <div>
-                  <div className="fw-bold">Data quality score</div>
-                  <p className="text-muted-syn mb-0" style={{ fontSize: '0.84rem' }}>
-                    Computed from missing, duplicate and invalid issues per row
-                    ({formatNumber(quality.totalRows)} rows processed).
-                  </p>
+                  <div className="fw-bold" style={{ color: '#E8EBF2' }}>Quality score</div>
+                  <p className="text-muted-syn mb-0" style={{ fontSize: '0.84rem' }}>{formatNumber(quality.totalRows)} rows</p>
                 </div>
               </>
             ) : (
               <p className="text-muted-syn mb-0" style={{ fontSize: '0.88rem' }}>
-                No quality summary is available for this dataset yet.
+                No quality summary yet.
               </p>
             )}
           </div>
@@ -117,33 +121,30 @@ function QualityCards({ quality }) {
         <div className="col-md-8">
           <div className="card-syn p-3 h-100 d-flex flex-column justify-content-center gap-3">
             <IssueBar label="Missing values" value={quality.missingValues}
-              totalRows={quality.totalRows} color="linear-gradient(90deg,#F59E0B,#F97316)" />
+              totalRows={quality.totalRows} />
             <IssueBar label="Duplicate rows" value={quality.duplicateRows}
-              totalRows={quality.totalRows} color="linear-gradient(90deg,#38BDF8,#14B8A6)" delay={90} />
+              totalRows={quality.totalRows} />
             <IssueBar label="Invalid rows" value={quality.invalidRows}
-              totalRows={quality.totalRows} color="linear-gradient(90deg,#10B981,#14B8A6)" delay={180} />
+              totalRows={quality.totalRows} />
           </div>
         </div>
       </div>
 
       <div className="row g-3 mt-1">
-        {cards.map(({ icon: Icon, label, value }, index) => (
+        {cards.map(({ icon: Icon, label, value, accent }) => (
           <div className="col-6 col-lg-3" key={label}>
-            <Reveal delay={index * 60} className="h-100">
-              <div className="card-syn p-3 h-100">
+              <div className="card-syn kpi-card p-3 h-100">
                 <div className="d-flex align-items-center gap-2 text-muted-syn" style={{ fontSize: '0.85rem' }}>
-                  <Icon size={16} /> {label}
+                  <Icon size={16} style={{ color: accent }} /> {label}
                 </div>
-                <div className="h4 fw-bold mb-0 mt-2">{value}</div>
+                <div className="h3 fw-bold mb-0 mt-2" style={{ fontVariantNumeric: 'tabular-nums' }}>{value}</div>
               </div>
-            </Reveal>
           </div>
         ))}
         {(quality.derivedRevenueRows > 0 || quality.derivedProfitRows > 0) && (
           <div className="col-12">
             <p className="text-muted-syn mb-0" style={{ fontSize: '0.9rem' }}>
-              SYNAPSE derived revenue for {quality.derivedRevenueRows} row(s) and profit for{' '}
-              {quality.derivedProfitRows} row(s) where the values were missing but calculable.
+Derived revenue: {quality.derivedRevenueRows} rows · profit: {quality.derivedProfitRows} rows.
             </p>
           </div>
         )}
@@ -162,6 +163,14 @@ function isNumericCell(value) {
  * loaded from the API (backend caps preview at 100 rows). Scope is labelled
  * honestly in the toolbar; this never claims to search the full dataset.
  */
+function columnMinWidth(column) {
+  const name = String(column).toLowerCase();
+  if (/product|item|title/.test(name)) return 180;
+  if (/customer|category|region|name/.test(name)) return 160;
+  if (/date|period|month/.test(name)) return 120;
+  return 120;
+}
+
 function PreviewTable({ columns, rows, totalRows }) {
   const [search, setSearch] = useState('');
   const [sort, setSort] = useState({ column: null, direction: 'asc' });
@@ -204,16 +213,15 @@ function PreviewTable({ columns, rows, totalRows }) {
         <div className="d-flex align-items-center gap-2 flex-grow-1" style={{ minWidth: 220 }}>
           <Search size={16} className="flex-shrink-0" aria-hidden="true" />
           <input type="search" className="form-control form-control-syn"
-            placeholder="Search loaded preview rows…"
+            placeholder="Search preview…"
             aria-label="Search loaded preview rows"
             value={search} onChange={(e) => setSearch(e.target.value)} />
         </div>
         <span className="text-muted-syn" style={{ fontSize: '0.84rem' }} role="status">
-          {formatNumber(filtered.length)} of {formatNumber(rows.length)} loaded preview rows
-          {totalRows ? ` (first ${formatNumber(rows.length)} of ${formatNumber(totalRows)} dataset rows)` : ''}
+{formatNumber(filtered.length)} of {formatNumber(rows.length)} preview rows{totalRows ? ` · ${formatNumber(totalRows)} total` : ''}
         </span>
         <label className="d-flex align-items-center gap-2 mb-0" style={{ fontSize: '0.84rem' }}>
-          Rows per page
+          Rows
           <select className="form-select form-control-syn" style={{ width: 'auto' }}
             aria-label="Rows per page" value={perPage}
             onChange={(e) => setPerPage(Number(e.target.value))}>
@@ -221,8 +229,8 @@ function PreviewTable({ columns, rows, totalRows }) {
           </select>
         </label>
       </div>
-      <div className="table-responsive" style={{ maxHeight: 420, overflowY: 'auto' }}>
-        <table className="table table-syn table-sm mb-0">
+      <div className="table-responsive" style={{ maxHeight: 420, overflow: 'auto' }}>
+        <table className="table table-syn table-sm mb-0" style={{ minWidth: Math.max(640, columns.length * 140) }}>
           <thead>
             <tr>
               {columns.map((column) => {
@@ -232,7 +240,8 @@ function PreviewTable({ columns, rows, totalRows }) {
                     aria-sort={active ? (sort.direction === 'asc' ? 'ascending' : 'descending') : 'none'}
                     style={{
                       position: 'sticky', top: 0, zIndex: 1,
-                      background: '#0A0E13', whiteSpace: 'nowrap',
+                      background: '#12161F', color: '#E8EBF2',
+                      whiteSpace: 'nowrap', minWidth: columnMinWidth(column),
                     }}>
                     <button type="button" className="sort-header"
                       onClick={() => toggleSort(column)}
@@ -255,7 +264,7 @@ function PreviewTable({ columns, rows, totalRows }) {
             {pageRows.length === 0 ? (
               <tr>
                 <td colSpan={Math.max(1, columns.length)} className="text-muted-syn">
-                  No loaded preview rows match “{search}”. Clear the search to see all loaded rows.
+                  No rows match “{search}”.
                 </td>
               </tr>
             ) : pageRows.map((row, index) => (
@@ -266,7 +275,7 @@ function PreviewTable({ columns, rows, totalRows }) {
                   return (
                     <td key={column}
                       className={numeric ? 'text-end' : undefined}
-                      style={numeric ? { fontVariantNumeric: 'tabular-nums' } : undefined}>
+                      style={{ minWidth: columnMinWidth(column), whiteSpace: 'nowrap', ...(numeric ? { fontVariantNumeric: 'tabular-nums' } : {}) }}>
                       {value === null || value === undefined ? '—' : String(value)}
                     </td>
                   );
@@ -303,6 +312,7 @@ export default function DataPage() {
     datasets, loading, error: listError, selectedDataset, selectedDatasetId,
     selectDataset, addDataset, removeDataset, refreshDatasets,
   } = useDatasets();
+  const { canEdit } = useAuth();
   const toast = useToast();
   const notifySuccess = (message) => {
     if (typeof toast === 'function') toast(message, 'success');
@@ -374,9 +384,7 @@ export default function DataPage() {
       addDataset(result.dataset);
       setDetail(result);
       setMappingDraft(result.mapping || {});
-      const message =
-        `Uploaded ${result.dataset.originalFileName}: ${result.dataset.rowCount} rows processed. ` +
-        'Your dashboard now uses this dataset.';
+const message = `Uploaded ${result.dataset.originalFileName} (${result.dataset.rowCount} rows).`;
       setSuccess(message);
       notifySuccess(message);
       // Applying a corrected mapping replaces the earlier upload of this file.
@@ -419,9 +427,7 @@ export default function DataPage() {
         `${formatNumber(quality.duplicateRows || 0)} duplicate, ` +
         `${formatNumber(quality.invalidRows || 0)} invalid row(s).`
       : '';
-    const message =
-      `${label} complete: ${dataset.originalFileName || 'dataset'} ` +
-      `(${formatNumber(dataset.rowCount)} rows) is now used by your dashboard.${qualityNote}`;
+const message = `${label} complete: ${dataset.originalFileName || 'dataset'} (${formatNumber(dataset.rowCount)} rows).${qualityNote}`;
     setError('');
     setSuccess(message);
     notifySuccess(message);
@@ -450,10 +456,9 @@ export default function DataPage() {
 
   return (
     <AppShell
-      title="Data Management"
-      subtitle="Upload, paste, import or type in business data, check its quality, and choose the dataset your dashboard uses."
+      title="Data"
     >
-      <div className="page-enter">
+      <div className="syn-inner syn-page-data">
         {(error || listError) && (
           <div className="alert-syn-error mb-4 d-flex align-items-center flex-wrap gap-2" role="alert"><span>{error || listError}</span><button type="button" className="btn btn-sm btn-ghost-syn ms-3" onClick={() => refreshDatasets()}>Retry</button></div>
         )}
@@ -466,7 +471,13 @@ export default function DataPage() {
 
         <div className="row g-4">
           <div className="col-lg-7">
-            <Reveal>
+            {!canEdit && (
+              <div className="alert-syn-info mb-4" role="note">
+                Viewer role is read-only — you can browse datasets and previews,
+                but importing, editing and deleting data needs an Analyst or Admin account.
+              </div>
+            )}
+            {canEdit && (
               <ImportMethods
                 selectedDataset={selectedDataset}
                 workspaceId={selectedDataset?.workspaceId}
@@ -476,11 +487,8 @@ export default function DataPage() {
                 <div
                   className={`dropzone-syn${dragging ? ' dragging' : ''}`}
                   style={{
-                    transform: dragging ? 'scale(1.015)' : 'scale(1)',
-                    boxShadow: dragging
-                      ? '0 0 0 2px rgba(20,184,166,0.65), 0 18px 44px rgba(20,184,166,0.25)'
-                      : undefined,
-                    transition: 'transform 200ms ease, box-shadow 200ms ease',
+                    outline: dragging ? '1px solid var(--accent)' : 'none',
+                    outlineOffset: 2,
                   }}
                   onDragOver={(event) => { event.preventDefault(); setDragging(true); }}
                   onDragLeave={() => setDragging(false)}
@@ -492,23 +500,19 @@ export default function DataPage() {
                 >
                   <span
                     className="dropzone-icon icon-chip mb-2"
-                    style={{
-                      width: 64, height: 64,
-                      transform: dragging ? 'translateY(-4px) scale(1.08)' : 'none',
-                      transition: 'transform 200ms ease',
-                    }}
+                    style={{ width: 64, height: 64 }}
                   >
                     <FileSpreadsheet size={32} />
                   </span>
                   <p className="mb-1 fw-semibold">
                     {dragging
                       ? 'Drop the file to select it'
-                      : file ? file.name : 'Drag and drop your CSV or Excel file here'}
+                      : file ? file.name : 'Drop CSV or Excel here'}
                   </p>
                   <p className="text-muted-syn mb-3" style={{ fontSize: '0.9rem' }}>
                     {file
                       ? `${(file.size / 1024).toFixed(1)} KB — ready to upload`
-                      : 'CSV or XLSX, up to 10 MB. Try sample-data/sample-sales.csv from this project.'}
+                      : 'CSV or XLSX · max 10 MB'}
                   </p>
                   <input
                     ref={inputRef}
@@ -531,37 +535,29 @@ export default function DataPage() {
                     onClick={() => handleUpload()}
                     disabled={!file || uploading}
                   >
-                    {uploading ? 'Processing…' : 'Upload and process'}
+                    {uploading ? 'Processing…' : 'Upload'}
                   </button>
                   {uploading && (
                     <div className="mt-3 text-start">
                       <div className="d-flex justify-content-between mb-1" style={{ fontSize: '0.86rem' }}>
                         <span className="text-muted-syn">Uploading and processing…</span>
-                        <span className="fw-bold">{progress}%</span>
+                        <span className="fw-bold" style={{ fontVariantNumeric: 'tabular-nums' }}>{progress}%</span>
                       </div>
                       <div className="progress progress-syn progress-track" role="progressbar"
                         aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}
                         aria-label="Upload progress">
                         <div
                           className="progress-bar progress-fill"
-                          style={{
-                            width: `${progress}%`,
-                            transition: 'width 300ms ease',
-                          }}
+                          style={{ width: `${progress}%` }}
                         />
                       </div>
                     </div>
                   )}
                 </div>
-                <p className="text-muted-syn mt-3 mb-0" style={{ fontSize: '0.88rem' }}>
-                  SYNAPSE auto-detects columns like <code>order_date</code>, <code>product</code>,{' '}
-                  <code>quantity</code>, <code>revenue</code> and <code>profit</code>, then reports
-                  missing, duplicate and invalid rows before your dashboard uses the data.
-                </p>
                   </>
                 )}
               />
-            </Reveal>
+            )}
 
             {selectedDataset && detailLoading && !detail && (
               <section className="card-syn p-4" aria-label="Loading dataset details">
@@ -579,9 +575,7 @@ export default function DataPage() {
             )}
 
             {selectedDataset && detail && (
-              <Reveal delay={60}>
                 <section className="card-syn p-4">
-                  <div className="eyebrow">Step 2 · Review</div>
                   <div className="d-flex justify-content-between align-items-start flex-wrap gap-2">
                     <div>
                       <h2 className="section-title h5 fw-bold mb-1">{selectedDataset.originalFileName}</h2>
@@ -591,8 +585,8 @@ export default function DataPage() {
                       </p>
                     </div>
                     <div className="stat-strip d-flex gap-2 flex-wrap">
-                      <span className="chip">{formatNumber(detail.columns?.length || 0)} columns</span>
-                      <span className="chip">{mappedCount}/{FIELDS.length} fields mapped</span>
+                      <span className="chip" style={{ fontVariantNumeric: 'tabular-nums' }}>{formatNumber(detail.columns?.length || 0)} columns</span>
+                      <span className="chip" style={{ fontVariantNumeric: 'tabular-nums' }}>{mappedCount}/{FIELDS.length} fields mapped</span>
                       <Link to="/dashboard" className="chip">
                         Open dashboard <ArrowRight size={13} />
                       </Link>
@@ -603,50 +597,57 @@ export default function DataPage() {
 
                   <div className="glass-divider my-4" />
                   <h3 className="h6 fw-bold">Column mapping</h3>
-                  <p className="text-muted-syn" style={{ fontSize: '0.88rem' }}>
-                    Detected automatically. If a column was matched incorrectly, fix it here and
-                    apply — the same file is re-processed with your mapping and replaces this dataset.
-                  </p>
-                  <div className="row g-3 mb-3">
-                    {FIELDS.map(([field, label]) => (
-                      <div className="col-md-6" key={field}>
-                        <div
-                          className="mapping-row"
-                          style={{
-                            border: mappingDraft[field]
-                              ? '1px solid rgba(16,185,129,0.45)'
-                              : '1px solid rgba(148,163,184,0.28)',
-                            borderRadius: 14,
-                            padding: '0.65rem 0.8rem',
-                            transition: 'border-color 200ms ease',
-                          }}
-                        >
-                          <label className="form-label d-flex justify-content-between align-items-center" htmlFor={`mapping-${field}`}>
-                            <span>{label}</span>
-                            <span className="chip" style={{ fontSize: '0.72rem' }}>
-                              {mappingDraft[field] ? 'Mapped' : 'Not mapped'}
-                            </span>
-                          </label>
-                          <select
-                            id={`mapping-${field}`}
-                            className="form-select form-control-syn"
-                            value={mappingDraft[field] || ''}
-                            onChange={(event) =>
-                              setMappingDraft((current) => ({
-                                ...current,
-                                [field]: event.target.value || null,
-                              }))
-                            }
-                          >
-                            <option value="">Not in this file</option>
-                            {(detail.columns || []).map((column) => (
-                              <option key={column} value={column}>{column}</option>
-                            ))}
-                          </select>
-                        </div>
-                      </div>
-                    ))}
+<p className="text-muted-syn mb-3" style={{ fontSize: '0.88rem' }}>Fix any wrong match, then apply.</p>
+                  <div className="table-responsive mb-3">
+                    <table className="table table-syn table-sm align-middle mb-0" aria-label="Column mapping">
+                      <thead>
+                        <tr>
+                          <th scope="col" style={{ background: 'transparent', borderColor: 'var(--border)', fontWeight: 600 }}>Source column</th>
+                          <th scope="col" aria-hidden="true" style={{ background: 'transparent', borderColor: 'var(--border)', width: 32 }} />
+                          <th scope="col" style={{ background: 'transparent', borderColor: 'var(--border)', fontWeight: 600 }}>Mapped field</th>
+                          <th scope="col" className="text-end" style={{ background: 'transparent', borderColor: 'var(--border)', fontWeight: 600 }}>Status</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {FIELDS.map(([field, label]) => (
+                          <tr key={field}>
+                            <td style={{ borderColor: 'var(--border)', background: 'transparent', minWidth: 200 }}>
+                              <label className="visually-hidden" htmlFor={`mapping-${field}`}>
+                                Source column for {label}
+                              </label>
+                              <select
+                                id={`mapping-${field}`}
+                                className="form-select form-select-sm form-control-syn"
+                                disabled={!canEdit}
+                                value={mappingDraft[field] || ''}
+                                onChange={(event) =>
+                                  setMappingDraft((current) => ({
+                                    ...current,
+                                    [field]: event.target.value || null,
+                                  }))
+                                }
+                              >
+                                <option value="">Not in this file</option>
+                                {(detail.columns || []).map((column) => (
+                                  <option key={column} value={column}>{column}</option>
+                                ))}
+                              </select>
+                            </td>
+                            <td aria-hidden="true" className="text-muted-syn" style={{ borderColor: 'var(--border)', background: 'transparent', width: 32 }}>
+                              <ArrowRight size={14} />
+                            </td>
+                            <td style={{ borderColor: 'var(--border)', background: 'transparent', whiteSpace: 'nowrap' }}>{label}</td>
+                            <td className="text-end" style={{ borderColor: 'var(--border)', background: 'transparent', whiteSpace: 'nowrap' }}>
+                              <span className={mappingDraft[field] ? 'status-pill ok' : 'chip'} style={{ fontSize: '0.72rem' }}>
+                                {mappingDraft[field] ? 'Mapped' : 'Not mapped'}
+                              </span>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
                   </div>
+                  {canEdit && (
                   <button
                     type="button"
                     className="btn btn-syn"
@@ -656,40 +657,38 @@ export default function DataPage() {
                   >
                     Apply mapping
                   </button>
-                  {mappingChanged && !file && (
+                  )}
+                  {canEdit && mappingChanged && !file && (
                     <span className="text-muted-syn ms-3" style={{ fontSize: '0.88rem' }}>
                       Choose the same file above first, then apply.
                     </span>
                   )}
-                  {mappingChanged && file && (
+                  {canEdit && mappingChanged && file && (
                     <span className="text-muted-syn ms-3" style={{ fontSize: '0.88rem' }}>
-                      Mapping changed — applying re-processes {file.name} and replaces this dataset.
+                      Applying replaces this dataset.
                     </span>
                   )}
 
                   <div className="glass-divider my-4" />
                   <h3 className="h6 fw-bold">Data preview</h3>
-                  <p className="text-muted-syn" style={{ fontSize: '0.86rem' }}>
-                    Searching, sorting and paging apply to the loaded preview rows only
-                    (the API returns at most the first 100 rows), not the full dataset.
-                  </p>
+
                   <PreviewTable
                     columns={detail.columns || []}
                     rows={detail.preview || []}
                     totalRows={selectedDataset.rowCount}
                   />
                 </section>
-              </Reveal>
             )}
           </div>
 
           <div className="col-lg-5">
-            <Reveal delay={100}>
               <section className="card-syn p-4">
-                <div className="eyebrow">Your library</div>
-                <h2 className="section-title h5 fw-bold mb-3">
-                  <Database size={20} className="me-2" />Your datasets
-                </h2>
+                <div className="d-flex align-items-center justify-content-between gap-2 mb-3">
+                  <h2 className="section-title h5 fw-bold mb-0">
+                    <Database size={20} className="me-2" style={{ color: 'var(--accent)' }} />Your datasets
+                  </h2>
+                  {datasets.length > 0 && <span className="chip" style={{ fontVariantNumeric: 'tabular-nums' }}>{datasets.length}</span>}
+                </div>
                 {loading && datasets.length === 0 && (
                   <div aria-label="Loading datasets" className="d-flex flex-column gap-3">
                     {[0, 1, 2].map((i) => (
@@ -702,16 +701,16 @@ export default function DataPage() {
                   <EmptyState
                     icon={Database}
                     title="No datasets yet"
-                    description="Upload a file, paste data, import a Google Sheet, load the sample dataset, or enter rows manually — it will appear here, ready for your dashboard."
+                    description="Add data to get started."
                   />
                 )}
                 <div className="d-flex flex-column gap-3">
-                  {datasets.map((dataset, index) => {
+                  {datasets.map((dataset) => {
                     const score = qualityScore(dataset.qualitySummary);
                     const isSelected = dataset.id === selectedDatasetId;
                     return (
-                      <Reveal key={dataset.id} delay={index * 50}>
-                        <div className={`dataset-row${isSelected ? ' selected' : ''}`}>
+                        <div key={dataset.id} className={`dataset-row${isSelected ? ' selected' : ''}`}
+                          style={isSelected ? { borderColor: 'var(--accent)' } : undefined}>
                           <div className="min-w-0">
                             <div className="fw-semibold text-truncate">{dataset.originalFileName}</div>
                             <div className="text-muted-syn" style={{ fontSize: '0.85rem' }}>
@@ -719,9 +718,9 @@ export default function DataPage() {
                               {new Date(dataset.createdAt).toLocaleDateString()}
                             </div>
                             <div className="d-flex gap-2 flex-wrap mt-1">
-                              {isSelected && <span className="chip">Used by dashboard</span>}
+                              {isSelected && <span className="status-pill ok">Active</span>}
                               {score !== null && (
-                                <span className="chip" title="Computed from missing, duplicate and invalid issues per row">
+                                <span className="status-pill ok" title="Data quality">
                                   Quality {score}/100
                                 </span>
                               )}
@@ -737,6 +736,7 @@ export default function DataPage() {
                                 Use
                               </button>
                             )}
+                            {canEdit && (
                             <button
                               type="button"
                               className="btn btn-ghost-syn btn-sm"
@@ -746,9 +746,9 @@ export default function DataPage() {
                             >
                               <Trash2 size={15} />
                             </button>
+                            )}
                           </div>
                         </div>
-                      </Reveal>
                     );
                   })}
                 </div>
@@ -756,7 +756,7 @@ export default function DataPage() {
                   <>
                     <div className="glass-divider my-4" />
                     <div className="stat-strip">
-                      <div className="eyebrow mb-1">Selected dataset</div>
+                      <div className="syn-label mb-1">Selected dataset</div>
                       <div className="fw-semibold text-truncate">{selectedDataset.originalFileName}</div>
                       <p className="text-muted-syn mb-2" style={{ fontSize: '0.86rem' }}>
                         {formatNumber(selectedDataset.rowCount)} rows ·{' '}
@@ -773,7 +773,6 @@ export default function DataPage() {
                   </>
                 )}
               </section>
-            </Reveal>
           </div>
         </div>
       </div>

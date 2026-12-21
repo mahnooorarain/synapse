@@ -1,26 +1,25 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft,
-  BarChart3,
-  BrainCircuit,
   Check,
   Eye,
   EyeOff,
-  FileUp,
-  LineChart,
   LogIn,
-  TriangleAlert,
+  ShieldCheck,
 } from 'lucide-react';
 import {
   Area,
   AreaChart,
+  CartesianGrid,
   ResponsiveContainer,
+  XAxis,
 } from 'recharts';
 import Brand from '../components/Brand';
 import { useAuth } from '../context/AuthContext';
 import { getErrorMessage } from '../services/api';
 import { useToast } from '../hooks/useToast';
+import '../styles/landing.css';
 
 // Clearly-labelled SAMPLE series for the decorative preview only.
 const samplePreview = [
@@ -32,78 +31,63 @@ const samplePreview = [
   { month: 'Dec', revenue: 32600 },
 ];
 
-const capabilities = [
-  { icon: FileUp, text: 'Upload CSV or Excel — columns mapped and cleaned automatically' },
-  { icon: BarChart3, text: 'KPI dashboards computed by the backend from your real data' },
-  { icon: BrainCircuit, text: 'AI analyst answers grounded in approved analytics evidence' },
-  { icon: LineChart, text: 'Revenue forecasting with confidence ranges' },
-  { icon: TriangleAlert, text: 'Anomaly detection ranked by severity' },
+const authPoints = [
+  'KPIs calculated from your own dataset',
+  'AI answers with the evidence shown',
+  'Admin, Analyst and Viewer roles',
 ];
 
 function AuthVisual() {
-  const [active, setActive] = useState(0);
-
-  useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
-    const timer = setInterval(
-      () => setActive((current) => (current + 1) % capabilities.length),
-      3200,
-    );
-    return () => clearInterval(timer);
-  }, []);
-
   return (
-    <aside className="auth-visual" aria-hidden="true">
-      <div className="position-relative" style={{ zIndex: 1 }}>
+    <aside className="ln-auth-visual">
+      <div className="ln-auth-visual-inner">
         <Brand />
-        <div className="text-muted-syn mt-5" style={{ fontSize: '0.68rem', fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase' }}>
-          Business intelligence workspace
-        </div>
-        <h2 className="fw-bold mt-2 mb-3" style={{ fontSize: 'clamp(1.7rem, 2.6vw, 2.2rem)', lineHeight: 1.15, letterSpacing: '-0.02em' }}>
-          Your data, <span className="hero-accent">thinking</span> with you.
-        </h2>
-        <p className="text-muted-syn" style={{ maxWidth: 440 }}>
-          Dashboards, forecasts, anomaly alerts and an AI analyst — every number
-          calculated from your uploaded dataset, never invented.
-        </p>
-
-        <ul className="list-unstyled mt-4 mb-0 d-grid gap-2">
-          {capabilities.map(({ icon: Icon, text }, index) => (
-            <li
-              key={text}
-              className={`auth-capability${index === active ? ' is-active' : ''}`}
-            >
-              <span className="icon-chip" style={{ width: 34, height: 34, flex: '0 0 auto' }}>
-                <Icon size={17} />
-              </span>
-              <span style={{ fontSize: '0.95rem' }}>{text}</span>
-              {index === active && <Check size={16} className="ms-auto" style={{ color: '#F59E0B' }} />}
-            </li>
-          ))}
-        </ul>
-
-        <div className="glass-syn p-3 mt-5" style={{ maxWidth: 460 }}>
-          <div className="d-flex justify-content-between align-items-center mb-2">
-            <span className="text-muted-syn d-inline-flex align-items-center gap-2" style={{ fontSize: '0.82rem' }}>
-              <span style={{ width: 16, height: 3, borderRadius: 2, background: '#14B8A6', display: 'inline-block' }} />
-              Revenue trend
-            </span>
-            <span className="sample-tag">Sample preview</span>
+        <p className="ln-auth-visual-title">Your sales data, explained with evidence.</p>
+        <div className="ln-auth-preview">
+          <div className="ln-mini-head">
+            <span>Revenue</span>
+            <span className="ln-sample-tag">Sample preview</span>
           </div>
-          <div style={{ width: '100%', height: 120 }}>
+          <div className="ln-auth-kpis" aria-hidden="true">
+            <div>
+              <div className="ln-auth-kpi-label">Revenue</div>
+              <div className="ln-auth-kpi-value">
+                $32,600<span className="ln-kpi-delta">+12.8%</span>
+              </div>
+            </div>
+            <div>
+              <div className="ln-auth-kpi-label">Orders</div>
+              <div className="ln-auth-kpi-value">
+                1,284<span className="ln-kpi-delta">+8.4%</span>
+              </div>
+            </div>
+          </div>
+          <div className="ln-auth-chart" aria-hidden="true">
             <ResponsiveContainer>
               <AreaChart data={samplePreview} margin={{ top: 4, right: 4, bottom: 0, left: 4 }}>
                 <defs>
-                  <linearGradient id="auth-login-rev" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#14B8A6" stopOpacity={0.38} />
-                    <stop offset="100%" stopColor="#14B8A6" stopOpacity={0.03} />
+                  <linearGradient id="ln-auth-login-rev" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#4C8DFF" stopOpacity={0.3} />
+                    <stop offset="100%" stopColor="#22C7D6" stopOpacity={0.02} />
+                  </linearGradient>
+                  <linearGradient id="ln-auth-login-stroke" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stopColor="#4C8DFF" />
+                    <stop offset="100%" stopColor="#22C7D6" />
                   </linearGradient>
                 </defs>
+                <CartesianGrid stroke="rgba(38,45,61,0.9)" vertical={false} />
+                <XAxis
+                  dataKey="month"
+                  stroke="rgba(232,235,242,0.5)"
+                  tickLine={false}
+                  axisLine={false}
+                  tick={{ fontSize: 12 }}
+                />
                 <Area
                   type="monotone"
                   dataKey="revenue"
-                  stroke="#14B8A6"
-                  fill="url(#auth-login-rev)"
+                  stroke="url(#ln-auth-login-stroke)"
+                  fill="url(#ln-auth-login-rev)"
                   strokeWidth={2}
                   isAnimationActive={false}
                 />
@@ -111,6 +95,13 @@ function AuthVisual() {
             </ResponsiveContainer>
           </div>
         </div>
+        <ul className="ln-auth-points">
+          {authPoints.map((point) => (
+            <li key={point}>
+              <Check size={16} aria-hidden="true" /> {point}
+            </li>
+          ))}
+        </ul>
       </div>
     </aside>
   );
@@ -147,9 +138,8 @@ export default function LoginPage() {
     if (!validate()) return;
     setSubmitting(true);
     try {
-      const authUser = await login({ email: form.email.trim(), password: form.password });
-      const firstName = authUser?.name?.trim().split(/\s+/)[0];
-      toast.success(firstName ? `Welcome back, ${firstName}` : 'Welcome back to SYNAPSE');
+      await login({ email: form.email.trim(), password: form.password });
+      toast.success('Signed in');
       navigate('/dashboard', { replace: true });
     } catch (error) {
       setServerError(getErrorMessage(error, 'Login failed. Please try again.'));
@@ -159,23 +149,22 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="auth-wrap page-enter" style={{ padding: 0 }}>
-      <div className="auth-split">
+    <div className="ln-auth">
+      <div className="ln-auth-split">
         <AuthVisual />
 
-        <main className="auth-form-side">
-          <div className="auth-form-inner">
-            <div className="d-flex align-items-center justify-content-between mb-4">
+        <main className="ln-auth-form-side">
+          <div className="ln-auth-form-inner">
+            <div className="ln-auth-topbar">
               <span className="d-lg-none"><Brand /></span>
-              <Link to="/" className="link-arrow text-muted-syn ms-auto">
-                <ArrowLeft size={16} /> Back to home
+              <Link to="/" className="ln-auth-back">
+                <ArrowLeft size={16} aria-hidden="true" /> Back to home
               </Link>
             </div>
 
-            <div className="card-syn auth-card">
-              <span className="eyebrow">Sign in</span>
-              <h1 className="h3 fw-bold mt-2">Welcome back</h1>
-              <p className="text-muted-syn">Log in to your SYNAPSE workspace.</p>
+            <div className="ln-auth-card">
+              <h1>Sign in</h1>
+              <p className="ln-auth-lead">Use your workspace email and password.</p>
 
               {serverError && <div className="alert-syn-error mb-3" role="alert">{serverError}</div>}
 
@@ -185,11 +174,12 @@ export default function LoginPage() {
                   <input
                     id="email" name="email" type="email" autoComplete="email"
                     aria-invalid={Boolean(errors.email)}
+                    aria-describedby={errors.email ? 'email-error' : undefined}
                     className={`form-control form-control-syn ${errors.email ? 'is-invalid' : ''}`}
                     placeholder="you@company.com"
                     value={form.email} onChange={update('email')}
                   />
-                  {errors.email && <div className="invalid-feedback d-block">{errors.email}</div>}
+                  {errors.email && <div id="email-error" className="invalid-feedback d-block">{errors.email}</div>}
                 </div>
 
                 <div className="mb-4">
@@ -198,6 +188,7 @@ export default function LoginPage() {
                     <input
                       id="password" name="password" type={showPassword ? 'text' : 'password'} autoComplete="current-password"
                       aria-invalid={Boolean(errors.password)}
+                      aria-describedby={errors.password ? 'password-error' : undefined}
                       className={`form-control form-control-syn ${errors.password ? 'is-invalid' : ''}`}
                       placeholder="Your password"
                       value={form.password} onChange={update('password')}
@@ -211,26 +202,26 @@ export default function LoginPage() {
                       {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
                     </button>
                   </div>
-                  {errors.password && <div className="invalid-feedback d-block">{errors.password}</div>}
+                  {errors.password && <div id="password-error" className="invalid-feedback d-block">{errors.password}</div>}
                 </div>
 
-                <button type="submit" className="btn btn-syn w-100" disabled={submitting}>
+                <button type="submit" className="ln-btn ln-btn-primary ln-btn-lg ln-auth-submit" disabled={submitting}>
                   {submitting ? (
-                    <><span className="spinner-border spinner-border-sm me-2" aria-hidden="true" />Logging in…</>
+                    <><span className="spinner-border spinner-border-sm" aria-hidden="true" />Logging in…</>
                   ) : (
-                    <><LogIn size={18} className="me-2" />Log in</>
+                    <><LogIn size={18} />Log in</>
                   )}
                 </button>
               </form>
 
-              <div className="glass-divider my-4" />
-              <p className="text-muted-syn text-center mb-0">
+              <div className="ln-auth-divider" />
+              <p className="ln-auth-switch">
                 New to SYNAPSE? <Link to="/register">Create an account</Link>
               </p>
             </div>
 
-            <p className="text-muted-syn text-center mt-3 mb-0" style={{ fontSize: '0.85rem' }}>
-              Secured with JWT authentication — you only ever see your own data.
+            <p className="ln-auth-note">
+              <ShieldCheck size={16} aria-hidden="true" /> Your datasets stay in your private workspace.
             </p>
           </div>
         </main>

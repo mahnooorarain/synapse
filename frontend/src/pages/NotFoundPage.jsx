@@ -1,50 +1,51 @@
 import { Link } from 'react-router-dom';
-import { ArrowLeft, Compass, LayoutDashboard } from 'lucide-react';
+import { ArrowLeft, LayoutDashboard } from 'lucide-react';
 import Brand from '../components/Brand';
 import { useAuth } from '../context/AuthContext';
+import '../styles/landing.css';
 
 export default function NotFoundPage() {
   const { user } = useAuth();
   return (
-    <div className="page-enter d-flex flex-column" style={{ minHeight: '100vh' }}>
-      <header className="navbar-syn">
-        <div className="container py-3">
+    <div className="ln-404">
+      <header className="ln-nav is-scrolled">
+        <div className="ln-wrap ln-nav-inner">
           <Brand />
+          <div className="ln-nav-actions">
+            <Link
+              to={user ? '/dashboard' : '/login'}
+              className="ln-btn ln-btn-ghost ln-btn-sm"
+            >
+              {user ? 'Open dashboard' : 'Sign in'}
+            </Link>
+          </div>
         </div>
       </header>
-      <main className="container flex-grow-1 d-flex align-items-center justify-content-center py-5">
-        <div className="text-center" style={{ maxWidth: 560 }}>
-          <span className="empty-icon mb-4" style={{ color: '#14B8A6' }}>
-            <Compass size={34} strokeWidth={1.8} aria-hidden="true" />
-          </span>
-          <div className="eyebrow mb-3">Error 404</div>
-          <h1
-            className="hero-title mb-3"
-            style={{ fontSize: 'clamp(1.9rem, 4vw, 2.6rem)', lineHeight: 1.12, letterSpacing: '-0.02em', fontWeight: 750 }}
-          >
-            This page isn&apos;t in <span style={{ color: '#14B8A6' }}>your workspace</span>
-          </h1>
-          <p className="text-muted-syn lead mb-4" style={{ fontSize: '1.05rem', lineHeight: 1.65 }}>
-            The link may be outdated, or the page may have moved. Your datasets,
-            dashboards and reports are exactly where you left them.
-          </p>
-          <div className="d-flex gap-3 justify-content-center flex-wrap">
-            <Link to="/" className="btn btn-ghost-syn d-inline-flex align-items-center gap-2">
-              <ArrowLeft size={17} aria-hidden="true" /> Back to home
+
+      <main className="ln-404-main">
+        <div className="ln-404-inner">
+          <p className="ln-404-code" aria-hidden="true">404</p>
+          <h1>This page isn&apos;t in your workspace</h1>
+          <p>The link may be outdated, or the page may have moved.</p>
+          <div className="ln-404-actions">
+            <Link to="/" className="ln-btn ln-btn-ghost ln-btn-lg">
+              <ArrowLeft size={18} aria-hidden="true" /> Back to home
             </Link>
             <Link
               to={user ? '/dashboard' : '/login'}
-              className="btn btn-syn d-inline-flex align-items-center gap-2"
+              className="ln-btn ln-btn-primary ln-btn-lg"
             >
-              <LayoutDashboard size={17} aria-hidden="true" />
+              <LayoutDashboard size={18} aria-hidden="true" />
               {user ? 'Open dashboard' : 'Sign in'}
             </Link>
           </div>
         </div>
       </main>
-      <footer className="footer-syn">
-        <div className="container py-4 text-muted-syn small">
-          SYNAPSE — AI-powered business intelligence, predictive analytics and decision support.
+
+      <footer className="ln-footer">
+        <div className="ln-wrap ln-footer-inner">
+          <Brand />
+          <span className="ln-footer-note">Preview figures are sample data.</span>
         </div>
       </footer>
     </div>
