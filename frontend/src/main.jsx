@@ -15,7 +15,6 @@ import App from './App.jsx';
 // overlap root-cause fix must win over page-level polish layers.
 import './styles/scroll-fix.css';
 import './styles/final-polish.css';
-import './styles/vintra.css';
 import { AuthProvider } from './context/AuthContext.jsx';
 import { DatasetProvider } from './context/DatasetContext.jsx';
 

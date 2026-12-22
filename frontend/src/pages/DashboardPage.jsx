@@ -86,13 +86,6 @@ function plainAnomalyText(anomaly) {
   return `${metric} looked unusual${period}.`;
 }
 
-function datasetQualityScore(dataset) {
-  const q = dataset?.qualitySummary;
-  if (!q || !q.totalRows) return null;
-  const issues = (q.missingValues || 0) + (q.duplicateRows || 0) + (q.invalidRows || 0);
-  return Math.max(0, Math.min(100, Math.round(100 - (issues / q.totalRows) * 100)));
-}
-
 /**
  * Honest client-side compare: split the loaded series into two equal-length
  * halves (a middle point is excluded when the count is odd) and compare the
@@ -230,7 +223,7 @@ export default function DashboardPage() {
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [chartType, setChartType] = useState('bar');
+  const [chartType, setChartType] = useState('area');
   const [metricKey, setMetricKey] = useState('revenue');
   // null = not loaded / failed; otherwise { anomalies, recommendations } counts.
   const [compare, setCompare] = useState(false);
@@ -248,8 +241,6 @@ export default function DashboardPage() {
   const [insightsError, setInsightsError] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const [aiQuestion, setAiQuestion] = useState('');
-  const [vintraDetailOpen, setVintraDetailOpen] = useState(false);
-  const [showAlertLayer, setShowAlertLayer] = useState(true);
 
   // silent=true is used by live-refresh polling: no loading dim/disable, and
   // a failed poll keeps the previous data with an inline note instead of
@@ -558,7 +549,7 @@ export default function DashboardPage() {
         ? `${selectedDataset.originalFileName} · ${formatNumber(selectedDataset.rowCount)} rows`
         : 'Upload a dataset to get started.'}
     >
-      <div className="page-enter syn-inner syn-b syn-page-dashboard vintra-dashboard">
+      <div className="page-enter syn-inner syn-b syn-page-dashboard">
         <div className="dash-welcome d-flex align-items-center flex-wrap gap-3 mb-3">
           {datasets.length > 0 && (
             <div className="dash-welcome-controls d-flex align-items-center flex-wrap gap-2 ms-auto">
@@ -722,115 +713,6 @@ export default function DashboardPage() {
               onSaved={(message) => toast.success(message)}
             />
           </div>
-        )}
-
-
-        {datasets.length > 0 && (
-          <section className="vintra-stage" aria-label="Executive command map">
-            <div className="vintra-stage-grid" aria-hidden="true" />
-            <div className="vintra-workorder">
-              <div className="vintra-eyebrow">Dataset work order</div>
-              <h2>{selectedDataset?.originalFileName || 'Selected dataset'}</h2>
-              <p>{formatNumber(selectedDataset?.rowCount)} rows · {currency} display · {canEdit ? 'Analyst workspace' : 'Viewer · read-only'}</p>
-              {(() => { const score = datasetQualityScore(selectedDataset); return (
-                <>
-                  <div className="vintra-progress-row"><span>Data quality</span><strong>{score === null ? '—' : `${score}%`}</strong></div>
-                  <div className="vintra-segments" aria-label={score === null ? 'Data quality unavailable' : `Data quality ${score} percent`}>
-                    {[0,1,2,3].map((i) => <span key={i} className={score !== null && score >= (i + 1) * 25 ? 'on' : ''} />)}
-                  </div>
-                  <div className="vintra-workorder-meta">
-                    <span>{formatNumber(selectedDataset?.qualitySummary?.missingValues ?? 0)} missing</span>
-                    <span>{formatNumber(selectedDataset?.qualitySummary?.duplicateRows ?? 0)} duplicates</span>
-                    <span>{formatNumber(selectedDataset?.qualitySummary?.invalidRows ?? 0)} invalid</span>
-                  </div>
-                </>); })()}
-              <Link className="vintra-text-link" to="/data-quality">Open data quality <ArrowRight size={14} /></Link>
-            </div>
-
-            <div className="vintra-map" aria-label="Live insight markers">
-              <Link className="vintra-marker m-anomaly" to="/anomalies">
-                <span className="vintra-marker-dot" /><span className="vintra-marker-stem" />
-                <span className="vintra-marker-pill"><i />Anomalies <em>· {typeof insights?.anomalies === 'number' ? formatNumber(insights.anomalies) : 'checking'}</em></span>
-              </Link>
-              <Link className="vintra-marker m-forecast" to="/forecast">
-                <span className="vintra-marker-dot" /><span className="vintra-marker-stem" />
-                <span className="vintra-marker-pill"><i />Forecast <em>· {series.length ? `${series.length} periods` : 'needs data'}</em></span>
-              </Link>
-              <button type="button" className="vintra-marker m-ready" aria-expanded={vintraDetailOpen}
-                onClick={() => setVintraDetailOpen((open) => !open)}>
-                <span className="vintra-marker-dot ready" /><span className="vintra-marker-stem" />
-                <span className="vintra-marker-pill ready"><i />Top insight <em>· Ready</em></span>
-              </button>
-              <Link className="vintra-marker m-decision" to="/recommendations">
-                <span className="vintra-marker-dot" /><span className="vintra-marker-stem" />
-                <span className="vintra-marker-pill"><i />Decision Studio <em>· {typeof insights?.recommendations === 'number' ? formatNumber(insights.recommendations) : 'checking'}</em></span>
-              </Link>
-
-              {vintraDetailOpen && (
-                <article className="vintra-detail" aria-label="Top insight detail">
-                  <div className="vintra-detail-photo"><span><i />{insights?.topAnomaly ? 'Needs review' : 'Business insight'}</span></div>
-                  <div className="vintra-detail-body">
-                    <h3>{insights?.topRecommendation?.title || (insights?.topAnomaly ? plainAnomalyText(insights.topAnomaly) : 'Your executive insight')}</h3>
-                    <p>{insights?.topRecommendation?.description || insights?.topRecommendation?.suggestedAction || aiTakeaway}</p>
-                    <div className="vintra-detail-stats">
-                      <span>Revenue <strong>{overview ? fmtMoney(overview.totalRevenue) : '—'}</strong></span>
-                      <span>Orders <strong>{overview ? formatNumber(overview.totalOrders) : '—'}</strong></span>
-                      <span>Anomalies <strong>{typeof insights?.anomalies === 'number' ? formatNumber(insights.anomalies) : '—'}</strong></span>
-                    </div>
-                    <div className="vintra-detail-actions">
-                      {canEdit ? <Link className="vintra-go" to="/ai?q=What%20should%20I%20do%20next%3F">Ask AI what to do</Link>
-                        : <Link className="vintra-go" to="/anomalies">View anomalies</Link>}
-                      <button type="button" className="vintra-refresh" disabled={loading}
-                        onClick={() => { loadAnalytics(); loadInsights(true); toast.success('Refreshing live dashboard data.'); }}>
-                        <RefreshCw size={15} /> Refresh
-                      </button>
-                    </div>
-                  </div>
-                </article>
-              )}
-            </div>
-
-            <div className="vintra-layers" aria-label="Dashboard layers">
-              <div className="vintra-layer-group" role="group" aria-label="Currency layer">
-                {CURRENCIES.map((symbol) => (
-                  <button key={symbol} type="button" className={`vintra-layer${currency === symbol ? ' on' : ''}`}
-                    aria-pressed={currency === symbol} title="Display currency (symbol only)"
-                    onClick={() => chooseCurrency(symbol)}>{symbol}</button>
-                ))}
-              </div>
-              <button type="button" className={`vintra-layer${showAlertLayer ? ' on' : ''}`}
-                aria-pressed={showAlertLayer} onClick={() => setShowAlertLayer((v) => !v)}>Alerts</button>
-              <button type="button" className={`vintra-layer${compare && compareAvailable ? ' on' : ''}`}
-                aria-pressed={compare && compareAvailable} disabled={!compareAvailable}
-                title={compareAvailable ? 'Compare previous half' : 'Needs 4+ dated periods'}
-                onClick={() => setCompare((v) => !v)}>Compare</button>
-            </div>
-
-            <div className="vintra-stage-caption">
-              <span>Executive overview</span>
-              <strong>{overview ? `${fmtMoney(overview.totalRevenue)} revenue · ${formatNumber(overview.totalOrders)} orders` : 'Loading live totals…'}</strong>
-            </div>
-            <div className="vintra-revenue-bars" aria-label="Revenue by period">
-              <div className="vintra-bars-head"><span>Revenue by {revenue.granularity === 'day' ? 'day' : 'month'}</span><strong>{overview ? fmtMoney(overview.totalRevenue) : '—'}</strong></div>
-              {series.length ? (
-                <div className="vintra-bars">
-                  {series.slice(-12).map((point, i, rows) => {
-                    const max = Math.max(...rows.map((r) => Math.abs(r.revenue || 0)), 1);
-                    const h = Math.max(8, (Math.abs(point.revenue || 0) / max) * 100);
-                    const isMax = Math.abs(point.revenue || 0) === max;
-                    return (
-                      <button key={`${point.period}-${i}`} type="button" className={isMax ? 'on' : ''}
-                        title={`${point.period} · ${fmtMoney(point.revenue)}`}
-                        aria-label={`${point.period}, revenue ${fmtMoney(point.revenue)}`}
-                        onClick={() => { setMetricKey('revenue'); setChartType('bar'); }}>
-                        <span style={{ height: `${h}%` }} /><small>{String(point.period).slice(-2)}</small>
-                      </button>
-                    );
-                  })}
-                </div>
-              ) : <p className="vintra-empty">No dated revenue yet. Upload dated sales data to see monthly bars.</p>}
-            </div>
-          </section>
         )}
 
         {error && <div className="alert-syn-error mb-4 d-flex align-items-center flex-wrap gap-2" role="alert"><span>{error}</span><button type="button" className="btn btn-sm btn-ghost-syn ms-3" onClick={() => loadAnalytics()}>Retry</button></div>}
@@ -1202,14 +1084,14 @@ export default function DashboardPage() {
                 </div>
 
                 {/* Row 3: recent anomalies / top recommendations */}
-                {showAlertLayer && (<div className="row g-3 mb-3 dash-row3">
+                <div className="row g-3 mb-3 dash-row3">
                   <div className="col-md-6 col-xl-6">
                     <div className="h-100">
                       <section className="card-syn premium-card p-3 h-100 dash-anomalies-card" aria-label="Recent anomalies">
                         <div className="d-flex justify-content-between align-items-center gap-2 mb-3">
                           <h2 className="h6 fw-bold mb-0 d-flex align-items-center gap-2">
                             <AlertTriangle size={17} aria-hidden="true" style={{ color: WARN }} />
-                            Recent alerts
+                            Recent anomalies
                             {insights?.anomalies > 0 && (
                               <span className="status-pill warn">{formatNumber(insights.anomalies)}</span>
                             )}
@@ -1339,7 +1221,7 @@ export default function DashboardPage() {
                       </section>
                     </div>
                   </div>
-                </div>)}
+                </div>
 
               </div>
             )}

@@ -293,9 +293,9 @@ export default function AppShell({ title, subtitle, children }) {
     : title;
 
   return (
-    <div className={`dashboard-shell vintra-shell${sidebarCollapsed ? ' sidebar-collapsed' : ''}`}>
+    <div className={`dashboard-shell${sidebarCollapsed ? ' sidebar-collapsed' : ''}`}>
       <a className="skip-link" href="#main-content">Skip to main content</a>
-      <aside className="sidebar-syn sidebar-slim vintra-rail" aria-label="Primary navigation rail">
+      <aside className="sidebar-syn sidebar-slim">
         <div className="sidebar-head">
           <span className="sidebar-brand">
             <Brand to="/dashboard" />
@@ -360,8 +360,7 @@ export default function AppShell({ title, subtitle, children }) {
         <div
           className={`topbar-syn sticky-topbar topbar-slim${isDashboard ? ' topbar-slim-dashboard' : ''}`}
         >
-          <div className="topbar-heading topbar-heading-compact vintra-topbrand">
-            <span className="vintra-brand-slot"><Brand to="/dashboard" /></span>
+          <div className="topbar-heading topbar-heading-compact">
             <h1 className="page-title topbar-title-compact">{displayTitle}</h1>
             {subtitle && <p className="page-subtitle visually-hidden">{subtitle}</p>}
           </div>
