@@ -3,18 +3,18 @@
    sheets (owned elsewhere) are untouched. Imported by each inner page. */
 
 .syn-inner {
-  --in-bg: #0b0e14;
-  --in-surface: #12161f;
-  --in-raised: #1a2030;
-  --in-border: #262d3d;
-  --in-text: #e8ebf2;
-  --in-muted: #98a1b3;
-  --in-accent: #4c8dff;
-  --in-accent-2: #22c7d6;
+  --in-bg: #0A0C10;
+  --in-surface: #12151C;
+  --in-raised: #181C25;
+  --in-border: #232936;
+  --in-text: #ECEEF2;
+  --in-muted: #9AA3B2;
+  --in-accent: #FF6A2B;
+  --in-accent-2: #2DD4BF;
   --in-positive: #3dd6a5;
   --in-warning: #f2b24c;
   --in-danger: #ef6b6b;
-  --in-gradient: #4c8dff;
+  --in-gradient: #FF6A2B;
   --in-ease: cubic-bezier(0.22, 1, 0.36, 1);
   color: var(--in-text);
   font-family: "Geist", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -81,18 +81,17 @@
 /* Interactive lift */
 .syn-inner .kpi-card, .syn-inner .segment-card, .syn-inner .report-type-card,
 .syn-inner .history-item, .syn-inner .insight-card {
-  transition: transform 200ms var(--in-ease), border-color 200ms var(--in-ease), opacity 200ms var(--in-ease);
+  transition:border-color 150ms var(--in-ease), opacity 150ms var(--in-ease);
 }
 .syn-inner .kpi-card:hover, .syn-inner .segment-card:hover,
 .syn-inner .report-type-card:hover, .syn-inner .history-item:hover {
-  transform: translateY(-1px);
   border-color: #333d55 !important;
   box-shadow: none !important;
 }
 .syn-inner .report-type-card[aria-pressed="true"],
 .syn-inner .report-type-card.active {
   border-color: var(--in-accent) !important;
-  background: rgba(76, 141, 255, 0.1) !important;
+  background: rgba(255, 106, 43, 0.1) !important;
 }
 
 /* Buttons */
@@ -102,8 +101,7 @@
   font-weight: 550;
   min-height: 40px;
   padding: 8px 16px;
-  transition: transform 160ms var(--in-ease), opacity 160ms var(--in-ease),
-    background-color 160ms var(--in-ease), border-color 160ms var(--in-ease);
+  transition: opacity 150ms var(--in-ease), background-color 150ms var(--in-ease), border-color 150ms var(--in-ease);
 }
 .syn-inner .btn-sm { min-height: 36px; padding: 6px 12px; font-size: 13px; }
 .syn-inner .btn-syn {
@@ -112,7 +110,7 @@
   color: #06121f !important;
   box-shadow: none !important;
 }
-.syn-inner .btn-syn:hover:not(:disabled) { transform: translateY(-1px); opacity: 0.94; color: #06121f !important; }
+.syn-inner .btn-syn:hover:not(:disabled) { opacity: 0.94; color: #06121f !important; }
 .syn-inner .btn-ghost-syn {
   background: transparent !important;
   border: 1px solid var(--in-border) !important;
@@ -120,11 +118,11 @@
   box-shadow: none !important;
 }
 .syn-inner .btn-ghost-syn:hover:not(:disabled) {
-  background: var(--in-raised) !important; border-color: #333d55 !important; transform: translateY(-1px);
+  background: var(--in-raised) !important; border-color: #333d55 !important; 
 }
-.syn-inner .btn:active:not(:disabled) { transform: translateY(0) scale(0.985); }
+.syn-inner .btn:active:not(:disabled) { }
 .syn-inner .btn:disabled { opacity: 0.45; }
-.syn-inner a { color: #7fb0ff; }
+.syn-inner a { color: #8B98B8; }
 .syn-inner a:hover { color: var(--in-accent-2); }
 
 /* Focus: always visible */
@@ -143,13 +141,13 @@
   font-size: 14px;
   min-height: 40px;
   box-shadow: none !important;
-  transition: border-color 160ms var(--in-ease), opacity 160ms var(--in-ease);
+  transition:opacity 150ms var(--in-ease);
 }
 .syn-inner textarea.form-control-syn { min-height: 96px; }
 .syn-inner .form-control-syn::placeholder { color: #6e7789; }
 .syn-inner .form-control-syn:focus, .syn-inner .form-select:focus {
   border-color: var(--in-accent) !important;
-  outline: 2px solid rgba(34, 199, 214, 0.45) !important;
+  outline: 2px solid rgba(45, 212, 191, 0.45) !important;
   outline-offset: 1px;
 }
 .syn-inner .form-control-syn.is-invalid { border-color: var(--in-danger) !important; }
@@ -168,28 +166,27 @@
 .syn-inner .seg-btn {
   position: relative; border: 0; background: transparent; color: var(--in-muted);
   font-size: 13px; font-weight: 550; padding: 6px 12px; border-radius: 9px; min-height: 32px;
-  transition: color 180ms var(--in-ease), background-color 180ms var(--in-ease), transform 180ms var(--in-ease);
+  transition:background-color 150ms var(--in-ease);
 }
 .syn-inner .seg-btn::after {
   content: ""; position: absolute; left: 12px; right: 12px; bottom: 3px; height: 2px;
   border-radius: 2px; background: var(--in-gradient);
-  transform: none; opacity: 0; transition: opacity 150ms ease;
+  transform: none; opacity: 0; 
 }
 .syn-inner .seg-btn:hover { color: var(--in-text); }
 .syn-inner .seg-btn.active { background: var(--in-raised); color: var(--in-text); }
 .syn-inner .seg-btn.active::after { transform: scaleX(1); }
-.syn-inner .seg-btn:active { transform: scale(0.97); }
+.syn-inner .seg-btn:active { }
 .syn-inner .filter-chip, .syn-inner .chip {
   background: var(--in-raised) !important; border: 1px solid var(--in-border) !important;
   color: var(--in-muted) !important; border-radius: 999px; box-shadow: none !important;
   font-size: 12px; font-weight: 500; padding: 5px 12px;
-  transition: color 180ms var(--in-ease), border-color 180ms var(--in-ease),
-    background-color 180ms var(--in-ease), transform 180ms var(--in-ease);
+  transition: color 150ms var(--in-ease), border-color 150ms var(--in-ease), background-color 150ms var(--in-ease);
 }
-.syn-inner button.filter-chip:hover { color: var(--in-text) !important; transform: translateY(-1px); }
+.syn-inner button.filter-chip:hover { color: var(--in-text) !important; }
 .syn-inner .filter-chip.active {
-  background: rgba(76, 141, 255, 0.14) !important;
-  border-color: rgba(76, 141, 255, 0.55) !important;
+  background: rgba(255, 106, 43, 0.14) !important;
+  border-color: rgba(255, 106, 43, 0.55) !important;
   color: var(--in-text) !important;
 }
 
@@ -215,7 +212,7 @@
 }
 .syn-inner .alert-syn-error { border-color: rgba(239, 107, 107, 0.45); background: rgba(239, 107, 107, 0.07); }
 .syn-inner .alert-syn-success { border-color: rgba(61, 214, 165, 0.4); background: rgba(61, 214, 165, 0.07); }
-.syn-inner .alert-syn-info { border-color: rgba(76, 141, 255, 0.4); background: rgba(76, 141, 255, 0.07); }
+.syn-inner .alert-syn-info { border-color: rgba(255, 106, 43, 0.4); background: rgba(255, 106, 43, 0.07); }
 
 /* Empty / error states */
 .syn-inner .empty-state, .syn-inner .error-state {
@@ -239,7 +236,7 @@
 }
 .syn-inner .skeleton::after {
   content: ""; position: absolute; inset: 0;
-  background: linear-gradient(100deg, transparent 20%, rgba(232, 235, 242, 0.07) 50%, transparent 80%);
+  background: linear-gradient(100deg, transparent 20%, rgba(236, 238, 242, 0.07) 50%, transparent 80%);
   transform: translateX(-100%);
   animation: none; display: none;
 }
@@ -250,7 +247,7 @@
 }
 .syn-inner .progress-fill {
   background: var(--in-gradient) !important; box-shadow: none !important; height: 100%;
-  border-radius: 999px; transition: none;
+  border-radius: 999px; 
 }
 
 /* Tables */
@@ -265,11 +262,11 @@
   padding: 10px 12px; white-space: nowrap; font-weight: 500;
 }
 .syn-inner td {
-  background: transparent !important; border-bottom: 1px solid rgba(38, 45, 61, 0.65) !important;
+  background: transparent !important; border-bottom: 1px solid rgba(35, 41, 54, 0.65) !important;
   padding: 12px; vertical-align: middle;
 }
-.syn-inner tbody tr { transition: background-color 160ms var(--in-ease); }
-.syn-inner tbody tr:hover td { background: rgba(26, 32, 48, 0.55) !important; }
+.syn-inner tbody tr { }
+.syn-inner tbody tr:hover td { background: rgba(24, 28, 37, 0.55) !important; }
 .syn-inner tbody tr:last-child td { border-bottom: 0 !important; }
 .syn-inner .sort-header {
   letter-spacing: 0 !important; text-transform: none !important;
@@ -280,7 +277,7 @@
 .syn-inner .recharts-text, .syn-inner .recharts-cartesian-axis-tick text {
   fill: var(--in-muted) !important; font-size: 12px; font-variant-numeric: tabular-nums;
 }
-.syn-inner .recharts-cartesian-grid line { stroke: rgba(152, 161, 179, 0.12) !important; }
+.syn-inner .recharts-cartesian-grid line { stroke: rgba(154, 163, 178, 0.12) !important; }
 .syn-inner .chart-tooltip {
   background: var(--in-raised) !important; border: 1px solid var(--in-border) !important;
   border-radius: 12px !important; color: var(--in-text) !important;
@@ -308,7 +305,7 @@
 .syn-page-dashboard .dash-secondary-strip { padding: 8px 20px !important; }
 .syn-page-dashboard .dash-secondary-stat { padding: 14px 0; }
 .syn-page-dashboard .dash-secondary-value { font-size: 20px; font-weight: 650; letter-spacing: -0.01em; }
-.syn-page-dashboard .dash-ai-panel { border-color: rgba(76, 141, 255, 0.35) !important; }
+.syn-page-dashboard .dash-ai-panel { border-color: rgba(255, 106, 43, 0.35) !important; }
 .syn-page-dashboard .dash-endpoint-chip {
   background: var(--in-raised); border: 1px solid var(--in-border); color: var(--in-text);
   border-radius: 999px; font-size: 12px; font-variant-numeric: tabular-nums; box-shadow: none !important;
@@ -332,7 +329,7 @@
 /* Settings / admin */
 .syn-page-settings .settings-row {
   display: flex; align-items: center; justify-content: space-between; gap: 16px;
-  padding: 12px 0; border-bottom: 1px solid rgba(38, 45, 61, 0.65); font-size: 14px;
+  padding: 12px 0; border-bottom: 1px solid rgba(35, 41, 54, 0.65); font-size: 14px;
 }
 .syn-page-settings .settings-row:last-child { border-bottom: 0; }
 .syn-page-settings .avatar-syn {
@@ -341,9 +338,9 @@
 }
 .syn-page-settings .accent-swatch {
   border: 1px solid var(--in-border); box-shadow: none !important;
-  transition: transform 160ms var(--in-ease), border-color 160ms var(--in-ease);
+  transition:border-color 150ms var(--in-ease);
 }
-.syn-page-settings .accent-swatch:hover { transform: translateY(-1px); }
+.syn-page-settings .accent-swatch:hover { }
 .syn-page-admin td .form-select { min-height: 36px; width: auto; min-width: 128px; }
 
 /* Import methods / segments / alert rules */
@@ -376,7 +373,6 @@
 @media (prefers-reduced-motion: reduce) {
   .syn-inner, .syn-inner *, .syn-inner *::before, .syn-inner *::after {
     animation: none !important;
-    transition: none !important;
   }
   .syn-inner .kpi-card:hover, .syn-inner .segment-card:hover,
   .syn-inner .btn:hover, .syn-inner button.filter-chip:hover { transform: none; }
@@ -396,7 +392,7 @@
 .syn-inner [role="tablist"] .filter-chip::after {
   content: ""; position: absolute; left: 14px; right: 14px; bottom: 4px; height: 2px;
   border-radius: 2px; background: var(--in-gradient);
-  transform: none; opacity: 0; transition: opacity 150ms ease;
+  transform: none; opacity: 0; 
 }
 .syn-inner [role="tablist"] .filter-chip.active::after { opacity: 1; }
 
@@ -420,10 +416,10 @@
   font-size: 14px; font-weight: 600; color: var(--in-text);
 }
 .syn-page-dashboard .dash-detail-summary::-webkit-details-marker { display: none; }
-.syn-page-dashboard .dash-detail-chevron { color: var(--in-muted); transition: transform 150ms ease; flex-shrink: 0; }
+.syn-page-dashboard .dash-detail-chevron { color: var(--in-muted); flex-shrink: 0; }
 .syn-page-dashboard .dash-detail-section[open] .dash-detail-chevron { transform: rotate(180deg); }
 .syn-page-dashboard .dash-chevron-open { transform: rotate(180deg); }
-.syn-page-dashboard .dash-more-btn svg { transition: transform 150ms ease; }
+.syn-page-dashboard .dash-more-btn svg { }
 .syn-page-dashboard .dash-endpoint-chip {
   display: inline-flex; align-items: center; padding: 2px 10px; border-radius: 999px;
   background: var(--in-raised); border: 1px solid var(--in-border); color: var(--in-text);
@@ -431,5 +427,307 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .syn-page-dashboard .dash-detail-chevron,
-  .syn-page-dashboard .dash-more-btn svg { transition: none; }
+  .syn-page-dashboard .dash-more-btn svg { }
+}
+
+/* Scope C locked tokens + flaw fixes. Selectors name only the inner pages
+   below, so Dashboard/Landing/AppShell/global tokens are untouched even
+   though this sheet is also imported there. Flat hairline surfaces, 8px
+   spacing, tabular numbers, sentence case, hover + 150ms opacity fade only:
+   no transform, reveal, stagger, count-up or chart animation. */
+.syn-page-anomalies, .syn-page-decisions, .syn-page-forecast, .syn-page-data,
+.syn-page-settings, .syn-page-ai, .syn-page-reports, .syn-page-admin {
+  --in-bg: #0A0C10;
+  --in-surface: #12151C;
+  --in-raised: #181C25;
+  --in-border: #232936;
+  --in-text: #ECEEF2;
+  --in-muted: #9AA3B2;
+  --in-accent: #FF6A2B;
+  --in-accent-2: #2DD4BF;
+  --in-positive: #3DD6A5;
+  --in-warning: #F2B24C;
+  --in-danger: #EF6B6B;
+  --in-gradient: #FF6A2B;
+  color: var(--in-text);
+  animation: syn-scope-c-fade 150ms ease;
+}
+@keyframes syn-scope-c-fade { from { opacity: 0; } to { opacity: 1; } }
+.syn-page-anomalies *, .syn-page-decisions *, .syn-page-forecast *,
+.syn-page-data *, .syn-page-settings *, .syn-page-ai *,
+.syn-page-reports *, .syn-page-admin * {
+  transition: opacity 150ms ease, background-color 150ms ease, border-color 150ms ease, color 150ms ease !important;
+  animation: none !important;
+}
+.syn-page-anomalies :hover, .syn-page-decisions :hover, .syn-page-forecast :hover,
+.syn-page-data :hover, .syn-page-settings :hover, .syn-page-ai :hover,
+.syn-page-reports :hover, .syn-page-admin :hover,
+.syn-page-anomalies :active, .syn-page-decisions :active, .syn-page-forecast :active,
+.syn-page-data :active, .syn-page-settings :active, .syn-page-ai :active,
+.syn-page-reports :active, .syn-page-admin :active { transform: none !important; }
+
+/* One button / card / table system on the locked tokens */
+.syn-page-anomalies .btn-syn, .syn-page-decisions .btn-syn, .syn-page-forecast .btn-syn,
+.syn-page-data .btn-syn, .syn-page-settings .btn-syn, .syn-page-ai .btn-syn,
+.syn-page-reports .btn-syn, .syn-page-admin .btn-syn {
+  background: #FF6A2B !important; border-color: #FF6A2B !important; color: #0A0C10 !important;
+}
+.syn-page-anomalies .btn-syn:hover:not(:disabled), .syn-page-decisions .btn-syn:hover:not(:disabled),
+.syn-page-forecast .btn-syn:hover:not(:disabled), .syn-page-data .btn-syn:hover:not(:disabled),
+.syn-page-settings .btn-syn:hover:not(:disabled), .syn-page-ai .btn-syn:hover:not(:disabled),
+.syn-page-reports .btn-syn:hover:not(:disabled), .syn-page-admin .btn-syn:hover:not(:disabled) {
+  opacity: 0.88; color: #0A0C10 !important;
+}
+.syn-page-anomalies a, .syn-page-decisions a, .syn-page-forecast a, .syn-page-data a,
+.syn-page-settings a, .syn-page-ai a, .syn-page-reports a, .syn-page-admin a { color: #2DD4BF; }
+.syn-page-anomalies :focus-visible, .syn-page-decisions :focus-visible,
+.syn-page-forecast :focus-visible, .syn-page-data :focus-visible,
+.syn-page-settings :focus-visible, .syn-page-ai :focus-visible,
+.syn-page-reports :focus-visible, .syn-page-admin :focus-visible {
+  outline: 2px solid #FF6A2B !important; outline-offset: 2px;
+}
+.syn-page-anomalies .form-control-syn:focus, .syn-page-decisions .form-control-syn:focus,
+.syn-page-forecast .form-control-syn:focus, .syn-page-data .form-control-syn:focus,
+.syn-page-settings .form-control-syn:focus, .syn-page-ai .form-control-syn:focus,
+.syn-page-reports .form-control-syn:focus, .syn-page-admin .form-control-syn:focus,
+.syn-page-data .form-select:focus, .syn-page-settings .form-select:focus,
+.syn-page-admin .form-select:focus, .syn-page-reports .form-select:focus {
+  border-color: #FF6A2B !important; outline: 1px solid rgba(255, 106, 43, 0.55) !important;
+}
+.syn-page-anomalies .form-check-input:checked, .syn-page-data .form-check-input:checked,
+.syn-page-settings .form-check-input:checked {
+  background-color: #FF6A2B; border-color: #FF6A2B;
+}
+.syn-page-anomalies .filter-chip.active, .syn-page-decisions .filter-chip.active,
+.syn-page-forecast .filter-chip.active, .syn-page-data .filter-chip.active,
+.syn-page-settings .filter-chip.active, .syn-page-ai .filter-chip.active,
+.syn-page-reports .filter-chip.active, .syn-page-admin .filter-chip.active {
+  background: var(--in-raised) !important; border-color: #FF6A2B !important; color: var(--in-text) !important;
+}
+.syn-page-data [role="tablist"] .filter-chip.active::after,
+.syn-page-forecast .seg-btn.active::after, .syn-page-settings .seg-btn.active::after {
+  background: #FF6A2B; opacity: 1;
+}
+.syn-page-anomalies .alert-syn-info, .syn-page-decisions .alert-syn-info,
+.syn-page-data .alert-syn-info, .syn-page-settings .alert-syn-info,
+.syn-page-reports .alert-syn-info {
+  border-color: rgba(45, 212, 191, 0.4); background: rgba(45, 212, 191, 0.07);
+}
+.syn-page-decisions .progress-fill, .syn-page-data .progress-fill,
+.syn-page-reports .progress-fill { background: #2DD4BF !important; }
+.syn-page-forecast .delta-chip.up { color: #3DD6A5; }
+.syn-page-forecast .delta-chip.down { color: #EF6B6B; }
+
+/* Titles never truncate: wrap instead, everywhere on these pages */
+.syn-page-anomalies h2, .syn-page-anomalies h3, .syn-page-decisions h2, .syn-page-decisions h3,
+.syn-page-forecast h2, .syn-page-forecast h3, .syn-page-data h2, .syn-page-data h3,
+.syn-page-settings h2, .syn-page-settings h3, .syn-page-ai h2, .syn-page-ai h3,
+.syn-page-reports h2, .syn-page-reports h3, .syn-page-admin h2, .syn-page-admin h3,
+.syn-page-anomalies .text-truncate, .syn-page-decisions .text-truncate,
+.syn-page-forecast .text-truncate, .syn-page-data .text-truncate,
+.syn-page-settings .text-truncate, .syn-page-ai .text-truncate,
+.syn-page-reports .text-truncate, .syn-page-admin .text-truncate {
+  white-space: normal !important; overflow: visible !important;
+  text-overflow: clip !important; overflow-wrap: anywhere;
+}
+/* Reserved heights so skeletons and loaded content occupy the same space */
+.syn-page-anomalies .kpi-card, .syn-page-decisions .kpi-card,
+.syn-page-forecast .kpi-card, .syn-page-data .kpi-card,
+.syn-page-reports .kpi-card { min-height: 96px; }
+.syn-page-anomalies .skeleton, .syn-page-decisions .skeleton, .syn-page-forecast .skeleton,
+.syn-page-data .skeleton, .syn-page-settings .skeleton, .syn-page-ai .skeleton,
+.syn-page-reports .skeleton, .syn-page-admin .skeleton {
+  background: var(--in-raised) !important; border: 1px solid var(--in-border); border-radius: 12px;
+}
+.syn-page-anomalies .skeleton::after, .syn-page-decisions .skeleton::after,
+.syn-page-forecast .skeleton::after, .syn-page-data .skeleton::after,
+.syn-page-ai .skeleton::after, .syn-page-reports .skeleton::after,
+.syn-page-admin .skeleton::after { display: none !important; }
+
+/* Tables: clean rows with breathing room */
+.syn-page-anomalies td, .syn-page-decisions td, .syn-page-forecast td, .syn-page-data td,
+.syn-page-settings td, .syn-page-ai td, .syn-page-reports td, .syn-page-admin td {
+  padding: 12px 16px; border-bottom: 1px solid var(--in-border) !important;
+  font-variant-numeric: tabular-nums; vertical-align: middle;
+}
+.syn-page-anomalies th, .syn-page-decisions th, .syn-page-forecast th, .syn-page-data th,
+.syn-page-settings th, .syn-page-ai th, .syn-page-reports th, .syn-page-admin th {
+  padding: 8px 16px; background: var(--in-surface) !important; color: var(--in-muted);
+  border-bottom: 1px solid var(--in-border) !important;
+  letter-spacing: 0 !important; text-transform: none !important;
+}
+.syn-page-forecast tbody tr:hover td, .syn-page-data tbody tr:hover td,
+.syn-page-reports tbody tr:hover td, .syn-page-admin tbody tr:hover td {
+  background: var(--in-raised) !important;
+}
+
+/* Severity / priority pills */
+.syn-page-anomalies .severity-badge.critical, .syn-page-reports .severity-badge.critical {
+  color: #EF6B6B; border-color: rgba(239, 107, 107, 0.45); background: rgba(239, 107, 107, 0.08);
+}
+.syn-page-anomalies .severity-badge.high, .syn-page-reports .severity-badge.high,
+.syn-page-decisions .severity-badge.priority-high {
+  color: #F2B24C; border-color: rgba(242, 178, 76, 0.45); background: rgba(242, 178, 76, 0.08);
+}
+.syn-page-anomalies .severity-badge.medium, .syn-page-reports .severity-badge.medium,
+.syn-page-decisions .severity-badge.priority-medium {
+  color: #8B98B8; border-color: rgba(139, 152, 184, 0.45); background: rgba(139, 152, 184, 0.08);
+}
+.syn-page-anomalies .severity-badge.low, .syn-page-reports .severity-badge.low,
+.syn-page-decisions .severity-badge.priority-low {
+  color: #9AA3B2; border-color: var(--in-border); background: var(--in-raised);
+}
+/* WhatsApp stays subtle next to the content it shares */
+.syn-page-anomalies .syn-wa-subtle, .syn-page-decisions .syn-wa-subtle,
+.syn-page-reports .syn-wa-subtle {
+  color: var(--in-muted) !important; border-color: transparent !important; background: transparent !important;
+}
+.syn-page-anomalies .syn-wa-subtle:hover, .syn-page-decisions .syn-wa-subtle:hover,
+.syn-page-reports .syn-wa-subtle:hover {
+  color: var(--in-text) !important; border-color: var(--in-border) !important; background: var(--in-raised) !important;
+}
+
+/* Anomalies: one clean list, not repetitive cards */
+.syn-page-anomalies .syn-anomaly-list { padding: 0 16px; }
+.syn-page-anomalies .syn-anomaly-row { padding: 16px 0; }
+.syn-page-anomalies .syn-anomaly-row + .syn-anomaly-row { border-top: 1px solid var(--in-border); }
+.syn-page-anomalies .syn-anomaly-values {
+  display: grid; grid-template-columns: repeat(3, minmax(0, auto)); gap: 8px 32px; margin-top: 8px;
+}
+.syn-page-anomalies .syn-anomaly-values .syn-label { margin-bottom: 2px; }
+.syn-page-anomalies .detail-expand .row > div { padding-top: 8px; padding-bottom: 8px; }
+@media (max-width: 575.98px) {
+  .syn-page-anomalies .syn-anomaly-values { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Decision Studio + AI: evidence as plain label/value rows, no raw keys */
+.syn-page-decisions .evidence-panel, .syn-page-ai .evidence-panel {
+  background: transparent !important; border: 0 !important; border-top: 1px solid var(--in-border);
+  border-radius: 0 !important; padding: 16px 0 0;
+}
+.syn-page-decisions .syn-evidence-grid, .syn-page-ai .syn-evidence-grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px;
+}
+.syn-page-decisions .syn-evidence-row, .syn-page-ai .syn-evidence-row {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 16px;
+  padding: 8px 0; border-bottom: 1px solid var(--in-border); min-height: 40px;
+}
+.syn-page-decisions .syn-evidence-row strong, .syn-page-ai .syn-evidence-row strong {
+  font-variant-numeric: tabular-nums; text-align: right; overflow-wrap: anywhere;
+}
+.syn-page-decisions .syn-decision-card { display: flex; flex-direction: column; }
+.syn-page-decisions .syn-decision-card article { display: flex; flex-direction: column; flex: 1; }
+.syn-page-decisions .syn-decision-card .syn-card-foot { margin-top: auto; padding-top: 16px; }
+@media (max-width: 575.98px) {
+  .syn-page-decisions .syn-evidence-grid, .syn-page-ai .syn-evidence-grid { grid-template-columns: 1fr; }
+}
+
+/* Forecast: compact empty state, reserved chart/KPI space */
+.syn-page-forecast .syn-forecast-empty { min-height: 72px; padding: 16px; }
+.syn-page-forecast .chart-modal { background: rgba(10, 12, 16, 0.72); }
+.syn-page-forecast input[type="range"].slider-syn { accent-color: #FF6A2B; }
+
+/* Data: mapping + preview breathing room, flat import surface */
+.syn-page-data .syn-mapping-table td { padding-top: 8px; padding-bottom: 8px; }
+.syn-page-data .syn-mapping-table .form-select { min-height: 40px; }
+.syn-page-data .syn-preview-table td { padding-top: 8px; padding-bottom: 8px; white-space: nowrap; }
+.syn-page-data .dropzone-syn {
+  background: var(--in-surface); border: 1px dashed var(--in-border); border-radius: 12px;
+  padding: 24px 16px; text-align: center;
+}
+.syn-page-data .dropzone-syn.dragging { border-color: #FF6A2B; background: var(--in-raised); }
+.syn-page-data .dataset-row {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;
+  background: var(--in-surface); border: 1px solid var(--in-border); border-radius: 12px; padding: 16px;
+}
+.syn-page-data .dataset-row.selected { border-color: #FF6A2B; }
+.syn-page-data .dataset-row:hover { background: var(--in-raised); }
+.syn-page-data .stat-strip { background: transparent !important; border: 0 !important; padding: 0; }
+.syn-page-data .ring-wrap svg circle[stroke="#FF6A2B"],
+.syn-page-forecast .ring-wrap svg circle[stroke="#FF6A2B"] { stroke: #2DD4BF; }
+.syn-page-data .ring-wrap svg circle[stroke="#232936"],
+.syn-page-forecast .ring-wrap svg circle[stroke="#232936"] { stroke: #232936; }
+.syn-page-data .ring-center span, .syn-page-forecast .ring-center span { color: #ECEEF2 !important; }
+
+/* Settings: equal cards on one grid, aligned rows */
+.syn-page-settings > [class*="col-"] { display: flex; flex-direction: column; }
+.syn-page-settings > [class*="col-"] > section { flex: 1; width: 100%; }
+.syn-page-settings .settings-row { min-height: 48px; padding: 8px 0; }
+.syn-page-settings .accent-swatch {
+  width: 32px; height: 32px; border-radius: 50%; padding: 0; cursor: pointer;
+}
+.syn-page-settings .accent-swatch.active { outline: 2px solid #FF6A2B; outline-offset: 2px; }
+.syn-page-settings .accent-swatch:disabled { opacity: 0.45; cursor: not-allowed; }
+.syn-page-settings .toggle-syn {
+  width: 48px; height: 28px; border-radius: 999px; flex-shrink: 0;
+  background: var(--in-raised); border: 1px solid var(--in-border); padding: 2px;
+  display: inline-flex; align-items: center;
+}
+.syn-page-settings .toggle-syn .toggle-knob {
+  width: 22px; height: 22px; border-radius: 50%; background: var(--in-muted); display: block;
+}
+.syn-page-settings .toggle-syn.active, .syn-page-settings .toggle-syn.on {
+  background: #FF6A2B; border-color: #FF6A2B; justify-content: flex-end;
+}
+.syn-page-settings .toggle-syn.active .toggle-knob, .syn-page-settings .toggle-syn.on .toggle-knob {
+  background: #0A0C10;
+}
+.syn-page-settings .kbd {
+  background: var(--in-raised); border: 1px solid var(--in-border); color: var(--in-text);
+  border-radius: 6px; padding: 2px 8px; font-size: 12px;
+}
+.syn-page-settings .avatar-syn { border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+/* AI: flat bubbles, reserved thread, static typing dots */
+.syn-page-ai .chat-thread { min-height: 320px; }
+.syn-page-ai .chat-bubble { padding: 16px; max-width: min(720px, 100%); overflow-wrap: anywhere; }
+.syn-page-ai .chat-bubble.user { background: var(--in-raised) !important; }
+.syn-page-ai .chat-bubble.assistant { background: var(--in-surface) !important; }
+.syn-page-ai .suggestion-chip {
+  background: var(--in-raised); border: 1px solid var(--in-border); color: var(--in-text);
+  border-radius: 999px; padding: 8px 16px; font-size: 13px; text-align: left;
+}
+.syn-page-ai .suggestion-chip:hover:not(:disabled) { border-color: #FF6A2B; }
+.syn-page-ai .suggestion-chip:disabled { opacity: 0.45; }
+.syn-page-ai .history-item, .syn-page-reports .history-item {
+  min-height: 52px; padding: 8px 16px; background: transparent; border: 1px solid transparent;
+  border-radius: 12px; color: var(--in-text); text-align: left; width: 100%;
+}
+.syn-page-ai .history-item:hover, .syn-page-ai .history-item.active,
+.syn-page-reports .history-item:hover, .syn-page-reports .history-item.active {
+  background: var(--in-raised); border-color: var(--in-border);
+}
+.syn-page-ai .typing-dots span { animation: none !important; opacity: 0.7; }
+
+/* Reports: flat type cards, aligned history + bars */
+.syn-page-reports .report-type-card {
+  background: var(--in-surface); border: 1px solid var(--in-border); border-radius: 12px;
+  padding: 16px; min-height: 112px; color: var(--in-text);
+}
+.syn-page-reports .report-type-card:hover { background: var(--in-raised); }
+.syn-page-reports .report-type-card.active {
+  border-color: #FF6A2B !important; background: var(--in-raised) !important;
+}
+.syn-page-reports .bar-row {
+  display: grid; grid-template-columns: minmax(120px, 220px) 1fr auto;
+  align-items: center; gap: 16px; min-height: 40px;
+}
+.syn-page-reports .bar-row strong { font-variant-numeric: tabular-nums; }
+@media (max-width: 575.98px) {
+  .syn-page-reports .bar-row { grid-template-columns: 1fr auto; }
+  .syn-page-reports .bar-row .progress-track { grid-column: 1 / -1; }
+}
+
+/* Admin: aligned table controls */
+.syn-page-admin td .form-select { min-height: 40px; }
+.syn-page-admin td, .syn-page-admin th { overflow-wrap: anywhere; }
+/* Loading spinners keep spinning; they are status, not decoration */
+.syn-page-anomalies .spinner-border, .syn-page-decisions .spinner-border,
+.syn-page-forecast .spinner-border, .syn-page-data .spinner-border,
+.syn-page-settings .spinner-border, .syn-page-ai .spinner-border,
+.syn-page-reports .spinner-border, .syn-page-admin .spinner-border {
+  animation: spinner-border 0.75s linear infinite !important;
+}
+.syn-page-settings .syn-role-badge {
+  color: #ECEEF2 !important; background: #181C25 !important; border: 1px solid #232936 !important;
 }

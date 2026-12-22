@@ -67,18 +67,18 @@ function AuthVisual() {
               <AreaChart data={samplePreview} margin={{ top: 4, right: 4, bottom: 0, left: 4 }}>
                 <defs>
                   <linearGradient id="ln-auth-login-rev" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#4C8DFF" stopOpacity={0.3} />
-                    <stop offset="100%" stopColor="#22C7D6" stopOpacity={0.02} />
+                    <stop offset="0%" stopColor="#FF6A2B" stopOpacity={0.24} />
+                    <stop offset="100%" stopColor="#FF6A2B" stopOpacity={0.02} />
                   </linearGradient>
                   <linearGradient id="ln-auth-login-stroke" x1="0" y1="0" x2="1" y2="0">
-                    <stop offset="0%" stopColor="#4C8DFF" />
-                    <stop offset="100%" stopColor="#22C7D6" />
+                    <stop offset="0%" stopColor="#FF6A2B" />
+                    <stop offset="100%" stopColor="#FF6A2B" />
                   </linearGradient>
                 </defs>
-                <CartesianGrid stroke="rgba(38,45,61,0.9)" vertical={false} />
+                <CartesianGrid stroke="rgba(35,41,54,0.9)" vertical={false} />
                 <XAxis
                   dataKey="month"
-                  stroke="rgba(232,235,242,0.5)"
+                  stroke="#9AA3B2"
                   tickLine={false}
                   axisLine={false}
                   tick={{ fontSize: 12 }}

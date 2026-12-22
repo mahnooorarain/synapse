@@ -19,7 +19,8 @@ import '../styles/inner-pages.css';
  * avgRecencyDays) are shown only when the backend actually returns them.
  */
 
-const SEGMENT_COLORS = ['#4C8DFF', '#7FB0FF', '#98A1B3', '#5B6B82', '#3A4457', '#262D3D'];
+// Locked chart palette: ember, teal, slate, amber, grey.
+const SEGMENT_COLORS = ['#FF6A2B', '#2DD4BF', '#8B98B8', '#F2B24C', '#5B6472'];
 
 function numberOrNull(value) {
   if (value === null || value === undefined || Number.isNaN(Number(value))) return null;
@@ -87,10 +88,10 @@ export default function CustomerSegments({ datasetId, fmtMoney = formatMoney }) 
     : 'Rule-based RFM';
 
   return (
-    <section className="card-syn segments-card p-3 mb-4" aria-label="Customer segments">
+    <section className="card-syn segments-card p-3" style={{ marginBottom: 16 }} aria-label="Customer segments">
       <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
         <h2 className="h5 fw-bold mb-0 d-flex align-items-center gap-2">
-          <Users size={18} aria-hidden="true" style={{ color: 'var(--accent)' }} />
+          <Users size={18} aria-hidden="true" style={{ color: '#8B98B8' }} />
           Customer segments
         </h2>
         <div className="d-flex align-items-center gap-2 flex-wrap">
@@ -116,7 +117,7 @@ export default function CustomerSegments({ datasetId, fmtMoney = formatMoney }) 
         <div className="row g-2" aria-label="Loading customer segments">
           {[0, 1, 2].map((i) => (
             <div className="col-md-4" key={i}>
-              <Skeleton className="skeleton" style={{ height: 84, borderRadius: 8 }} />
+              <Skeleton className="skeleton" style={{ height: 220, borderRadius: 8 }} />
             </div>
           ))}
         </div>
@@ -149,15 +150,15 @@ export default function CustomerSegments({ datasetId, fmtMoney = formatMoney }) 
                     <PieChart>
                       <Tooltip
                         contentStyle={{
-                          background: 'var(--surface, #12161F)', border: '1px solid var(--border)',
-                          borderRadius: 8, color: 'inherit',
+                          background: '#181C25', border: '1px solid #232936',
+                          borderRadius: 8, color: '#ECEEF2',
                         }}
                         formatter={(value, name) => [
                           donutByCount ? `${formatNumber(value)} customers` : fmtMoney(value), name,
                         ]} />
                       <Pie data={donutData} dataKey="value" nameKey="name"
                         innerRadius="62%" outerRadius="88%" paddingAngle={2}
-                        stroke="rgba(14,17,22,0.9)" strokeWidth={2}
+                        stroke="#0A0C10" strokeWidth={2}
                         isAnimationActive={false}>
                         {donutData.map((row, index) => (
                           <Cell key={row.name}
@@ -186,7 +187,7 @@ export default function CustomerSegments({ datasetId, fmtMoney = formatMoney }) 
                           width: 9, height: 9, borderRadius: '50%', flexShrink: 0,
                           background: SEGMENT_COLORS[index % SEGMENT_COLORS.length],
                         }} />
-                        <span className="flex-grow-1 text-truncate">{segment.name}</span>
+                        <span className="flex-grow-1" style={{ overflowWrap: 'anywhere' }}>{segment.name}</span>
                         <span className="fw-semibold">
                           {segment.count !== null ? formatNumber(segment.count) : '—'}
                         </span>
@@ -212,7 +213,7 @@ export default function CustomerSegments({ datasetId, fmtMoney = formatMoney }) 
                 : 0;
               return (
                 <div className="col-md-6" key={segment.key}>
-                  <div className="segment-card h-100" style={{ border: '1px solid var(--border)', borderRadius: 8, background: 'transparent', padding: '0.65rem 0.75rem', fontVariantNumeric: 'tabular-nums' }}>
+                  <div className="segment-card h-100" style={{ border: '1px solid #232936', borderRadius: 8, background: '#181C25', padding: '0.65rem 0.75rem', fontVariantNumeric: 'tabular-nums' }}>
                     <div className="d-flex justify-content-between align-items-baseline gap-2 flex-wrap">
                       <span className="fw-bold">
                         <span

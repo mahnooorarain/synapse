@@ -9,6 +9,8 @@ const LandingPage = lazy(() => import('./pages/LandingPage'));
 const LoginPage = lazy(() => import('./pages/LoginPage'));
 const RegisterPage = lazy(() => import('./pages/RegisterPage'));
 const DashboardPage = lazy(() => import('./pages/DashboardPage'));
+const CustomersPage = lazy(() => import('./pages/CustomersPage'));
+const DataQualityPage = lazy(() => import('./pages/DataQualityPage'));
 const DataPage = lazy(() => import('./pages/DataPage'));
 const AiPage = lazy(() => import('./pages/AiPage'));
 const ForecastPage = lazy(() => import('./pages/ForecastPage'));
@@ -23,7 +25,7 @@ function PageLoader() {
   return (
     <div
       className="page-loader d-flex flex-column justify-content-center align-items-center gap-3"
-      style={{ minHeight: '100vh', background: '#0E1116' }}
+      style={{ minHeight: '100vh', background: '#0A0C10' }}
       role="status"
       aria-label="Loading SYNAPSE"
     >
@@ -33,27 +35,31 @@ function PageLoader() {
           width: 56,
           height: 56,
           borderRadius: 16,
-          background: 'rgba(76, 141, 255, 0.14)',
-          color: '#8DB4FF',
-          border: '1px solid rgba(141, 180, 255, 0.35)',
+          background: 'rgba(255, 106, 43, 0.12)',
+          color: '#FF6A2B',
+          border: '1px solid rgba(255, 106, 43, 0.35)',
           boxShadow: 'none',
         }}
       >
         <Activity size={28} aria-hidden="true" />
       </span>
-      <div className="fw-bold" style={{ letterSpacing: '0.18em', color: '#E8EBF2' }}>
+      <div className="fw-bold" style={{ letterSpacing: '0.18em', color: '#ECEEF2' }}>
         SYNAPSE
       </div>
-      <div className="spinner-border spinner-border-sm" style={{ color: '#4C8DFF' }} aria-hidden="true" />
+      <div className="spinner-border spinner-border-sm" style={{ color: '#FF6A2B' }} aria-hidden="true" />
       <span className="visually-hidden">Loading…</span>
     </div>
   );
 }
 
 // Third element = role requirement: 'edit' (admin/analyst) or 'admin'.
-// Viewers keep Dashboard, Data (read-only), Reports (view) and Settings.
+// Viewers keep Dashboard, Customers, Data quality, Data (read-only),
+// Reports (view) and Settings. Customers and Data quality are read-only
+// pages, so they need no role requirement.
 const PROTECTED_ROUTES = [
   ['/dashboard', DashboardPage],
+  ['/customers', CustomersPage],
+  ['/data-quality', DataQualityPage],
   ['/data', DataPage],
   ['/ai', AiPage, 'edit'],
   ['/forecast', ForecastPage, 'edit'],
@@ -70,7 +76,7 @@ export default function App() {
     <>
       <Suspense fallback={<PageLoader />}>
         {/* Keyed by pathname so each route change replays the page-enter
-            transition (fade + 8px rise, see .page-transition in index.css).
+            transition (150ms opacity fade only, see tokens.css).
             Toasts stay outside so they never remount on navigation. */}
         <div key={location.pathname} className="page-transition">
         <Routes location={location}>

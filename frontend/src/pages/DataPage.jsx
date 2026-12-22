@@ -68,7 +68,7 @@ function IssueBar({ label, value, totalRows }) {
           className="progress-fill"
           style={{
             width: `${percent}%`,
-            background: 'var(--accent)',
+            background: '#2DD4BF',
           }}
         />
       </div>
@@ -80,10 +80,10 @@ function QualityCards({ quality }) {
   if (!quality) return null;
   const score = qualityScore(quality);
   const cards = [
-    { icon: Rows3, label: 'Rows processed', value: formatNumber(quality.totalRows), accent: 'var(--accent)' },
-    { icon: AlertTriangle, label: 'Missing values', value: formatNumber(quality.missingValues), accent: 'var(--accent)' },
-    { icon: Copy, label: 'Duplicate rows', value: formatNumber(quality.duplicateRows), accent: 'var(--accent)' },
-    { icon: AlertTriangle, label: 'Invalid rows', value: formatNumber(quality.invalidRows), accent: 'var(--accent)' },
+    { icon: Rows3, label: 'Rows processed', value: formatNumber(quality.totalRows), accent: '#9AA3B2' },
+    { icon: AlertTriangle, label: 'Missing values', value: formatNumber(quality.missingValues), accent: '#F2B24C' },
+    { icon: Copy, label: 'Duplicate rows', value: formatNumber(quality.duplicateRows), accent: '#8B98B8' },
+    { icon: AlertTriangle, label: 'Invalid rows', value: formatNumber(quality.invalidRows), accent: '#EF6B6B' },
   ];
   return (
     <div className="mb-4">
@@ -107,7 +107,7 @@ function QualityCards({ quality }) {
                   <QualityRing value={score} score={score} label="Data quality" />
                 </div>
                 <div>
-                  <div className="fw-bold" style={{ color: '#E8EBF2' }}>Quality score</div>
+                  <div className="fw-bold">Quality score</div>
                   <p className="text-muted-syn mb-0" style={{ fontSize: '0.84rem' }}>{formatNumber(quality.totalRows)} rows</p>
                 </div>
               </>
@@ -230,7 +230,7 @@ function PreviewTable({ columns, rows, totalRows }) {
         </label>
       </div>
       <div className="table-responsive" style={{ maxHeight: 420, overflow: 'auto' }}>
-        <table className="table table-syn table-sm mb-0" style={{ minWidth: Math.max(640, columns.length * 140) }}>
+        <table className="table table-syn syn-preview-table mb-0" style={{ minWidth: Math.max(640, columns.length * 140) }}>
           <thead>
             <tr>
               {columns.map((column) => {
@@ -240,7 +240,7 @@ function PreviewTable({ columns, rows, totalRows }) {
                     aria-sort={active ? (sort.direction === 'asc' ? 'ascending' : 'descending') : 'none'}
                     style={{
                       position: 'sticky', top: 0, zIndex: 1,
-                      background: '#12161F', color: '#E8EBF2',
+                      background: '#12151C', color: '#ECEEF2',
                       whiteSpace: 'nowrap', minWidth: columnMinWidth(column),
                     }}>
                     <button type="button" className="sort-header"
@@ -487,7 +487,7 @@ const message = `${label} complete: ${dataset.originalFileName || 'dataset'} (${
                 <div
                   className={`dropzone-syn${dragging ? ' dragging' : ''}`}
                   style={{
-                    outline: dragging ? '1px solid var(--accent)' : 'none',
+                    outline: dragging ? '1px solid #FF6A2B' : 'none',
                     outlineOffset: 2,
                   }}
                   onDragOver={(event) => { event.preventDefault(); setDragging(true); }}
@@ -578,7 +578,7 @@ const message = `${label} complete: ${dataset.originalFileName || 'dataset'} (${
                 <section className="card-syn p-4">
                   <div className="d-flex justify-content-between align-items-start flex-wrap gap-2">
                     <div>
-                      <h2 className="section-title h5 fw-bold mb-1">{selectedDataset.originalFileName}</h2>
+                      <h2 className="section-title h5 fw-bold mb-1 text-break">{selectedDataset.originalFileName}</h2>
                       <p className="text-muted-syn mb-3" style={{ fontSize: '0.9rem' }}>
                         {formatNumber(selectedDataset.rowCount)} rows · uploaded{' '}
                         {new Date(selectedDataset.createdAt).toLocaleString()}
@@ -599,19 +599,19 @@ const message = `${label} complete: ${dataset.originalFileName || 'dataset'} (${
                   <h3 className="h6 fw-bold">Column mapping</h3>
 <p className="text-muted-syn mb-3" style={{ fontSize: '0.88rem' }}>Fix any wrong match, then apply.</p>
                   <div className="table-responsive mb-3">
-                    <table className="table table-syn table-sm align-middle mb-0" aria-label="Column mapping">
+                    <table className="table table-syn syn-mapping-table align-middle mb-0" aria-label="Column mapping">
                       <thead>
                         <tr>
-                          <th scope="col" style={{ background: 'transparent', borderColor: 'var(--border)', fontWeight: 600 }}>Source column</th>
-                          <th scope="col" aria-hidden="true" style={{ background: 'transparent', borderColor: 'var(--border)', width: 32 }} />
-                          <th scope="col" style={{ background: 'transparent', borderColor: 'var(--border)', fontWeight: 600 }}>Mapped field</th>
-                          <th scope="col" className="text-end" style={{ background: 'transparent', borderColor: 'var(--border)', fontWeight: 600 }}>Status</th>
+                          <th scope="col" style={{ fontWeight: 600 }}>Source column</th>
+                          <th scope="col" aria-hidden="true" style={{ width: 32 }} />
+                          <th scope="col" style={{ fontWeight: 600 }}>Mapped field</th>
+                          <th scope="col" className="text-end" style={{ fontWeight: 600 }}>Status</th>
                         </tr>
                       </thead>
                       <tbody>
                         {FIELDS.map(([field, label]) => (
                           <tr key={field}>
-                            <td style={{ borderColor: 'var(--border)', background: 'transparent', minWidth: 200 }}>
+                            <td style={{ minWidth: 200 }}>
                               <label className="visually-hidden" htmlFor={`mapping-${field}`}>
                                 Source column for {label}
                               </label>
@@ -633,11 +633,11 @@ const message = `${label} complete: ${dataset.originalFileName || 'dataset'} (${
                                 ))}
                               </select>
                             </td>
-                            <td aria-hidden="true" className="text-muted-syn" style={{ borderColor: 'var(--border)', background: 'transparent', width: 32 }}>
+                            <td aria-hidden="true" className="text-muted-syn" style={{ width: 32 }}>
                               <ArrowRight size={14} />
                             </td>
-                            <td style={{ borderColor: 'var(--border)', background: 'transparent', whiteSpace: 'nowrap' }}>{label}</td>
-                            <td className="text-end" style={{ borderColor: 'var(--border)', background: 'transparent', whiteSpace: 'nowrap' }}>
+                            <td style={{ whiteSpace: 'nowrap' }}>{label}</td>
+                            <td className="text-end" style={{ whiteSpace: 'nowrap' }}>
                               <span className={mappingDraft[field] ? 'status-pill ok' : 'chip'} style={{ fontSize: '0.72rem' }}>
                                 {mappingDraft[field] ? 'Mapped' : 'Not mapped'}
                               </span>
@@ -685,7 +685,7 @@ const message = `${label} complete: ${dataset.originalFileName || 'dataset'} (${
               <section className="card-syn p-4">
                 <div className="d-flex align-items-center justify-content-between gap-2 mb-3">
                   <h2 className="section-title h5 fw-bold mb-0">
-                    <Database size={20} className="me-2" style={{ color: 'var(--accent)' }} />Your datasets
+                    <Database size={20} className="me-2" style={{ color: '#FF6A2B' }} aria-hidden="true" />Your datasets
                   </h2>
                   {datasets.length > 0 && <span className="chip" style={{ fontVariantNumeric: 'tabular-nums' }}>{datasets.length}</span>}
                 </div>
@@ -710,9 +710,9 @@ const message = `${label} complete: ${dataset.originalFileName || 'dataset'} (${
                     const isSelected = dataset.id === selectedDatasetId;
                     return (
                         <div key={dataset.id} className={`dataset-row${isSelected ? ' selected' : ''}`}
-                          style={isSelected ? { borderColor: 'var(--accent)' } : undefined}>
+                          style={isSelected ? { borderColor: '#FF6A2B' } : undefined}>
                           <div className="min-w-0">
-                            <div className="fw-semibold text-truncate">{dataset.originalFileName}</div>
+                            <div className="fw-semibold text-break">{dataset.originalFileName}</div>
                             <div className="text-muted-syn" style={{ fontSize: '0.85rem' }}>
                               {formatNumber(dataset.rowCount)} rows · {dataset.fileType?.toUpperCase() || 'DATA'} ·{' '}
                               {new Date(dataset.createdAt).toLocaleDateString()}
@@ -757,7 +757,7 @@ const message = `${label} complete: ${dataset.originalFileName || 'dataset'} (${
                     <div className="glass-divider my-4" />
                     <div className="stat-strip">
                       <div className="syn-label mb-1">Selected dataset</div>
-                      <div className="fw-semibold text-truncate">{selectedDataset.originalFileName}</div>
+                      <div className="fw-semibold text-break">{selectedDataset.originalFileName}</div>
                       <p className="text-muted-syn mb-2" style={{ fontSize: '0.86rem' }}>
                         {formatNumber(selectedDataset.rowCount)} rows ·{' '}
                         {selectedDataset.fileType?.toUpperCase()} · uploaded{' '}

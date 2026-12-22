@@ -8,70 +8,61 @@ import {
   AlertTriangle, ArrowRight, AreaChart as AreaChartIcon, BarChart3,
   CalendarDays, ChevronDown, Coins, Database, Download, FileSpreadsheet, Lightbulb,
   Percent, RefreshCw, Send, ShoppingBag, ShoppingCart, Sparkles, TrendingDown, TrendingUp,
-  UploadCloud, Users, Wallet,
+  UploadCloud, Wallet,
 } from 'lucide-react';
 import AppShell from '../components/AppShell';
 import ChartCard from '../components/ChartCard';
-import CustomerSegments from '../components/CustomerSegments';
 import SavedViews from '../components/SavedViews';
 import WhatsAppShareButton from '../components/WhatsAppShareButton';
-import { EmptyState, QualityRing, Skeleton, SpotlightCard } from '../components/ui';
+import { EmptyState, Skeleton, SpotlightCard } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
 import { useDatasets } from '../context/DatasetContext';
 import { getErrorMessage } from '../services/api';
-import {
-  fetchCategories, fetchOverview, fetchProducts, fetchRevenueSeries,
-} from '../services/dataService';
+import { fetchCategories, fetchOverview, fetchRevenueSeries } from '../services/dataService';
 import { downloadCsv, fetchAnomalies, fetchRecommendations } from '../services/insightsService';
 import { downloadXlsx } from '../services/productService';
 import { useToast } from '../hooks/useToast';
-import { formatMoney, formatNumber, formatPercent } from '../utils/format';
+import { formatNumber, formatPercent } from '../utils/format';
+import { makeMoneyFormatter } from '../utils/money';
 import '../styles/inner-pages.css';
+import '../styles/scope-b.css';
 
-// Slate palette
-const CYAN = '#4C8DFF';
-const AQUA = '#22C7D6';
-const SKY = '#7FB0FF';
-const DEEP = '#2E6BE6';
-const OCEAN = '#5B6B82';
-const SECONDARY = '#98A1B3';
-const WARN = '#F2B24C'; // warning semantic only, not an accent
-const TEXT = '#E8EBF2';
-// Donut / category series: one blue/cyan family plus greys.
-const CHART_COLORS = [CYAN, AQUA, SKY, DEEP, SECONDARY, OCEAN];
+// Locked tokens. Ember is the single accent, used sparingly.
+const EMBER = '#FF6A2B';
+const TEAL = '#2DD4BF';
+const SLATE = '#8B98B8';
+const AMBER = '#F2B24C';
+const GREY = '#5B6472';
+const WARN = '#F2B24C';
+const TEXT = '#ECEEF2';
+const MUTED = '#9AA3B2';
+const BORDER = '#232936';
+const SURFACE = '#12151C';
+const RAISED = '#181C25';
+const BG = '#0A0C10';
+// Category series in the locked chart order.
+const CHART_COLORS = [EMBER, TEAL, SLATE, AMBER, GREY];
 const tooltipStyle = {
-  background: 'rgba(18,22,31,0.96)',
-  border: '1px solid rgba(76,141,255,0.34)',
-  borderRadius: 12,
-  padding: '10px 12px',
+  background: RAISED,
+  border: `1px solid ${BORDER}`,
+  borderRadius: 8,
+  padding: '8px 12px',
   fontSize: '0.88rem',
   color: TEXT,
 };
 const tooltipLabelStyle = { color: TEXT, fontWeight: 600 };
 const tooltipItemStyle = { color: TEXT };
-const AXIS_TICK = { fill: 'rgba(232,235,242,0.62)', fontSize: 12 };
-const AXIS_LINE = { stroke: 'rgba(232,235,242,0.14)' };
-const GRID_STROKE = 'rgba(232,235,242,0.08)';
+const AXIS_TICK = { fill: MUTED, fontSize: 12 };
+const AXIS_LINE = { stroke: BORDER };
+const GRID_STROKE = BORDER;
 
 // Revenue series points are { period, revenue, profit, orders } (verified in
 // backend analytics), so all three metrics below are real series.
 const METRICS = [
-  { key: 'revenue', label: 'Revenue', color: CYAN, money: true },
-  { key: 'profit', label: 'Profit', color: AQUA, money: true },
-  { key: 'orders', label: 'Orders', color: SKY, money: false },
+  { key: 'revenue', label: 'Revenue', color: EMBER, money: true },
+  { key: 'profit', label: 'Profit', color: TEAL, money: true },
+  { key: 'orders', label: 'Orders', color: SLATE, money: false },
 ];
-
-/** Display currency symbol only. */
-function makeMoneyFormatter(currency) {
-  if (currency !== 'Rs') return formatMoney;
-  return (value) => {
-    if (value === null || value === undefined || Number.isNaN(Number(value))) return '—';
-    const amount = new Intl.NumberFormat('en-PK', {
-      maximumFractionDigits: Math.abs(Number(value)) >= 1000 ? 0 : 2,
-    }).format(Number(value));
-    return `Rs ${amount}`;
-  };
-}
 
 /**
  * Honest client-side compare: split the loaded series into two equal-length
@@ -128,14 +119,6 @@ function marginDeltaPp(series) {
   return mean(margins.slice(margins.length - half)) - mean(margins.slice(0, half));
 }
 
-/** Honest quality score: issues (missing + duplicates + invalid) per row. */
-function qualityScore(quality) {
-  if (!quality || !quality.totalRows) return null;
-  const issues =
-    (quality.missingValues || 0) + (quality.duplicateRows || 0) + (quality.invalidRows || 0);
-  return Math.max(0, Math.min(100, Math.round(100 - (issues / quality.totalRows) * 100)));
-}
-
 function Sparkline({ data, dataKey, color }) {
   const values = (data || [])
     .map((point) => point?.[dataKey])
@@ -160,7 +143,7 @@ function Sparkline({ data, dataKey, color }) {
   );
 }
 
-function KpiCard({ icon: Icon, label, value, format, detail, spark, chip, accent = CYAN }) {
+function KpiCard({ icon: Icon, label, value, format, detail, spark, chip, accent = EMBER }) {
   const numeric = value !== null && value !== undefined && !Number.isNaN(Number(value));
   return (
     <div className="h-100">
@@ -176,7 +159,7 @@ function KpiCard({ icon: Icon, label, value, format, detail, spark, chip, accent
           <div style={{ minWidth: 0, flex: 1 }}>
             <div className="kpi-label dash-kpi-label" title={label} style={{
               fontSize: '0.86rem', fontWeight: 600, lineHeight: 1.2,
-              whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
+              whiteSpace: 'nowrap', overflow: 'visible', textOverflow: 'clip',
               textTransform: 'none', letterSpacing: '0.01em',
             }}>{label}</div>
             <div className="fw-bold kpi-value dash-kpi-value" style={{
@@ -205,103 +188,6 @@ function KpiCard({ icon: Icon, label, value, format, detail, spark, chip, accent
   );
 }
 
-/**
- * Refined secondary stat (profit / customers / growth) under the KPI row:
- * icon tile, display value, and one context/delta meta row. All values are
- * the real overview/compare numbers passed in — nothing decorative is faked.
- */
-function SecondaryStat({ icon: Icon, label, children, detail, compare, accent = CYAN, tone }) {
-  return (
-    <article className="dash-secondary-stat" style={{ '--stat-accent': accent }}>
-      <span className="dash-secondary-icon" aria-hidden="true">
-        <Icon size={18} />
-      </span>
-      <div className="dash-secondary-body">
-        <div className="dash-secondary-label">{label}</div>
-        <div className={`dash-secondary-value${tone ? ` ${tone}` : ''}`}>{children}</div>
-        {(detail || compare) && (
-          <div className="dash-secondary-meta">
-            {compare && (
-              <span className={`compare-badge ${compare.percent >= 0 ? 'up' : 'down'}`}
-                title={`Current half ${compare.currentLabel} vs previous half ${compare.previousLabel} (${compare.periods} periods each)`}>
-                {compare.percent >= 0
-                  ? <TrendingUp size={12} aria-hidden="true" />
-                  : <TrendingDown size={12} aria-hidden="true" />}
-                {formatPercent(compare.percent)} vs prev. half
-              </span>
-            )}
-            {detail && <span className="dash-secondary-detail">{detail}</span>}
-          </div>
-        )}
-      </div>
-    </article>
-  );
-}
-
-function ProductBars({ products, fmtMoney = formatMoney }) {
-
-  const maxRevenue = Math.max(...products.map((p) => Math.abs(p.revenue || 0)), 0);
-  const totalRevenue = products.reduce((sum, p) => sum + (p.revenue || 0), 0);
-
-  return (
-    <div className="table-responsive dash-table-wrap">
-      <table className="table table-sm align-middle mb-0 dash-table" style={{ '--bs-table-color': TEXT, '--bs-table-bg': 'transparent', color: TEXT, fontVariantNumeric: 'tabular-nums' }}>
-        <thead>
-          <tr className="text-muted-syn" style={{ fontSize: '0.75rem' }}>
-            <th scope="col" style={{ borderColor: 'rgba(76,141,255,0.16)' }}>Product</th>
-            <th scope="col" className="text-end" style={{ borderColor: 'rgba(76,141,255,0.16)' }}>Revenue</th>
-            <th scope="col" className="text-end d-none d-md-table-cell" style={{ borderColor: 'rgba(76,141,255,0.16)' }}>Orders</th>
-            <th scope="col" className="text-end" style={{ borderColor: 'rgba(76,141,255,0.16)' }}>Margin</th>
-            <th scope="col" className="text-end" style={{ borderColor: 'rgba(76,141,255,0.16)' }}>Share</th>
-          </tr>
-        </thead>
-        <tbody>
-          {products.map((product, index) => {
-            const width = maxRevenue > 0 ? (Math.abs(product.revenue || 0) / maxRevenue) * 100 : 0;
-            const share = totalRevenue > 0 ? ((product.revenue || 0) / totalRevenue) * 100 : null;
-            const margin = product.profitMargin;
-            const marginTone = margin === null || margin === undefined ? 'warn'
-              : margin >= 20 ? 'ok' : margin >= 0 ? 'warn' : 'bad';
-            return (
-              <tr key={product.name}>
-                <td style={{ borderColor: 'rgba(76,141,255,0.1)', minWidth: 170 }}>
-                  <span className="chip me-2">#{index + 1}</span>
-                  <span className="fw-semibold">{product.name}</span>
-                  <div className="progress-track mt-2" role="progressbar"
-                    aria-valuenow={Math.round(width)} aria-valuemin={0} aria-valuemax={100}
-                    aria-label={`${product.name} revenue relative to top product`}>
-                    <div className="progress-fill" style={{
-                      width: `${width}%`,
-                      background: CHART_COLORS[index % CHART_COLORS.length],
-                    }} />
-                  </div>
-                </td>
-                <td className="text-end fw-bold" style={{ borderColor: 'rgba(76,141,255,0.1)', whiteSpace: 'nowrap' }}>
-                  {fmtMoney(product.revenue)}
-                  <div className="text-muted-syn fw-normal" style={{ fontSize: '0.76rem' }}>
-                    Profit {fmtMoney(product.profit)}
-                  </div>
-                </td>
-                <td className="text-end d-none d-md-table-cell" style={{ borderColor: 'rgba(76,141,255,0.1)' }}>
-                  {formatNumber(product.orders)}
-                </td>
-                <td className="text-end" style={{ borderColor: 'rgba(76,141,255,0.1)' }}>
-                  <span className={`status-pill ${marginTone}`}>
-                    {margin === null || margin === undefined ? '—' : `${margin}%`}
-                  </span>
-                </td>
-                <td className="text-end" style={{ borderColor: 'rgba(76,141,255,0.1)' }}>
-                  <span className="status-pill ok">{share !== null ? `${share.toFixed(1)}%` : '—'}</span>
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
 export default function DashboardPage() {
   const toast = useToast();
   const navigate = useNavigate();
@@ -313,7 +199,6 @@ export default function DashboardPage() {
   const [overview, setOverview] = useState(null);
   const [revenue, setRevenue] = useState({ granularity: 'month', series: [] });
   const [categories, setCategories] = useState([]);
-  const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [chartType, setChartType] = useState('area');
@@ -336,7 +221,6 @@ export default function DashboardPage() {
   const [insights, setInsights] = useState(null);
   const [insightsError, setInsightsError] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
-  const [detailOpen, setDetailOpen] = useState(false);
   const [aiQuestion, setAiQuestion] = useState('');
 
   // silent=true is used by live-refresh polling: no loading dim/disable, and
@@ -352,16 +236,14 @@ export default function DashboardPage() {
       setError('');
     }
     try {
-      const [overviewData, revenueData, categoryData, productData] = await Promise.all([
+      const [overviewData, revenueData, categoryData] = await Promise.all([
         fetchOverview(selectedDatasetId, appliedRange),
         fetchRevenueSeries(selectedDatasetId, appliedRange),
         fetchCategories(selectedDatasetId, appliedRange),
-        fetchProducts(selectedDatasetId, appliedRange),
       ]);
       setOverview(overviewData);
       setRevenue(revenueData);
       setCategories(categoryData);
-      setProducts(productData);
       setLastUpdated(new Date());
       setRefreshError('');
       setError('');
@@ -461,8 +343,6 @@ export default function DashboardPage() {
     [series],
   );
   const metric = availableMetrics.find((m) => m.key === metricKey) || availableMetrics[0] || METRICS[0];
-  const quality = selectedDataset?.qualitySummary || null;
-  const score = qualityScore(quality);
   const categoryTotal = categories.reduce((sum, c) => sum + (c.revenue || 0), 0);
 
   const fmtMoney = useMemo(() => makeMoneyFormatter(currency), [currency]);
@@ -651,16 +531,16 @@ export default function DashboardPage() {
         ? `${selectedDataset.originalFileName} · ${formatNumber(selectedDataset.rowCount)} rows`
         : 'Upload a dataset to get started.'}
     >
-      <div className="page-enter syn-inner syn-page-dashboard">
+      <div className="page-enter syn-inner syn-b syn-page-dashboard">
         <div className="dash-welcome d-flex align-items-center flex-wrap gap-3 mb-3">
           {datasets.length > 0 && (
             <div className="dash-welcome-controls d-flex align-items-center flex-wrap gap-2 ms-auto">
               <label className="dash-select-wrap d-inline-flex align-items-center gap-2" htmlFor="dataset-select"
                 style={{
                   padding: '4px 6px 4px 12px', borderRadius: 12,
-                  background: '#12161F', border: '1px solid rgba(76,141,255,0.28)',
+                  background: SURFACE, border: `1px solid ${BORDER}`,
                 }}>
-                <Database size={15} aria-hidden="true" style={{ color: AQUA, flexShrink: 0 }} />
+                <Database size={15} aria-hidden="true" style={{ color: SLATE, flexShrink: 0 }} />
                 <span className="visually-hidden">Dataset</span>
                 <select
                   id="dataset-select"
@@ -679,9 +559,9 @@ export default function DashboardPage() {
               <label className="dash-select-wrap d-inline-flex align-items-center gap-2" htmlFor="preset-select"
                 style={{
                   padding: '4px 6px 4px 12px', borderRadius: 12,
-                  background: '#12161F', border: '1px solid rgba(76,141,255,0.28)',
+                  background: SURFACE, border: `1px solid ${BORDER}`,
                 }}>
-                <CalendarDays size={15} aria-hidden="true" style={{ color: AQUA, flexShrink: 0 }} />
+                <CalendarDays size={15} aria-hidden="true" style={{ color: SLATE, flexShrink: 0 }} />
                 <span className="visually-hidden">Date range</span>
                 <select
                   id="preset-select"
@@ -830,11 +710,9 @@ export default function DashboardPage() {
         )}
 
         {datasetsLoading && datasets.length === 0 && (
-          <div className="row g-3" aria-label="Loading datasets">
-            {[0, 1, 2, 3, 4, 5].map((i) => (
-              <div className="col-6 col-md-4 col-xl-2" key={i}>
-                <Skeleton className="skeleton" style={{ height: 110, borderRadius: 14 }} />
-              </div>
+          <div className="bento-grid" aria-label="Loading datasets">
+            {[0, 1, 2, 3].map((i) => (
+              <Skeleton key={i} className="skeleton" style={{ height: 112, borderRadius: 8 }} />
             ))}
           </div>
         )}
@@ -843,14 +721,30 @@ export default function DashboardPage() {
           <>
             {loading && !overview && (
               <div aria-label="Calculating analytics">
-                <div className="row g-3 mb-4">
+                <div className="bento-grid mb-3">
                   {[0, 1, 2, 3].map((i) => (
-                    <div className="col-6 col-xl-3" key={i}>
-                      <Skeleton className="skeleton" style={{ height: 150, borderRadius: 14 }} />
-                    </div>
+                    <Skeleton key={i} className="skeleton" style={{ height: 112, borderRadius: 8 }} />
                   ))}
                 </div>
-                <Skeleton className="skeleton" style={{ height: 380, borderRadius: 14 }} />
+                <div className="row g-3 mb-3">
+                  <div className="col-lg-7 col-xl-6">
+                    <Skeleton className="skeleton" style={{ height: 448, borderRadius: 8 }} />
+                  </div>
+                  <div className="col-md-6 col-lg-5 col-xl-3">
+                    <Skeleton className="skeleton" style={{ height: 448, borderRadius: 8 }} />
+                  </div>
+                  <div className="col-md-6 col-lg-12 col-xl-3">
+                    <Skeleton className="skeleton" style={{ height: 448, borderRadius: 8 }} />
+                  </div>
+                </div>
+                <div className="row g-3 mb-3">
+                  <div className="col-md-6">
+                    <Skeleton className="skeleton" style={{ height: 240, borderRadius: 8 }} />
+                  </div>
+                  <div className="col-md-6">
+                    <Skeleton className="skeleton" style={{ height: 240, borderRadius: 8 }} />
+                  </div>
+                </div>
               </div>
             )}
 
@@ -858,78 +752,54 @@ export default function DashboardPage() {
               <div style={{ opacity: loading ? 0.65 : 1, transition: 'opacity 150ms ease' }}>
                 <div className="bento-grid mb-3">
                   <KpiCard icon={Coins} label="Total revenue" value={overview.totalRevenue}
-                    format={fmtMoney} accent={CYAN}
+                    format={fmtMoney} accent={EMBER}
                     chip={(growth !== null && growth !== undefined)
                       ? { text: formatPercent(growth), tone: growth >= 0 ? 'up' : 'down',
                           title: overview.growthBasis || 'Revenue growth vs previous period' }
                       : deltaChip(compares.revenue, 'Current half vs previous half')}
                     detail={compare && compares.revenue
                       ? `${compares.revenue.currentLabel} vs ${compares.revenue.previousLabel}` : undefined}
-                    spark={<Sparkline data={series} dataKey="revenue" color={CYAN} />} />
+                    spark={<Sparkline data={series} dataKey="revenue" color={EMBER} />} />
                   <KpiCard icon={ShoppingCart} label="Total orders" value={overview.totalOrders}
-                    format={formatNumber} accent={AQUA}
+                    format={formatNumber} accent={TEAL}
                     chip={deltaChip(compares.orders, 'Current half vs previous half')
                       || (overview.totalCustomers
                         ? { text: `${formatNumber(overview.totalCustomers)} customers`, tone: 'neutral', title: 'Distinct customers in this dataset' }
                         : null)}
                     detail={compare && compares.orders
                       ? `${compares.orders.currentLabel} vs ${compares.orders.previousLabel}` : undefined}
-                    spark={<Sparkline data={series} dataKey="orders" color={AQUA} />} />
+                    spark={<Sparkline data={series} dataKey="orders" color={TEAL} />} />
                   <KpiCard icon={ShoppingBag} label="Avg. order value" value={overview.averageOrderValue}
-                    format={fmtMoney} accent={SKY}
+                    format={fmtMoney} accent={SLATE}
                     chip={deltaChip(aovCompare, 'AOV (revenue/orders), current half vs previous half')}
                     detail={compare && aovCompare
                       ? `${aovCompare.currentLabel} vs ${aovCompare.previousLabel}` : undefined}
-                    spark={<Sparkline data={aovSeries} dataKey="aov" color={SKY} />} />
+                    spark={<Sparkline data={aovSeries} dataKey="aov" color={SLATE} />} />
                   {hasMargin ? (
                     <KpiCard icon={Percent} label="Profit margin" value={overview.profitMargin}
-                      format={(v) => `${Number(v).toFixed(1)}%`} accent={AQUA}
+                      format={(v) => `${Number(v).toFixed(1)}%`} accent={TEAL}
                       chip={marginPp !== null
                         ? { text: `${marginPp >= 0 ? '+' : ''}${marginPp.toFixed(1)} pp`,
                             tone: marginPp >= 0 ? 'up' : 'down',
                             title: 'Mean margin change, current half vs previous half (percentage points)' }
                         : { text: `Profit ${fmtMoney(overview.totalProfit)}`, tone: 'neutral', title: 'Total profit' }}
                       detail={`Profit ${fmtMoney(overview.totalProfit)}`}
-                      spark={<Sparkline data={marginSeries} dataKey="margin" color={AQUA} />} />
+                      spark={<Sparkline data={marginSeries} dataKey="margin" color={TEAL} />} />
                   ) : (
                     <KpiCard icon={Wallet} label="Total profit" value={overview.totalProfit}
-                      format={fmtMoney} accent={SKY}
+                      format={fmtMoney} accent={SLATE}
                       chip={deltaChip(compares.profit, 'Current half vs previous half')}
                       detail={compare && compares.profit
                         ? `${compares.profit.currentLabel} vs ${compares.profit.previousLabel}` : undefined}
-                      spark={<Sparkline data={series} dataKey="profit" color={SKY} />} />
+                      spark={<Sparkline data={series} dataKey="profit" color={TEAL} />} />
                   )}
                 </div>
 
-                <div>
-                  <section className="card-syn premium-card mb-3 dash-secondary-strip" aria-label="More totals">
-                    <div className="dash-secondary-grid">
-                      {hasMargin && (
-                        <SecondaryStat icon={Wallet} label="Total profit" accent={AQUA}
-                          compare={compares.profit}
-                          detail={`${Number(overview.profitMargin).toFixed(1)}% margin`}>
-                          {fmtMoney(overview.totalProfit)}
-                        </SecondaryStat>
-                      )}
-                      <SecondaryStat icon={Users} label="Customers" accent={AQUA}
-                        detail={(overview.totalCustomers > 0 && overview.totalOrders > 0)
-                          ? `${(overview.totalOrders / overview.totalCustomers).toFixed(1)} orders / customer`
-                          : (overview.totalCustomers === null || overview.totalCustomers === undefined
-                            ? 'No customer column' : undefined)}>
-                        {formatNumber(overview.totalCustomers)}
-                      </SecondaryStat>
-                      <SecondaryStat
-                        icon={(growth ?? 0) >= 0 ? TrendingUp : TrendingDown}
-                        label="Revenue growth"
-                        accent={CYAN}
-                        tone={(growth === null || growth === undefined) ? undefined
-                          : growth >= 0 ? 'up' : 'down'}
-                        detail={overview.growthBasis || 'No previous period to compare'}>
-                        {formatPercent(growth)}
-                      </SecondaryStat>
-                    </div>
-                  </section>
-                </div>
+                {overview.notes?.length > 0 && (
+                  <p className="text-muted-syn" style={{ fontSize: '0.82rem', margin: '0 0 16px' }}>
+                    {overview.notes.join(' ')}
+                  </p>
+                )}
 
                 <div className="row g-3 mb-3 dash-row2">
                   <div className="col-lg-7 col-xl-6">
@@ -980,7 +850,7 @@ export default function DashboardPage() {
                       >
                         {(chartHeight) => (
                         series.length === 0 ? (
-                          <p className="text-muted-syn mb-0">
+                          <p className="text-muted-syn mb-0" style={{ minHeight: chartHeight }}>
                             No dated records in this range.
                           </p>
                         ) : (
@@ -993,14 +863,14 @@ export default function DashboardPage() {
                               </span>
                               {hasPreviousSeries && chartType === 'area' && (
                                 <span className="d-inline-flex align-items-center gap-1 text-muted-syn">
-                                  <span style={{ width: 18, borderTop: `2px dashed ${AQUA}` }} />
+                                  <span style={{ width: 18, borderTop: `2px dashed ${TEAL}` }} />
                                   Previous period
                                 </span>
                               )}
                               {!hasPreviousSeries && metric.key === 'revenue' && chartType === 'area'
                                 && availableMetrics.some((m) => m.key === 'profit') && (
                                 <span className="d-inline-flex align-items-center gap-1 text-muted-syn">
-                                  <span style={{ width: 9, height: 9, borderRadius: '50%', background: AQUA }} />
+                                  <span style={{ width: 9, height: 9, borderRadius: '50%', background: TEAL }} />
                                   Profit
                                 </span>
                               )}
@@ -1017,21 +887,21 @@ export default function DashboardPage() {
                                 <XAxis dataKey="period" tick={AXIS_TICK} axisLine={AXIS_LINE} tickLine={false} />
                                 <YAxis tick={AXIS_TICK} axisLine={AXIS_LINE} tickLine={false} width={80}
                                   tickFormatter={(v) => metricFormat(v)} />
-                                <Tooltip contentStyle={tooltipStyle} labelStyle={tooltipLabelStyle} itemStyle={tooltipItemStyle} cursor={{ stroke: 'rgba(76,141,255,0.5)' }}
+                                <Tooltip contentStyle={tooltipStyle} labelStyle={tooltipLabelStyle} itemStyle={tooltipItemStyle} cursor={{ stroke: 'rgba(255,106,43,0.5)' }}
                                   formatter={(value, name) => [metricFormat(value), name]} />
                                 {hasPreviousSeries && (
                                   <Area type="monotone" dataKey="previous" name="Previous period"
-                                    stroke={AQUA} strokeWidth={2} strokeDasharray="6 5"
+                                    stroke={TEAL} strokeWidth={2} strokeDasharray="6 5"
                                     fill="transparent" dot={false} connectNulls
                                     isAnimationActive={false} />
                                 )}
                                 <Area type="monotone" dataKey={metric.key} name="Current period"
                                   stroke={metric.color} strokeWidth={2} fill={metric.color} fillOpacity={0.14}
                                   dot={false}
-                                  activeDot={{ r: 5, fill: '#0B0E14', stroke: metric.color, strokeWidth: 2 }} isAnimationActive={false} />
+                                  activeDot={{ r: 5, fill: BG, stroke: metric.color, strokeWidth: 2 }} isAnimationActive={false} />
                                 {!hasPreviousSeries && metric.key === 'revenue' && availableMetrics.some((m) => m.key === 'profit') && (
                                   <Area type="monotone" dataKey="profit" name="Profit"
-                                    stroke={AQUA} strokeWidth={2} fill="transparent" dot={false}
+                                    stroke={TEAL} strokeWidth={2} fill="transparent" dot={false}
                                     isAnimationActive={false} />
                                 )}
                               </AreaChart>
@@ -1041,7 +911,7 @@ export default function DashboardPage() {
                                 <XAxis dataKey="period" tick={AXIS_TICK} axisLine={AXIS_LINE} tickLine={false} />
                                 <YAxis tick={AXIS_TICK} axisLine={AXIS_LINE} tickLine={false} width={80}
                                   tickFormatter={(v) => metricFormat(v)} />
-                                <Tooltip contentStyle={tooltipStyle} labelStyle={tooltipLabelStyle} itemStyle={tooltipItemStyle} cursor={{ fill: 'rgba(76,141,255,0.08)' }}
+                                <Tooltip contentStyle={tooltipStyle} labelStyle={tooltipLabelStyle} itemStyle={tooltipItemStyle} cursor={{ fill: 'rgba(255,106,43,0.08)' }}
                                   formatter={(value, name) => [metricFormat(value), name]} />
                                 <Bar dataKey={metric.key} name="Current period" fill={metric.color} fillOpacity={0.85}
                                   radius={[6, 6, 0, 0]} isAnimationActive={false} />
@@ -1057,12 +927,12 @@ export default function DashboardPage() {
 
                   <div className="col-md-6 col-lg-5 col-xl-3">
                     <div className="h-100">
-                      <ChartCard title="Sales by category" height={215} className="dash-category-card"
+                      <ChartCard title="Category breakdown" height={215} className="dash-category-card"
                         fileName="synapse-category-performance.png"
                         onError={(m) => toast.error(m)} onSuccess={(m) => toast.success(m)}>
                         {(chartHeight) => (
                         categories.length === 0 ? (
-                          <p className="text-muted-syn mb-0">No category data.</p>
+                          <p className="text-muted-syn mb-0" style={{ minHeight: chartHeight }}>No category data.</p>
                         ) : (
                           <>
                             <div className="position-relative">
@@ -1072,7 +942,7 @@ export default function DashboardPage() {
                                     formatter={(value, name) => [fmtMoney(value), name]} />
                                   <Pie data={categories} dataKey="revenue" nameKey="name"
                                     innerRadius="62%" outerRadius="88%" paddingAngle={2}
-                                    stroke="rgba(14,17,22,0.9)" strokeWidth={2}
+                                    stroke={BG} strokeWidth={2}
                                     isAnimationActive={false}>
                                     {categories.map((category, index) => (
                                       <Cell key={category.name} fill={CHART_COLORS[index % CHART_COLORS.length]} />
@@ -1097,7 +967,7 @@ export default function DashboardPage() {
                                     width: 9, height: 9, borderRadius: '50%', flexShrink: 0,
                                     background: CHART_COLORS[index % CHART_COLORS.length],
                                   }} />
-                                  <span className="flex-grow-1 text-truncate" title={`${category.name} · ${fmtMoney(category.revenue)}`}>{category.name}</span>
+                                  <span className="flex-grow-1" style={{ overflowWrap: "anywhere" }} title={`${category.name} · ${fmtMoney(category.revenue)}`}>{category.name}</span>
                                   <span className="fw-semibold dash-cat-pct">
                                     {categoryTotal > 0
                                       ? `${(((category.revenue || 0) / categoryTotal) * 100).toFixed(1)}%`
@@ -1118,7 +988,7 @@ export default function DashboardPage() {
                       <section className="card-syn premium-card p-3 h-100 dash-ai-panel" aria-label="AI analyst">
                         <div className="d-flex justify-content-between align-items-center gap-2 mb-3">
                           <h2 className="h6 fw-bold mb-0 d-flex align-items-center gap-2">
-                            <Sparkles size={17} aria-hidden="true" style={{ color: AQUA }} />
+                            <Sparkles size={17} aria-hidden="true" style={{ color: SLATE }} />
                             AI analyst
                           </h2>
                         </div>
@@ -1158,16 +1028,16 @@ export default function DashboardPage() {
                               className="dash-ai-chip" style={{
                                 padding: '5px 12px', borderRadius: 999, fontSize: '0.8rem',
                                 textDecoration: 'none', color: TEXT,
-                                background: '#1A2030',
-                                border: '1px solid #262D3D',
+                                background: RAISED,
+                                border: `1px solid ${BORDER}`,
                               }}>{q}</Link>
                           ))}
                         </div>
                         <form onSubmit={askAiPanel} className="dash-ai-form d-flex align-items-center gap-2"
                           style={{
                             padding: '4px 4px 4px 14px', borderRadius: 12,
-                            background: '#0B0E14',
-                            border: '1px solid rgba(76,141,255,0.28)',
+                            background: BG,
+                            border: `1px solid ${BORDER}`,
                           }}>
                           <label className="visually-hidden" htmlFor="dash-ai-input">Ask anything about your data</label>
                           <input id="dash-ai-input" type="text" value={aiQuestion}
@@ -1215,22 +1085,26 @@ export default function DashboardPage() {
                           )}
                         </div>
                         {insightsError && (
-                          <p className="text-muted-syn mb-0" style={{ fontSize: '0.88rem' }} role="alert">
+                          <p className="dash-summary-list text-muted-syn mb-0" style={{ fontSize: '0.88rem' }} role="alert">
                             Anomalies unavailable right now.
                           </p>
                         )}
                         {!insights && !insightsError && (
-                          <p className="text-muted-syn mb-0" style={{ fontSize: '0.88rem' }}>Loading anomalies…</p>
+                          <div className="dash-summary-list d-flex flex-column gap-2" aria-label="Loading anomalies">
+                            {[0, 1, 2].map((i) => (
+                              <Skeleton key={i} className="skeleton" style={{ height: 48, borderRadius: 8 }} />
+                            ))}
+                          </div>
                         )}
                         {insights && (insights.anomalyList?.length > 0 ? (
-                          <div className="d-flex flex-column">
+                          <div className="dash-summary-list d-flex flex-column">
                             {insights.anomalyList.map((anomaly, i) => (
                               <div key={anomaly.id || i}
                                 className="dash-anomaly-row d-flex align-items-center gap-3 py-2"
-                                style={{ borderTop: i ? '1px solid rgba(76,141,255,0.12)' : 'none' }}>
+                                style={{ borderTop: i ? `1px solid ${BORDER}` : 'none' }}>
                                 <TrendingDown size={18} aria-hidden="true" style={{ color: WARN, flexShrink: 0 }} />
                                 <div style={{ minWidth: 0, flex: 1 }}>
-                                  <div className="fw-semibold text-truncate" style={{ fontSize: '0.9rem' }}
+                                  <div className="fw-semibold" style={{ fontSize: '0.9rem' }}
                                     title={anomaly.explanation || anomaly.metric || ''}>
                                     {anomaly.explanation || `${anomaly.metric || 'Metric'} anomaly`}
                                   </div>
@@ -1248,7 +1122,7 @@ export default function DashboardPage() {
                             ))}
                           </div>
                         ) : (
-                          <p className="text-muted-syn mb-0" style={{ fontSize: '0.88rem' }}>
+                          <p className="dash-summary-list text-muted-syn mb-0" style={{ fontSize: '0.88rem' }}>
                             No anomalies detected in this dataset.
                           </p>
                         ))}
@@ -1261,7 +1135,7 @@ export default function DashboardPage() {
                       <section className="card-syn premium-card p-3 h-100 dash-recs-card" aria-label="Top recommendations">
                         <div className="d-flex justify-content-between align-items-center gap-2 mb-3">
                           <h2 className="h6 fw-bold mb-0 d-flex align-items-center gap-2">
-                            <Lightbulb size={17} aria-hidden="true" style={{ color: CYAN }} />
+                            <Lightbulb size={17} aria-hidden="true" style={{ color: SLATE }} />
                             Top recommendations
                           </h2>
                           {canEdit && (
@@ -1271,32 +1145,36 @@ export default function DashboardPage() {
                           )}
                         </div>
                         {insightsError && (
-                          <p className="text-muted-syn mb-0" style={{ fontSize: '0.88rem' }} role="alert">
+                          <p className="dash-summary-list text-muted-syn mb-0" style={{ fontSize: '0.88rem' }} role="alert">
                             Recommendations unavailable right now.
                           </p>
                         )}
                         {!insights && !insightsError && (
-                          <p className="text-muted-syn mb-0" style={{ fontSize: '0.88rem' }}>Loading recommendations…</p>
+                          <div className="dash-summary-list d-flex flex-column gap-2" aria-label="Loading recommendations">
+                            {[0, 1, 2].map((i) => (
+                              <Skeleton key={i} className="skeleton" style={{ height: 48, borderRadius: 8 }} />
+                            ))}
+                          </div>
                         )}
                         {insights && (insights.recommendationList?.length > 0 ? (
-                          <div className="d-flex flex-column">
+                          <div className="dash-summary-list d-flex flex-column">
                             {insights.recommendationList.map((rec, i) => (
                               <div key={rec.id || i}
                                 className="dash-rec-row d-flex align-items-center gap-3 py-2"
-                                style={{ borderTop: i ? '1px solid rgba(76,141,255,0.12)' : 'none' }}>
+                                style={{ borderTop: i ? `1px solid ${BORDER}` : 'none' }}>
                                 <span aria-hidden="true" style={{
                                   display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
                                   width: 40, height: 40, borderRadius: 11, flexShrink: 0,
                                   
-                                  border: '1px solid rgba(76,141,255,0.4)',
+                                  border: `1px solid ${BORDER}`,
                                 }}>
-                                  <TrendingUp size={18} style={{ color: CYAN }} />
+                                  <TrendingUp size={18} style={{ color: SLATE }} />
                                 </span>
                                 <div style={{ minWidth: 0, flex: 1 }}>
-                                  <div className="fw-semibold text-truncate" style={{ fontSize: '0.92rem' }} title={rec.title || ''}>
+                                  <div className="fw-semibold" style={{ fontSize: '0.92rem' }} title={rec.title || ''}>
                                     {rec.title}
                                   </div>
-                                  <div className="text-muted-syn text-truncate" style={{ fontSize: '0.8rem' }}
+                                  <div className="text-muted-syn" style={{ fontSize: '0.8rem' }}
                                     title={rec.description || rec.suggestedAction || ''}>
                                     {rec.description || rec.suggestedAction
                                       || [rec.category, rec.impact].filter(Boolean).join(' · ')}
@@ -1310,7 +1188,7 @@ export default function DashboardPage() {
                                 )}
                                 {canEdit && (
                                 <Link to="/recommendations" aria-label={`Open recommendation: ${rec.title || ''}`}
-                                  style={{ flexShrink: 0, color: AQUA }}>
+                                  style={{ flexShrink: 0, color: SLATE }}>
                                   <ArrowRight size={16} aria-hidden="true" />
                                 </Link>
                                 )}
@@ -1318,7 +1196,7 @@ export default function DashboardPage() {
                             ))}
                           </div>
                         ) : (
-                          <p className="text-muted-syn mb-0" style={{ fontSize: '0.88rem' }}>
+                          <p className="dash-summary-list text-muted-syn mb-0" style={{ fontSize: '0.88rem' }}>
                             No recommendations yet — open Decision Studio to generate them.
                           </p>
                         ))}
@@ -1327,103 +1205,9 @@ export default function DashboardPage() {
                   </div>
                 </div>
 
-                <details className="dash-detail-section" open={detailOpen}
-                  onToggle={(event) => setDetailOpen(event.currentTarget.open)}>
-                  <summary className="dash-detail-summary">
-                    <span>Top products, data quality and customer segments</span>
-                    <ChevronDown size={16} aria-hidden="true" className="dash-detail-chevron" />
-                  </summary>
-                <div className="row g-3 mb-3 mt-1">
-                  <div className="col-lg-7">
-                    <div className="h-100">
-                      <section className="card-syn premium-card p-3 h-100 dash-products-card">
-                        <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
-                          <h2 className="h6 fw-bold mb-0">Top products</h2>
-                          {products.length > 0 && (
-                            <span className="chip">{products.length} products</span>
-                          )}
-                        </div>
-                        {products.length === 0 ? (
-                          <p className="text-muted-syn mb-0">No product data.</p>
-                        ) : (
-                          <ProductBars products={products} fmtMoney={fmtMoney} />
-                        )}
-                      </section>
-                    </div>
-                  </div>
-                  <div className="col-lg-5">
-                    <div className="h-100">
-                      <section className="card-syn premium-card p-3 h-100 dash-quality-card" aria-label="Data quality">
-                        <h2 className="h6 fw-bold mb-3">Data quality</h2>
-                        {score !== null ? (
-                          <div className="dataset-health d-flex align-items-center gap-3">
-                            <div className="ring-wrap">
-                              <QualityRing value={score} score={score} label="Data quality" />
-                            </div>
-                            <div style={{ fontSize: '0.88rem' }}>
-                              <div className="fw-bold d-flex align-items-center gap-2">
-                                Quality score
-                                <span className={`status-pill ${score >= 90 ? 'ok' : score >= 70 ? 'warn' : 'bad'}`}>
-                                  {score}%
-                                </span>
-                              </div>
-                              <div className="text-muted-syn mt-1">
-                                {formatNumber(quality.missingValues)} missing ·{' '}
-                                {formatNumber(quality.duplicateRows)} duplicates ·{' '}
-                                {formatNumber(quality.invalidRows)} invalid
-                              </div>
-                              <Link to="/data" className="d-inline-block mt-2">
-                                Inspect dataset <ArrowRight size={13} aria-hidden="true" />
-                              </Link>
-                            </div>
-                          </div>
-                        ) : (
-                          <p className="text-muted-syn mb-0" style={{ fontSize: '0.88rem' }}>
-                            This dataset has not been profiled yet.
-                          </p>
-                        )}
-                        {overview.notes?.length > 0 && (
-                          <div className="mt-3">
-                            {overview.notes.map((note) => (
-                              <p key={note} className="text-muted-syn mb-1" style={{ fontSize: '0.84rem' }}>{note}</p>
-                            ))}
-                          </div>
-                        )}
-                        {canEdit && (
-                        <div className="d-flex flex-wrap gap-2 mt-3">
-                          <Link to="/ai?q=What+should+I+focus+on+next%3F" className="btn btn-syn btn-sm">
-                            <Sparkles size={14} className="me-1" />Ask AI
-                          </Link>
-                          <Link to="/recommendations" className="btn btn-ghost-syn btn-sm">
-                            <Lightbulb size={14} className="me-1" />Open Decision Studio
-                          </Link>
-                        </div>
-                        )}
-                      </section>
-                    </div>
-                  </div>
-                </div>
-                {detailOpen && (
-                  <CustomerSegments datasetId={selectedDatasetId} fmtMoney={fmtMoney} />
-                )}
-                </details>
               </div>
             )}
 
-            {!overview && (
-              <details className="dash-detail-section" open={detailOpen}
-                onToggle={(event) => setDetailOpen(event.currentTarget.open)}>
-                <summary className="dash-detail-summary">
-                  <span>Customer segments</span>
-                  <ChevronDown size={16} aria-hidden="true" className="dash-detail-chevron" />
-                </summary>
-                {detailOpen && (
-                  <div className="mt-3">
-                    <CustomerSegments datasetId={selectedDatasetId} fmtMoney={fmtMoney} />
-                  </div>
-                )}
-              </details>
-            )}
           </>
         )}
       </div>

@@ -8,8 +8,8 @@ import {
 } from 'lucide-react';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import AppShell from '../components/AppShell';
-import { chartTooltipStyle, DatasetPicker, NoDatasetEmptyState } from '../components/DatasetPicker';
-import { EmptyState, Reveal, Skeleton } from '../components/ui';
+import { DatasetPicker, NoDatasetEmptyState } from '../components/DatasetPicker';
+import { EmptyState, Skeleton } from '../components/ui';
 import { useDatasets } from '../context/DatasetContext';
 import { useToast } from '../hooks/useToast';
 import { getErrorMessage } from '../services/api';
@@ -39,12 +39,14 @@ function useNotify() {
 }
 
 function prettyKey(key) {
-  return String(key)
+  const words = String(key)
+    .replace(/Percent$/, '')
     .replace(/_/g, ' ')
-    .replace(/([A-Z])/g, ' $1')
+    .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
     .replace(/\s+/g, ' ')
     .trim()
-    .replace(/^./, (c) => c.toUpperCase());
+    .toLowerCase();
+  return words ? words.charAt(0).toUpperCase() + words.slice(1) : String(key);
 }
 
 function formatEvidenceValue(key, value) {
@@ -53,7 +55,7 @@ function formatEvidenceValue(key, value) {
   if (typeof value !== 'number') return String(value);
   const k = String(key).toLowerCase();
   if (/(revenue|profit|value|amount|sales|price|cost)/.test(k)) return formatMoney(value);
-  if (/(percent|rate|margin|mape)/.test(k)) return `${value}%`;
+  if (/(percent|rate|margin|mape)/.test(k)) return `${Number(value).toFixed(2).replace(/\.?0+$/, '')}%`;
   return formatNumber(value);
 }
 
@@ -79,18 +81,18 @@ function evidenceEntries(evidence) {
 
 function AnswerChart({ chart }) {
   if (!chart || !chart.data?.length || !chart.yKeys?.length) return null;
-  const colors = ['#4C8DFF', '#22C7D6', '#3DD6A5', '#F2B24C', '#98A1B3', '#5B6B82'];
+  const colors = ['#FF6A2B', '#2DD4BF', '#8B98B8', '#F2B24C', '#5B6472', '#3DD6A5'];
   const common = (
     <>
-      <CartesianGrid stroke="rgba(76,141,255,0.16)" vertical={false} />
-      <XAxis dataKey={chart.xKey} tick={{ fill: 'rgba(232,235,242,0.62)', fontSize: 12 }} tickLine={{ stroke: 'rgba(76,141,255,0.16)' }} axisLine={{ stroke: 'rgba(76,141,255,0.16)' }} />
-      <YAxis tick={{ fill: 'rgba(232,235,242,0.62)', fontSize: 12 }} tickLine={{ stroke: 'rgba(76,141,255,0.16)' }} axisLine={{ stroke: 'rgba(76,141,255,0.16)' }} />
-      <Tooltip contentStyle={chartTooltipStyle} cursor={{ fill: 'rgba(76,141,255,0.10)', stroke: 'rgba(76,141,255,0.25)' }} />
-      <Legend wrapperStyle={{ color: 'rgba(232,235,242,0.72)', fontSize: 12 }} />
+      <CartesianGrid stroke="rgba(35,41,54,0.9)" vertical={false} />
+      <XAxis dataKey={chart.xKey} tick={{ fill: '#9AA3B2', fontSize: 12 }} tickLine={{ stroke: '#232936' }} axisLine={{ stroke: '#232936' }} />
+      <YAxis tick={{ fill: '#9AA3B2', fontSize: 12 }} tickLine={{ stroke: '#232936' }} axisLine={{ stroke: '#232936' }} />
+      <Tooltip contentStyle={{ background: '#181C25', border: '1px solid #232936', borderRadius: 12, color: '#ECEEF2', fontSize: 13 }} cursor={{ fill: 'rgba(255,106,43,0.08)', stroke: 'rgba(255,106,43,0.35)' }} />
+      <Legend wrapperStyle={{ color: '#9AA3B2', fontSize: 12 }} />
     </>
   );
   return (
-    <div className="mt-3 glow-chart">
+    <div className="mt-3">
       {chart.title && <div className="fw-semibold mb-2">{chart.title}</div>}
       <div style={{ height: 260 }}>
         <ResponsiveContainer width="100%" height="100%">
@@ -98,74 +100,26 @@ function AnswerChart({ chart }) {
             <BarChart data={chart.data}>
               {common}
               {chart.yKeys.map((key, index) => (
-                <Bar animationDuration={400} key={key} dataKey={key} fill={colors[index % colors.length]} radius={[6, 6, 0, 0]} />
+                <Bar isAnimationActive={false} key={key} dataKey={key} fill={colors[index % colors.length]} radius={[6, 6, 0, 0]} />
               ))}
             </BarChart>
           ) : chart.type === 'line' ? (
             <LineChart data={chart.data}>
               {common}
               {chart.yKeys.map((key, index) => (
-                <Line animationDuration={400} key={key} type="monotone" dataKey={key} stroke={colors[index % colors.length]} strokeWidth={2} connectNulls />
+                <Line isAnimationActive={false} key={key} type="monotone" dataKey={key} stroke={colors[index % colors.length]} strokeWidth={2} connectNulls />
               ))}
             </LineChart>
           ) : (
             <AreaChart data={chart.data}>
-              <defs>
-                {chart.yKeys.map((key, index) => (
-                  <linearGradient key={key} id={`ai-area-${index}`} x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor={colors[index % colors.length]} stopOpacity={0.45} />
-                    <stop offset="100%" stopColor={colors[index % colors.length]} stopOpacity={0.02} />
-                  </linearGradient>
-                ))}
-              </defs>
               {common}
               {chart.yKeys.map((key, index) => (
-                <Area animationDuration={400} key={key} type="monotone" dataKey={key} stroke={colors[index % colors.length]} strokeWidth={2.5} fill={`url(#ai-area-${index})`} />
+                <Area isAnimationActive={false} key={key} type="monotone" dataKey={key} stroke={colors[index % colors.length]} strokeWidth={2.5} fill={colors[index % colors.length]} fillOpacity={0.12} />
               ))}
             </AreaChart>
           )}
         </ResponsiveContainer>
       </div>
-    </div>
-  );
-}
-
-/** Client-side typewriter reveal of an already-received answer. Click to show it all. */
-function TypewriterText({ text, animate }) {
-  const [shown, setShown] = useState(animate ? 0 : text.length);
-  const done = shown >= text.length;
-
-  useEffect(() => {
-    if (!animate) { setShown(text.length); return undefined; }
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
-      setShown(text.length);
-      return undefined;
-    }
-    setShown(0);
-    const step = Math.max(2, Math.ceil(text.length / 140));
-    const timer = window.setInterval(() => {
-      setShown((current) => {
-        const next = current + step;
-        if (next >= text.length) window.clearInterval(timer);
-        return Math.min(next, text.length);
-      });
-    }, 16);
-    return () => window.clearInterval(timer);
-  }, [text, animate]);
-
-  // Streaming answers grow token by token — show them verbatim, no reveal lag.
-  if (!animate) {
-    return <div style={{ whiteSpace: 'pre-wrap' }}>{text}</div>;
-  }
-
-  return (
-    <div
-      style={{ whiteSpace: 'pre-wrap', cursor: done ? 'default' : 'pointer' }}
-      onClick={() => setShown(text.length)}
-      title={done ? undefined : 'Click to show the full answer'}
-    >
-      {text.slice(0, shown)}
-      {!done && <span aria-hidden="true">▍</span>}
     </div>
   );
 }
@@ -181,8 +135,8 @@ function EvidencePanel({ message }) {
         <span
           className={`status-pill ${isGemini ? 'ok' : 'warn'}`}
           style={isGemini
-            ? { color: '#4C8DFF', background: 'rgba(76,141,255,0.12)', border: '1px solid rgba(76,141,255,0.45)' }
-            : { color: '#F2B24C', background: 'rgba(242,178,76,0.10)', border: '1px solid rgba(242,178,76,0.45)' }}
+            ? { color: '#2DD4BF', background: 'rgba(45,212,191,0.08)', border: '1px solid rgba(45,212,191,0.4)' }
+            : { color: '#F2B24C', background: 'rgba(242,178,76,0.08)', border: '1px solid rgba(242,178,76,0.4)' }}
         >
           {isGemini ? <Sparkles size={13} className="me-1" /> : <Database size={13} className="me-1" />}
           {isGemini ? 'Gemini' : 'Calculated'}
@@ -192,11 +146,12 @@ function EvidencePanel({ message }) {
       {entries.length > 0 && (
         <>
           <div className="syn-label mb-2">Evidence</div>
-          <div className="d-flex flex-wrap gap-2">
+          <div className="syn-evidence-grid">
             {entries.map(([key, value]) => (
-              <span key={key} className="chip insight-card">
-                {prettyKey(key)}: <strong>{formatEvidenceValue(key, value)}</strong>
-              </span>
+              <div key={key} className="syn-evidence-row">
+                <span className="text-muted-syn">{prettyKey(key)}</span>
+                <strong>{formatEvidenceValue(key, value)}</strong>
+              </div>
             ))}
           </div>
         </>
@@ -248,7 +203,7 @@ export default function AiPage() {
   }, [prefilledQuestion]);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
+    bottomRef.current?.scrollIntoView({ behavior: 'auto' });
   }, [messages, loading]);
 
   async function openConversation(id) {
@@ -371,7 +326,6 @@ export default function AiPage() {
         {datasets.length > 0 && (
           <div className="row g-4">
             <div className="col-lg-3">
-              <Reveal>
                 <div className="card-syn premium-card p-3">
                   <button
                     type="button"
@@ -402,7 +356,7 @@ export default function AiPage() {
                         onClick={() => openConversation(conversation.id)}
                         aria-current={conversation.id === conversationId ? 'true' : undefined}
                       >
-                        <span className="d-block text-truncate fw-semibold">{conversation.title}</span>
+                        <span className="d-block fw-semibold text-break">{conversation.title}</span>
                         <small className="text-muted-syn">
                           {conversation.updatedAt
                             ? new Date(conversation.updatedAt).toLocaleString()
@@ -412,11 +366,9 @@ export default function AiPage() {
                     ))}
                   </div>
                 </div>
-              </Reveal>
             </div>
 
             <div className="col-lg-9">
-              <Reveal delay={80}>
                 <div className="card-syn premium-card insights-panel syn-ai-panel p-3 p-md-4">
                   <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
                     <span className="syn-label">Suggestions</span>
@@ -431,7 +383,7 @@ export default function AiPage() {
                         disabled={loading}
                         onClick={() => submit(suggestion)}
                       >
-                        <Sparkles size={13} className="me-1" style={{ color: '#4C8DFF' }} />{suggestion}
+                        <Sparkles size={13} className="me-1" style={{ color: '#FF6A2B' }} />{suggestion}
                       </button>
                     ))}
                   </div>
@@ -451,7 +403,7 @@ export default function AiPage() {
                       >
                         <span
                           className="icon-chip flex-shrink-0"
-                          style={{ width: 34, height: 34, color: message.role === 'user' ? '#22C7D6' : '#4C8DFF' }}
+                          style={{ width: 34, height: 34, color: message.role === 'user' ? '#9AA3B2' : '#FF6A2B' }}
                           aria-hidden="true"
                         >
                           {message.role === 'user' ? <User size={17} /> : <Bot size={17} />}
@@ -461,7 +413,7 @@ export default function AiPage() {
                         >
                           {message.role === 'assistant' ? (
                             <>
-                              <TypewriterText text={message.content || ''} animate={Boolean(message.animate)} />
+                              <div style={{ whiteSpace: 'pre-wrap' }}>{message.content || ''}</div>
                               {message.streaming && !message.content && (
                                 <span className="text-muted-syn">Calculating…</span>
                               )}
@@ -489,7 +441,7 @@ export default function AiPage() {
                     ))}
                     {loading && !messages.some((message) => message.streaming) && (
                       <div className="d-flex gap-2 mb-3" role="status" aria-label="Calculating from your dataset">
-                        <span className="icon-chip flex-shrink-0" style={{ width: 34, height: 34, color: '#4C8DFF' }} aria-hidden="true">
+                        <span className="icon-chip flex-shrink-0" style={{ width: 34, height: 34, color: '#FF6A2B' }} aria-hidden="true">
                           <Bot size={17} />
                         </span>
                         <div className="chat-bubble assistant d-flex align-items-center gap-2">
@@ -527,7 +479,6 @@ export default function AiPage() {
                     </button>
                   </form>
                 </div>
-              </Reveal>
             </div>
           </div>
         )}

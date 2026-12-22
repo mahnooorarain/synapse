@@ -2,18 +2,18 @@ import { useId } from 'react';
 import { ArrowDownRight, ArrowUpRight } from 'lucide-react';
 
 /**
- * Shared chart colour sequence: one blue/cyan accent family plus greys.
+ * Shared chart colour sequence (locked set): ember, teal, slate, amber, grey.
  * Semantic status colours (positive/warning/danger) are used separately.
  * Pages can import this so every chart speaks the same palette.
  */
-export const CHART_COLORS = ['#4C8DFF', '#22C7D6', '#7FB0FF', '#2E6BE6', '#98A1B3', '#5B6B82'];
+export const CHART_COLORS = ['#FF6A2B', '#2DD4BF', '#8B98B8', '#F2B24C', '#5B6472'];
 
 /** Shared Recharts tooltip styling so every chart matches the design system. */
 export const CHART_TOOLTIP_STYLE = {
-  background: '#1A2030',
-  border: '1px solid #262D3D',
+  background: '#181C25',
+  border: '1px solid #232936',
   borderRadius: 12,
-  color: '#E8EBF2',
+  color: '#ECEEF2',
   boxShadow: '0 16px 40px -24px rgba(0, 0, 0, 0.7)',
   fontSize: '0.875rem',
 };
@@ -34,7 +34,7 @@ export function ChartTooltip({ active, payload, label, formatter }) {
           : [formatted ?? entry.value, entry.name];
         return (
           <div className="chart-tooltip-row" key={`${entry.dataKey}-${entry.name}`}>
-            <span className="chart-legend-swatch" style={{ background: entry.color || entry.fill || '#4C8DFF' }} aria-hidden="true" />
+            <span className="chart-legend-swatch" style={{ background: entry.color || entry.fill || '#FF6A2B' }} aria-hidden="true" />
             <span>{name}</span>
             <span className="chart-tooltip-value">{value}</span>
           </div>
@@ -68,7 +68,7 @@ export function Skeleton({ height = 16, width = '100%', variant, className = '',
 
 /**
  * Static SVG quality ring. value is 0–100. Colour carries meaning:
- * cyan/aqua for a healthy score, gold in the middle range,
+ * ember for a healthy score, amber in the middle range,
  * and a restrained muted red only when quality is genuinely poor.
  */
 export function QualityRing({ value, score, size = 120, label, sublabel, strokeWidth = 10 }) {
@@ -77,7 +77,7 @@ export function QualityRing({ value, score, size = 120, label, sublabel, strokeW
   const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
   const offset = circumference - (animated / 100) * circumference;
-  const stroke = clamped >= 75 ? '#4C8DFF' : clamped >= 50 ? '#F2B24C' : '#EF6B6B';
+  const stroke = clamped >= 75 ? '#FF6A2B' : clamped >= 50 ? '#F2B24C' : '#EF6B6B';
 
   return (
     <div className="ring-wrap" style={{ width: size, height: size }} role="img"
@@ -85,7 +85,7 @@ export function QualityRing({ value, score, size = 120, label, sublabel, strokeW
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
         <circle
           cx={size / 2} cy={size / 2} r={radius} fill="none"
-          stroke="#262D3D" strokeWidth={strokeWidth}
+          stroke="#232936" strokeWidth={strokeWidth}
         />
         <circle
           cx={size / 2} cy={size / 2} r={radius} fill="none"
@@ -96,16 +96,16 @@ export function QualityRing({ value, score, size = 120, label, sublabel, strokeW
         />
       </svg>
       <div className="ring-center">
-        <span style={{ fontSize: size * 0.24, fontWeight: 800, letterSpacing: '-0.03em', fontVariantNumeric: 'tabular-nums', color: '#E8EBF2' }}>
+        <span style={{ fontSize: size * 0.24, fontWeight: 800, letterSpacing: '-0.03em', fontVariantNumeric: 'tabular-nums', color: '#ECEEF2' }}>
           {Math.round(animated)}
-          <span style={{ fontSize: size * 0.12, color: '#98A1B3', fontWeight: 650 }}>%</span>
+          <span style={{ fontSize: size * 0.12, color: '#9AA3B2', fontWeight: 650 }}>%</span>
         </span>
         {label && (
-          <span style={{ fontSize: '0.75rem', fontWeight: 600, color: '#98A1B3' }}>
+          <span style={{ fontSize: '0.75rem', fontWeight: 600, color: '#9AA3B2' }}>
             {label}
           </span>
         )}
-        {sublabel && <span style={{ fontSize: '0.78rem', color: '#98A1B3' }}>{sublabel}</span>}
+        {sublabel && <span style={{ fontSize: '0.78rem', color: '#9AA3B2' }}>{sublabel}</span>}
       </div>
     </div>
   );
@@ -195,11 +195,11 @@ export function StatusPill({ tone = 'ok', children, className = '', ...props }) 
  * markup: label + large static value, optional icon, delta chip
  * (`delta` percent number or node), detail line, and a sparkline slot
  * (`sparkline` / `spark` node, or `sparkData` number[] for a built-in
- * cyan sparkline).
+ * ember sparkline).
  */
 export function KpiCard({
   icon: Icon, label, value, format, prefix, suffix, detail, delta, deltaLabel,
-  sparkline, spark, sparkData, accent = '#4C8DFF', className = '', children, ...props
+  sparkline, spark, sparkData, accent = '#FF6A2B', className = '', children, ...props
 }) {
   const sparkId = useId().replace(/[^a-zA-Z0-9_-]/g, '');
   let sparkNode = sparkline ?? spark ?? null;

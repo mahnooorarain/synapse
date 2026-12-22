@@ -245,7 +245,7 @@ export default function ImportMethods({ uploadPanel, selectedDataset, workspaceI
         {...props}
       />
       {manualErrors[row.key]?.[field] && (
-        <div className="mt-1" style={{ fontSize: '0.78rem', color: 'var(--accent-bright, var(--accent))' }} role="alert">
+        <div className="mt-1" style={{ fontSize: '0.78rem', color: '#EF6B6B' }} role="alert">
           {manualErrors[row.key][field]}
         </div>
       )}
@@ -255,7 +255,7 @@ export default function ImportMethods({ uploadPanel, selectedDataset, workspaceI
   return (
     <section className="card-syn syn-import p-4 mb-4">
       <h2 className="section-title h5 fw-bold mb-3">
-        <Database size={20} className="me-2" style={{ color: 'var(--accent)' }} />Add a dataset
+        <Database size={20} className="me-2" style={{ color: '#FF6A2B' }} aria-hidden="true" />Add a dataset
       </h2>
 
       <div
@@ -330,7 +330,7 @@ export default function ImportMethods({ uploadPanel, selectedDataset, workspaceI
                   <span className="status-pill ok">{formatNumber(pastePreview.dataRows)} data row{pastePreview.dataRows === 1 ? '' : 's'}</span>
                   <span className="status-pill ok">{formatNumber(pastePreview.columns)} column{pastePreview.columns === 1 ? '' : 's'}</span>
                   <span className="status-pill ok">{pastePreview.delimiterLabel}</span>
-                  <span className="text-muted-syn text-truncate" style={{ fontSize: '0.85rem', maxWidth: '100%' }}>
+                  <span className="text-muted-syn text-break" style={{ fontSize: '0.85rem', maxWidth: '100%' }}>
                     Columns: {pastePreview.headers.join(', ')}
                   </span>
                 </>
@@ -342,9 +342,9 @@ export default function ImportMethods({ uploadPanel, selectedDataset, workspaceI
             </div>
             {pastePreview?.sampleRows.length > 0 && (
               <div className="table-responsive mb-3" style={{ maxHeight: 180, overflowY: 'auto' }}>
-                <table className="table table-syn table-sm mb-0" aria-label="Preview of pasted rows" style={{ minWidth: Math.max(480, pastePreview.headers.length * 130) }}>
+                <table className="table table-syn syn-preview-table mb-0" aria-label="Preview of pasted rows" style={{ minWidth: Math.max(480, pastePreview.headers.length * 130) }}>
                   <thead>
-                    <tr>{pastePreview.headers.map((h, i) => <th key={i} style={{ minWidth: /product/i.test(h) ? 180 : 120, whiteSpace: 'nowrap', background: '#12161F', color: '#E8EBF2' }}>{h || `Column ${i + 1}`}</th>)}</tr>
+                    <tr>{pastePreview.headers.map((h, i) => <th key={i} style={{ minWidth: /product/i.test(h) ? 180 : 120, whiteSpace: 'nowrap', background: '#12151C', color: '#ECEEF2' }}>{h || `Column ${i + 1}`}</th>)}</tr>
                   </thead>
                   <tbody>
                     {pastePreview.sampleRows.map((row, i) => (

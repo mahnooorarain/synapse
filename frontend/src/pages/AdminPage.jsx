@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Activity, RefreshCw, ShieldCheck, Users } from 'lucide-react';
 import AppShell from '../components/AppShell';
-import RoleBadge, { ROLE_LABELS } from '../components/RoleBadge';
-import { EmptyState, Reveal, Skeleton } from '../components/ui';
+import { ROLE_LABELS } from '../components/RoleBadge';
+import { EmptyState, Skeleton } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../hooks/useToast';
 import { getErrorMessage } from '../services/api';
@@ -80,16 +80,14 @@ export default function AdminPage() {
             </button>
           </div>
         )}
-
-        <Reveal>
           <section className="card-syn premium-card p-4 mb-4" aria-labelledby="admin-users">
             <div className="d-flex align-items-center justify-content-between gap-2 mb-3">
               <h2 id="admin-users" className="section-title h5 fw-bold mb-0">
-                <Users size={19} className="me-2" style={{ color: '#4C8DFF' }} aria-hidden="true" />
+                <Users size={19} className="me-2" style={{ color: '#FF6A2B' }} aria-hidden="true" />
                 Users
               </h2>
               <div className="d-flex align-items-center gap-2">
-                {!loading && <span className="chip">{users.length} users</span>}
+                {!loading && <span className="chip" style={{ fontVariantNumeric: 'tabular-nums' }}>{users.length} users</span>}
                 <button
                   type="button"
                   className="btn btn-ghost-syn btn-sm"
@@ -128,7 +126,7 @@ export default function AdminPage() {
                             {row.name || '—'}
                             {isSelf && <span className="text-muted-syn fw-normal"> (you)</span>}
                           </td>
-                          <td className="text-muted-syn">{row.email}</td>
+                          <td className="text-muted-syn text-break">{row.email}</td>
                           <td>
                             <div className="d-flex align-items-center gap-2">
                               <select
@@ -162,17 +160,15 @@ export default function AdminPage() {
               Your own role cannot be changed here, and the last admin cannot be demoted.
             </p>
           </section>
-        </Reveal>
-
-        <Reveal delay={80}>
+        
           <section className="card-syn premium-card p-4" aria-labelledby="admin-activity">
             <h2 id="admin-activity" className="section-title h5 fw-bold mb-3">
-              <Activity size={19} className="me-2" style={{ color: '#4C8DFF' }} aria-hidden="true" />
+              <Activity size={19} className="me-2" style={{ color: '#FF6A2B' }} aria-hidden="true" />
               Activity log
             </h2>
             {loading ? (
               <div className="d-grid gap-2" aria-label="Loading activity">
-                {[0, 1, 2].map((i) => <Skeleton key={i} height={42} />)}
+                {[0, 1, 2].map((i) => <Skeleton key={i} height={48} />)}
               </div>
             ) : activity.length === 0 ? (
               <EmptyState icon={Activity} title="No activity yet" message="Logins, uploads and role changes will appear here." />
@@ -191,9 +187,9 @@ export default function AdminPage() {
                     {activity.map((entry) => (
                       <tr key={entry.id}>
                         <td className="text-muted-syn text-nowrap">{formatDateTime(entry.createdAt)}</td>
-                        <td>{entry.userEmail || '—'}</td>
+                        <td className="text-break">{entry.userEmail || '—'}</td>
                         <td><span className="chip" style={{ fontSize: '0.75rem' }}>{String(entry.action || '—').replace(/_/g, ' ').toLowerCase().replace(/^./, (c) => c.toUpperCase())}</span></td>
-                        <td className="text-muted-syn">{entry.detail || '—'}</td>
+                        <td className="text-muted-syn text-break">{entry.detail || '—'}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -201,7 +197,7 @@ export default function AdminPage() {
               </div>
             )}
           </section>
-        </Reveal>
+        
       </div>
     </AppShell>
   );

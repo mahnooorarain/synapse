@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import {
   BrainCircuit,
+  ClipboardCheck,
   Database,
   FileText,
   Keyboard,
@@ -17,6 +18,7 @@ import {
   Sparkles,
   TriangleAlert,
   UploadCloud,
+  Users,
 } from 'lucide-react';
 import {
   ACCENTS,
@@ -98,6 +100,8 @@ export default function CommandPalette({ open, onClose, onOpenShortcuts }) {
     const allItems = [
       // Navigate
       { id: 'nav-dashboard', group: 'Navigate', label: 'Dashboard', hint: 'Overview & KPIs', icon: LayoutDashboard, keywords: 'home overview kpi', run: go('/dashboard') },
+      { id: 'nav-customers', group: 'Navigate', label: 'Customers', hint: 'Segments, repeat customers, top products', icon: Users, keywords: 'customers segments repeat retention top products rfm', run: go('/customers') },
+      { id: 'nav-data-quality', group: 'Navigate', label: 'Data quality', hint: 'Missing, duplicates, column mapping', icon: ClipboardCheck, keywords: 'data quality missing duplicates invalid mapping profiling clean', run: go('/data-quality') },
       { id: 'nav-data', group: 'Navigate', label: 'Data Management', hint: 'Datasets & uploads', icon: Database, keywords: 'datasets upload csv excel', run: go('/data') },
       { id: 'nav-ai', group: 'Navigate', label: 'AI Analyst', hint: 'Ask your data', icon: BrainCircuit, keywords: 'ai analyst chat question gemini', run: go('/ai') },
       { id: 'nav-forecast', group: 'Navigate', label: 'Forecasting', hint: 'Revenue outlook', icon: LineChart, keywords: 'forecast predict revenue future', run: go('/forecast') },
@@ -267,13 +271,13 @@ export default function CommandPalette({ open, onClose, onOpenShortcuts }) {
         aria-label="Command palette"
         onKeyDown={handleKeyDown}
         style={{
-          background: '#1A2030',
-          border: '1px solid #262D3D',
-          color: '#E8EBF2',
+          background: '#181C25',
+          border: '1px solid #232936',
+          color: '#ECEEF2',
         }}
       >
         <div className="palette-search d-flex align-items-center gap-2">
-          <Search size={18} aria-hidden="true" className="flex-shrink-0" style={{ color: '#22C7D6' }} />
+          <Search size={18} aria-hidden="true" className="flex-shrink-0" style={{ color: '#2DD4BF' }} />
           <input
             ref={inputRef}
             type="text"
@@ -289,14 +293,14 @@ export default function CommandPalette({ open, onClose, onOpenShortcuts }) {
             }
             aria-label="Search commands"
             autoComplete="off"
-            style={{ color: '#E8EBF2' }}
+            style={{ color: '#ECEEF2' }}
           />
           <kbd className="kbd kbd-hint">esc</kbd>
         </div>
 
         <div ref={listRef} className="palette-list" id="command-palette-list" role="listbox" aria-label="Commands">
           {filtered.length === 0 && (
-            <p className="palette-empty mb-0 px-3 py-4 text-center" style={{ color: '#98A1B3' }}>
+            <p className="palette-empty mb-0 px-3 py-4 text-center" style={{ color: '#9AA3B2' }}>
               No commands match “{query}”.
             </p>
           )}
@@ -305,7 +309,7 @@ export default function CommandPalette({ open, onClose, onOpenShortcuts }) {
               <div
                 className="palette-group-label nav-section-label"
                 aria-hidden="true"
-                style={{ color: '#98A1B3' }}
+                style={{ color: '#9AA3B2' }}
               >
                 {group.name}
               </div>
@@ -323,15 +327,15 @@ export default function CommandPalette({ open, onClose, onOpenShortcuts }) {
                     className={`palette-item${isActive ? ' active' : ''}`}
                     onMouseEnter={() => setActiveIndex(item.index)}
                     onClick={() => runItem(item)}
-                    style={isActive ? { background: 'rgba(76, 141, 255, 0.16)', color: '#E8EBF2' } : undefined}
+                    style={isActive ? { background: 'rgba(255, 106, 43, 0.16)', color: '#ECEEF2' } : undefined}
                   >
                     <span
                       className="palette-item-icon icon-chip"
                       aria-hidden="true"
                       style={{
-                        background: '#12161F',
-                        color: '#98A1B3',
-                        border: '1px solid #262D3D',
+                        background: '#12151C',
+                        color: '#9AA3B2',
+                        border: '1px solid #232936',
                         boxShadow: 'none',
                       }}
                     >
@@ -340,7 +344,7 @@ export default function CommandPalette({ open, onClose, onOpenShortcuts }) {
                     <span className="palette-item-label text-truncate">{item.label}</span>
                     <span
                       className="palette-item-hint ms-auto text-truncate"
-                      style={{ color: '#98A1B3', maxWidth: '45%' }}
+                      style={{ color: '#9AA3B2', maxWidth: '45%' }}
                     >
                       {item.hint}
                     </span>
@@ -351,7 +355,7 @@ export default function CommandPalette({ open, onClose, onOpenShortcuts }) {
           ))}
         </div>
 
-        <div className="palette-footer d-flex gap-3" style={{ color: '#98A1B3' }}>
+        <div className="palette-footer d-flex gap-3" style={{ color: '#9AA3B2' }}>
           <span><kbd className="kbd kbd-hint">↑↓</kbd> navigate</span>
           <span><kbd className="kbd kbd-hint">↵</kbd> open</span>
           <span><kbd className="kbd kbd-hint">esc</kbd> close</span>

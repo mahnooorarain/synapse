@@ -41,11 +41,11 @@ import {
 import '../styles/inner-pages.css';
 
 const ACCENT_OPTIONS = [
-  { value: 'cyan', label: 'Blue', swatch: '#4C8DFF' },
-  { value: 'aqua', label: 'Cyan', swatch: '#22C7D6' },
-  { value: 'sky', label: 'Mint', swatch: '#3DD6A5' },
+  { value: 'cyan', label: 'Ember', swatch: '#FF6A2B' },
+  { value: 'aqua', label: 'Teal', swatch: '#2DD4BF' },
+  { value: 'sky', label: 'Positive', swatch: '#3DD6A5' },
   { value: 'gold', label: 'Amber', swatch: '#F2B24C' },
-  { value: 'navy', label: 'Slate', swatch: '#5B6B82' },
+  { value: 'navy', label: 'Slate', swatch: '#8B98B8' },
 ];
 
 function formatMemberSince(createdAt) {
@@ -202,8 +202,40 @@ export default function SettingsPage() {
   return (
     <AppShell title="Settings">
       <div className="page-enter syn-inner syn-page-settings row g-4">
+        {((!isAdmin && adminStatus && !adminStatus.hasAdmin) || isViewer) && (
+        <div className="col-12 d-flex flex-column gap-4">
+          {!isAdmin && adminStatus && !adminStatus.hasAdmin && (
+            <section className="card-syn premium-card p-4" aria-labelledby="settings-claim-admin">
+              <h2 id="settings-claim-admin" className="section-title h5 fw-bold mb-2">
+                <ShieldCheck size={18} className="me-2" style={{ color: '#FF6A2B' }} aria-hidden="true" />
+                Claim admin
+              </h2>
+              <p className="text-muted-syn">
+                This workspace has no admin yet. Claim the admin role to manage
+                users and view the activity log.
+              </p>
+              <button
+                type="button"
+                className="btn btn-syn"
+                onClick={handleClaimAdmin}
+                disabled={claiming}
+              >
+                {claiming
+                  ? <><span className="spinner-border spinner-border-sm me-2" aria-hidden="true" />Claiming…</>
+                  : 'Claim admin'}
+              </button>
+            </section>
+          )}
+
+          {isViewer && (
+            <div className="alert-syn-info" role="note">
+              Viewer role is read-only — settings cannot be changed with this account.
+            </div>
+          )}
+        </div>
+        )}
         {/* Profile */}
-        <div className="col-12 col-lg-5">
+        <div className="col-12 col-lg-6">
           <section className="card-syn premium-card p-4 h-100" aria-labelledby="settings-profile">
             <h2 id="settings-profile" className="section-title h5 fw-bold mb-4">Profile</h2>
             <div className="d-flex align-items-center gap-3 mb-4">
@@ -215,9 +247,9 @@ export default function SettingsPage() {
                 {initials}
               </span>
               <div className="min-w-0">
-                <div className="fw-bold text-truncate" style={{ fontSize: '1.0625rem' }}>{user?.name}</div>
-                <div className="text-muted-syn text-truncate">{user?.email}</div>
-                <RoleBadge role={user?.role} className="mt-1" />
+                <div className="fw-bold text-break" style={{ fontSize: '1.0625rem' }}>{user?.name}</div>
+                <div className="text-muted-syn text-break">{user?.email}</div>
+                <RoleBadge role={user?.role} className="mt-1 syn-role-badge" />
               </div>
             </div>
             <div className="settings-row">
@@ -249,38 +281,9 @@ export default function SettingsPage() {
           </section>
         </div>
 
-        <div className="col-12 col-lg-7 d-flex flex-column gap-4">
-          {!isAdmin && adminStatus && !adminStatus.hasAdmin && (
-            <section className="card-syn premium-card p-4" aria-labelledby="settings-claim-admin">
-              <h2 id="settings-claim-admin" className="section-title h5 fw-bold mb-2">
-                <ShieldCheck size={18} className="me-2" style={{ color: '#4C8DFF' }} aria-hidden="true" />
-                Claim admin
-              </h2>
-              <p className="text-muted-syn">
-                This workspace has no admin yet. Claim the admin role to manage
-                users and view the activity log.
-              </p>
-              <button
-                type="button"
-                className="btn btn-syn"
-                onClick={handleClaimAdmin}
-                disabled={claiming}
-              >
-                {claiming
-                  ? <><span className="spinner-border spinner-border-sm me-2" aria-hidden="true" />Claiming…</>
-                  : 'Claim admin'}
-              </button>
-            </section>
-          )}
-
-          {isViewer && (
-            <div className="alert-syn-info" role="note">
-              Viewer role is read-only — settings cannot be changed with this account.
-            </div>
-          )}
-
+        <div className="col-12 col-lg-6">
           {/* Appearance */}
-          <section className="card-syn premium-card p-4" aria-labelledby="settings-appearance">
+          <section className="card-syn premium-card p-4 h-100" aria-labelledby="settings-appearance">
             <h2 id="settings-appearance" className="section-title h5 fw-bold mb-4">
               <Palette size={18} className="me-2" aria-hidden="true" />
               Appearance
@@ -295,7 +298,7 @@ export default function SettingsPage() {
               <div className="fw-semibold">
                 Accent
                 <div className="text-muted-syn fw-normal" style={{ fontSize: '0.82rem' }}>
-                  {ACCENT_OPTIONS.find((option) => option.value === accent)?.label || 'Blue'}
+                  {ACCENT_OPTIONS.find((option) => option.value === accent)?.label || 'Ember'}
                 </div>
               </div>
               <div className="d-flex gap-2 flex-wrap justify-content-end" role="group" aria-label="Accent">
@@ -368,8 +371,10 @@ export default function SettingsPage() {
             </button>
           </section>
 
+        </div>
+        <div className="col-12 col-lg-6">
           {/* Data */}
-          <section className="card-syn premium-card p-4" aria-labelledby="settings-data">
+          <section className="card-syn premium-card p-4 h-100" aria-labelledby="settings-data">
             <h2 id="settings-data" className="section-title h5 fw-bold mb-3">Default dataset</h2>
             {datasets.length > 0 ? (
               <>
@@ -404,8 +409,10 @@ export default function SettingsPage() {
             )}
           </section>
 
+        </div>
+        <div className="col-12 col-lg-6">
           {/* WhatsApp */}
-          <section className="card-syn premium-card p-4" aria-labelledby="settings-whatsapp">
+          <section className="card-syn premium-card p-4 h-100" aria-labelledby="settings-whatsapp">
             <h2 id="settings-whatsapp" className="section-title h5 fw-bold mb-3">
               <MessageCircle size={18} className="me-2" aria-hidden="true" />
               WhatsApp alerts
@@ -464,6 +471,8 @@ export default function SettingsPage() {
             </div>
           </section>
 
+        </div>
+        <div className="col-12">
           {/* Session */}
           <section className="card-syn premium-card p-4" aria-labelledby="settings-session">
             <h2 id="settings-session" className="section-title h5 fw-bold mb-3">Sign out</h2>

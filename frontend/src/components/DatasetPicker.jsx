@@ -46,20 +46,20 @@ export function NoDatasetEmptyState() {
 }
 
 export const chartTooltipStyle = {
-  background: '#12161F',
-  border: '1px solid var(--border, #262D3D)',
+  background: '#12151C',
+  border: '1px solid var(--border, #232936)',
   borderRadius: 8,
-  color: '#E8EBF2',
+  color: '#ECEEF2',
 };
 
-export const chartTooltipLabelStyle = { color: '#E8EBF2', fontWeight: 600 };
-export const chartTooltipItemStyle = { color: '#E8EBF2' };
+export const chartTooltipLabelStyle = { color: '#ECEEF2', fontWeight: 600 };
+export const chartTooltipItemStyle = { color: '#ECEEF2' };
 
 export const SEVERITY_STYLES = {
   critical: { background: 'rgba(239,107,107,0.12)', color: '#EF6B6B', border: '1px solid rgba(239,107,107,0.45)' },
   high: { background: 'rgba(242,178,76,0.14)', color: '#F2B24C', border: '1px solid rgba(242,178,76,0.45)' },
-  medium: { background: 'rgba(76,141,255,0.12)', color: '#7FB0FF', border: '1px solid rgba(76,141,255,0.45)' },
-  low: { background: 'rgba(152,161,179,0.12)', color: '#98A1B3', border: '1px solid rgba(152,161,179,0.4)' },
+  medium: { background: 'rgba(76,141,255,0.12)', color: '#8B98B8', border: '1px solid rgba(76,141,255,0.45)' },
+  low: { background: 'rgba(152,161,179,0.12)', color: '#9AA3B2', border: '1px solid rgba(152,161,179,0.4)' },
 };
 
 export function SeverityBadge({ severity }) {

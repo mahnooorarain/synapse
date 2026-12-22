@@ -92,7 +92,7 @@ function formatMetricValue(key, value) {
     const sign = value > 0 && /(Growth|Change)/.test(key) ? '+' : '';
     return `${sign}${fmtPlain(value)}%`;
   }
-  if (/(Revenue|Profit)$/.test(key) || key === 'averageOrderValue') return formatMoney(value);
+  if (/(Revenue|Profit|Price|Cost|Amount|Value)$/.test(key) || key === 'averageOrderValue') return formatMoney(value);
   return fmtPlain(value);
 }
 
@@ -102,17 +102,21 @@ function prettyCategory(category) {
 }
 
 function EvidenceList({ metrics }) {
-  const entries = Object.entries(metrics || {});
+  // Plain-language label/value rows only; nested objects never leak raw keys.
+  const entries = Object.entries(metrics || {})
+    .filter(([, value]) => value === null || ['number', 'string', 'boolean'].includes(typeof value));
   if (entries.length === 0) return null;
   return (
     <div className="evidence-panel insights-panel mt-3">
       <div className="syn-label mb-2">Evidence</div>
-      <div className="d-flex flex-wrap gap-2">
+      <div className="syn-evidence-grid">
         {entries.map(([key, value]) => (
-          <span key={key} className="chip d-inline-flex align-items-baseline gap-2">
+          <div key={key} className="syn-evidence-row">
             <span className="text-muted-syn">{prettyKey(key)}</span>
-            <strong style={TABULAR}>{formatMetricValue(key, value)}</strong>
-          </span>
+            <strong style={TABULAR}>
+              {typeof value === 'boolean' ? (value ? 'Yes' : 'No') : formatMetricValue(key, value)}
+            </strong>
+          </div>
         ))}
       </div>
     </div>
@@ -140,13 +144,14 @@ function ScoreBar({ label, percent, caption }) {
 
 function recommendationShareText(item, priority) {
   const evidence = Object.entries(item.supportingMetrics || {})
+    .filter(([, value]) => value === null || ['number', 'string', 'boolean'].includes(typeof value))
     .slice(0, 4)
     .map(([key, value]) => `${prettyKey(key)} ${formatMetricValue(key, value)}`);
   return [
     'SYNAPSE recommendation',
     item.title,
     `Priority: ${PRIORITY_LABELS[priority] || priority}`,
-    item.category ? `Category: ${item.category}` : null,
+    item.category ? `Category: ${prettyCategory(item.category)}` : null,
     item.description || null,
     item.suggestedAction ? `Next: ${item.suggestedAction}` : null,
     evidence.length ? `Evidence: ${evidence.join('; ')}` : null,
@@ -157,10 +162,10 @@ function RecommendationCard({ item, priority }) {
   const impact = [item.impactScore, item.impact].find((v) => typeof v === 'number');
   const effort = [item.effortScore, item.effort].find((v) => typeof v === 'number');
   return (
-    <div className="card-syn premium-card p-3 p-md-4 h-100">
+    <div className="card-syn premium-card syn-decision-card p-3 p-md-4 h-100">
       <article>
         <div className="d-flex flex-wrap align-items-center gap-2 mb-2">
-          <span className="severity-badge status-pill">{PRIORITY_LABELS[priority]}</span>
+          <span className={`severity-badge status-pill priority-${priority}`}>{PRIORITY_LABELS[priority]}</span>
           {item.category && <span className="chip">{prettyCategory(item.category)}</span>}
         </div>
         <h3 className="h5 fw-bold">{item.title}</h3>
@@ -179,12 +184,14 @@ function RecommendationCard({ item, priority }) {
             <strong>Next:</strong> {item.suggestedAction}
           </p>
         )}
-        <EvidenceList metrics={item.supportingMetrics} />
-        <div className="mt-3 d-flex justify-content-end">
-          <WhatsAppShareButton
-            className="btn btn-sm btn-ghost-syn d-inline-flex align-items-center gap-1"
-            text={recommendationShareText(item, priority)}
-          />
+        <div className="syn-card-foot">
+          <EvidenceList metrics={item.supportingMetrics} />
+          <div className="mt-3 d-flex justify-content-end">
+            <WhatsAppShareButton
+              className="btn btn-sm btn-ghost-syn syn-wa-subtle d-inline-flex align-items-center gap-1"
+              text={recommendationShareText(item, priority)}
+            />
+          </div>
         </div>
       </article>
     </div>
@@ -269,7 +276,7 @@ export default function RecommendationsPage() {
                   <div className="kpi-card premium-card p-3 h-100">
                     <div className="d-flex align-items-center justify-content-between gap-2">
                       <span className="syn-label">{PRIORITY_LABELS[priority]}</span>
-                      <span className="severity-badge status-pill">{priority.charAt(0).toUpperCase() + priority.slice(1)}</span>
+                      <span className={`severity-badge status-pill priority-${priority}`}>{priority.charAt(0).toUpperCase() + priority.slice(1)}</span>
                     </div>
                     <div className="h3 fw-bold mb-0 mt-1" style={TABULAR}>{formatNumber(grouped[priority].length)}</div>
                   </div>

@@ -4,7 +4,7 @@ import {
 } from 'lucide-react';
 import AppShell from '../components/AppShell';
 import { DatasetPicker, NoDatasetEmptyState } from '../components/DatasetPicker';
-import { EmptyState, Reveal, Skeleton, SpotlightCard } from '../components/ui';
+import { EmptyState, Skeleton } from '../components/ui';
 import { useDatasets } from '../context/DatasetContext';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../hooks/useToast';
@@ -19,7 +19,7 @@ import '../styles/inner-pages.css';
 
 const REPORT_TYPES = [
   {
-    value: 'executive', label: 'Executive report', icon: Briefcase, accent: '#4C8DFF',
+    value: 'executive', label: 'Executive report', icon: Briefcase, accent: '#FF6A2B',
     description: 'Full summary.',
   },
   {
@@ -27,11 +27,11 @@ const REPORT_TYPES = [
     description: 'Orders & categories.',
   },
   {
-    value: 'revenue', label: 'Revenue report', icon: TrendingUp, accent: '#22C7D6',
+    value: 'revenue', label: 'Revenue report', icon: TrendingUp, accent: '#2DD4BF',
     description: 'Revenue & profit.',
   },
   {
-    value: 'products', label: 'Product report', icon: Package, accent: '#3DD6A5',
+    value: 'products', label: 'Product report', icon: Package, accent: '#8B98B8',
     description: 'By product.',
   },
   {
@@ -39,16 +39,16 @@ const REPORT_TYPES = [
     description: 'Forecast estimates.',
   },
   {
-    value: 'ai-insights', label: 'AI insights report', icon: Sparkles, accent: '#4C8DFF',
+    value: 'ai-insights', label: 'AI insights report', icon: Sparkles, accent: '#5B6472',
     description: 'Alerts & actions.',
   },
 ];
 
 // Severity / priority badge colours shared by the report view.
 const LEVEL_COLORS = {
-  critical: '#EF6B6B', high: '#F2B24C', medium: '#22C7D6', low: '#98A1B3',
+  critical: '#EF6B6B', high: '#F2B24C', medium: '#8B98B8', low: '#5B6472',
 };
-const PRIORITY_COLORS = { high: '#F2B24C', medium: '#22C7D6', low: '#4C8DFF' };
+const PRIORITY_COLORS = { high: '#F2B24C', medium: '#8B98B8', low: '#5B6472' };
 
 function levelBadgeStyle(level, palette = LEVEL_COLORS) {
   const color = palette[level] || palette.low;
@@ -134,7 +134,7 @@ function ReportView({ report }) {
       <h2 className="h4 fw-bold">{report.title}</h2>
       <p className="text-muted-syn">
         Generated {report.createdAt ? new Date(report.createdAt).toLocaleString() : '—'}
-        {report.type ? ` · Type: ${report.type}` : ''}
+        {report.type ? ` · Type: ${REPORT_TYPES.find((item) => item.value === report.type)?.label || report.type}` : ''}
         {summary.dataset?.fileName ? ` · Dataset: ${summary.dataset.fileName}` : ''}
         {summary.dataset?.rowCount ? ` · ${formatNumber(summary.dataset.rowCount)} rows` : ''}
       </p>
@@ -153,7 +153,7 @@ function ReportView({ report }) {
           <div key={label} className="col-6 col-lg-4">
             <div className="kpi-card kpi-card-premium premium-card card-syn p-3 h-100">
               <div className="syn-label">{label}</div>
-              <div className="h3 fw-bold mb-0 mt-1">{value}</div>
+              <div className="h3 fw-bold mb-0 mt-1" style={{ fontVariantNumeric: 'tabular-nums' }}>{value}</div>
             </div>
           </div>
         ))}
@@ -173,18 +173,17 @@ function ReportView({ report }) {
           <div className="d-grid gap-2 mb-3">
             {products.slice(0, 5).map((product) => (
               <div key={product.name} className="bar-row">
-                <span className="text-truncate" style={{ minWidth: 120, maxWidth: 220 }}>
+                <span className="text-break">
                   {product.name}
                 </span>
                 <div className="progress-track flex-grow-1">
                   <div
                     className="progress-fill"
                     style={{
-                      width: '100%',
-                      transform: `scaleX(${maxProductRevenue > 0
-                        ? Math.max(0.02, (Number(product.revenue) || 0) / maxProductRevenue)
-                        : 0})`,
-                      background: 'linear-gradient(90deg, #4C8DFF, #22C7D6)',
+                      width: `${maxProductRevenue > 0
+                        ? Math.max(2, ((Number(product.revenue) || 0) / maxProductRevenue) * 100)
+                        : 0}%`,
+                      background: '#2DD4BF',
                     }}
                   />
                 </div>
@@ -244,10 +243,10 @@ function ReportView({ report }) {
                   className={`severity-badge status-pill ${['critical','high'].includes(anomaly.severity) ? 'bad' : anomaly.severity === 'medium' ? 'warn' : 'ok'} ${anomaly.severity || 'low'} text-capitalize`}
                   style={levelBadgeStyle(anomaly.severity || 'low')}
                 >
-                  {anomaly.severity}
+                  {String(anomaly.severity || 'low').replace(/^./, (c) => c.toUpperCase())}
                 </span>
                 <span>
-                  {String(anomaly.metric).replace(/_/g, ' ')} on {anomaly.period}:{' '}
+                  {String(anomaly.metric || '').replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/[_-]+/g, ' ').toLowerCase().replace(/^./, (c) => c.toUpperCase())} on {anomaly.period}:{' '}
                   <strong>{formatNumber(anomaly.observedValue)}</strong>{' '}
                   <span className="text-muted-syn">
                     (expected {formatNumber(anomaly.expectedLow)}–{formatNumber(anomaly.expectedHigh)})
@@ -269,9 +268,9 @@ function ReportView({ report }) {
                   className={`severity-badge status-pill ${item.priority === 'high' ? 'bad' : item.priority === 'medium' ? 'warn' : 'ok'} ${item.priority || 'low'} me-2 text-capitalize`}
                   style={levelBadgeStyle(item.priority || 'low', PRIORITY_COLORS)}
                 >
-                  {item.priority}
+                  {String(item.priority || 'low').replace(/^./, (c) => c.toUpperCase())}
                 </span>
-                <strong style={{ color: '#E8EBF2' }}>{item.title}.</strong>{' '}
+                <strong>{item.title}.</strong>{' '}
                 {item.description} Action: {item.suggestedAction}
               </li>
             ))}
@@ -398,8 +397,7 @@ export default function ReportsPage() {
                 </div>
               )}
               {canEdit && (
-              <Reveal>
-                <SpotlightCard className="card-syn premium-card p-3 mb-4">
+                <div className="card-syn premium-card p-3 mb-4">
                   <div className="syn-label mb-1">Report builder</div>
                   <h2 className="h5 fw-bold mb-3">Report type</h2>
                   <div className="row g-2 mb-3" role="group" aria-label="Choose a report type">
@@ -477,11 +475,9 @@ export default function ReportsPage() {
                       : <FileSpreadsheet size={16} className="me-2" />}
                     Download Excel
                   </button>
-                </SpotlightCard>
-              </Reveal>
+                </div>
+              
               )}
-
-              <Reveal delay={80}>
                 <div className="card-syn premium-card p-3">
                   <h2 className="h5 fw-bold mb-3">Report history</h2>
                   {loading && (
@@ -505,9 +501,9 @@ export default function ReportsPage() {
                         aria-current={selectedReport?.id === report.id ? 'true' : undefined}
                         onClick={() => openReport(report.id)}
                       >
-                        <span className="d-block text-truncate fw-semibold">{report.title}</span>
+                        <span className="d-block fw-semibold text-break">{report.title}</span>
                         <small className="text-muted-syn">
-                          {report.type}
+                          {REPORT_TYPES.find((item) => item.value === report.type)?.label || report.type}
                           {report.createdAt
                             ? ` · ${new Date(report.createdAt).toLocaleString()}`
                             : ''}
@@ -516,11 +512,10 @@ export default function ReportsPage() {
                     ))}
                   </div>
                 </div>
-              </Reveal>
+              
             </div>
 
             <div className="col-lg-8">
-              <Reveal delay={40}>
                 <div className="card-syn premium-card p-3 p-md-4">
                   {busy === 'open' || busy === 'generate' ? (
                     <div className="d-grid gap-3" aria-label="Loading report">
@@ -532,7 +527,7 @@ export default function ReportsPage() {
                     <>
                       <div className="d-flex justify-content-end gap-2 mb-3 no-print">
                         <WhatsAppShareButton
-                          className="btn btn-ghost-syn d-inline-flex align-items-center gap-2"
+                          className="btn btn-ghost-syn syn-wa-subtle d-inline-flex align-items-center gap-2"
                           text={reportShareText(selectedReport)}
                         />
                         {canEdit && (
@@ -555,7 +550,7 @@ export default function ReportsPage() {
                     />
                   )}
                 </div>
-              </Reveal>
+              
             </div>
           </div>
         )}

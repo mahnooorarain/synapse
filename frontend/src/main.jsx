@@ -5,6 +5,7 @@ import { Provider } from 'react-redux';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import './styles/index.css';
 import './styles/refine.css';
+import './styles/tokens.css';
 // Importing the store applies the dark theme + persisted accent/density to
 // <html> synchronously,
 // before first paint, so there is no theme flash.

@@ -135,8 +135,8 @@ export function evaluateAlertRules({ rules, overview, anomalies, anomalyTotal })
 const ALERT_COLORS = {
   critical: '#EF6B6B',
   high: '#F2B24C',
-  medium: '#22C7D6',
-  low: '#98A1B3',
+  medium: '#2DD4BF',
+  low: '#9AA3B2',
 };
 
 /** Triggered-alerts list with honest empty state and evaluation notes. */

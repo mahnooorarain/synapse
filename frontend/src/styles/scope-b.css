@@ -1,0 +1,232 @@
+/* Scope B: dashboard declutter, customers and data quality pages.
+   Locked tokens only. Flat hairline surfaces, 8px spacing steps,
+   hover + 150ms opacity fade, no transform / reveal / stagger. */
+
+.syn-b {
+  --b-bg: #0A0C10;
+  --b-surface: #12151C;
+  --b-raised: #181C25;
+  --b-border: #232936;
+  --b-text: #ECEEF2;
+  --b-muted: #9AA3B2;
+  --b-ember: #FF6A2B;
+  --b-positive: #3DD6A5;
+  --b-warning: #F2B24C;
+  --b-danger: #EF6B6B;
+  --b-teal: #2DD4BF;
+  --b-slate: #8B98B8;
+  --b-grey: #5B6472;
+  color: var(--b-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.syn-b .card-syn,
+.syn-b .premium-card {
+  background: var(--b-surface);
+  border: 1px solid var(--b-border);
+  border-radius: 8px;
+  box-shadow: none;
+}
+
+.syn-b .text-muted-syn { color: var(--b-muted) !important; }
+.syn-b a { color: var(--b-slate); }
+.syn-b a:hover { color: var(--b-text); opacity: 0.85; }
+.syn-b .skeleton {
+  background: var(--b-raised);
+  border: 1px solid var(--b-border);
+  border-radius: 8px;
+  animation: none;
+}
+.syn-b .skeleton::after { content: none; display: none; }
+
+/* ---------- Stat row (customers / data quality) ---------- */
+.syn-b-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.syn-b-stat {
+  min-height: 104px;
+  padding: 16px;
+  background: var(--b-surface);
+  border: 1px solid var(--b-border);
+  border-radius: 8px;
+}
+.syn-b-stat:hover { border-color: var(--b-grey); }
+.syn-b-stat-label {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 0.86rem; font-weight: 600; line-height: 1.25;
+  color: var(--b-muted);
+  white-space: nowrap; overflow: visible; text-overflow: clip;
+}
+.syn-b-stat-value {
+  margin-top: 8px;
+  font-size: 1.6rem; font-weight: 700; line-height: 1.15;
+  letter-spacing: -0.02em; white-space: nowrap;
+}
+.syn-b-stat-detail {
+  margin-top: 4px; font-size: 0.82rem; line-height: 1.35; color: var(--b-muted);
+  overflow-wrap: anywhere;
+}
+.syn-b-stat-detail .up { color: var(--b-positive); }
+.syn-b-stat-detail .down { color: var(--b-danger); }
+.syn-b-stat-detail .warn { color: var(--b-warning); }
+
+@media (max-width: 1100px) {
+  .syn-b-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .syn-b-stats { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ---------- Sections, tables, pills, bars ---------- */
+.syn-b-section { padding: 16px; margin-bottom: 16px; }
+.syn-b-section-head {
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 8px; margin-bottom: 16px;
+}
+.syn-b-section-title {
+  margin: 0; font-size: 1rem; font-weight: 700; line-height: 1.3;
+  white-space: normal; overflow: visible; text-overflow: clip;
+}
+.syn-b-table-wrap { overflow-x: auto; }
+.syn-b-table {
+  width: 100%; margin: 0; color: var(--b-text);
+  font-size: 0.9rem; font-variant-numeric: tabular-nums;
+  --bs-table-bg: transparent; --bs-table-color: #ECEEF2;
+}
+.syn-b-table th {
+  padding: 8px; border-bottom: 1px solid var(--b-border);
+  color: var(--b-muted); font-size: 0.78rem; font-weight: 600;
+  white-space: nowrap;
+}
+.syn-b-table td {
+  padding: 8px; border-bottom: 1px solid var(--b-border);
+  vertical-align: middle;
+}
+.syn-b-table tbody tr { }
+.syn-b-table tbody tr:hover { background: var(--b-raised); }
+.syn-b-table tbody tr:last-child td { border-bottom: none; }
+.syn-b-num { text-align: right; white-space: nowrap; }
+.syn-b-name { font-weight: 600; overflow-wrap: anywhere; }
+.syn-b-sub { color: var(--b-muted); font-size: 0.8rem; font-weight: 400; }
+
+.syn-b-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 2px 8px; border-radius: 999px;
+  border: 1px solid var(--b-border); background: var(--b-raised);
+  color: var(--b-muted); font-size: 0.76rem; font-weight: 600;
+  white-space: nowrap;
+}
+.syn-b-pill.ok { color: var(--b-positive); border-color: rgba(61, 214, 165, 0.4); background: rgba(61, 214, 165, 0.08); }
+.syn-b-pill.warn { color: var(--b-warning); border-color: rgba(242, 178, 76, 0.4); background: rgba(242, 178, 76, 0.08); }
+.syn-b-pill.bad { color: var(--b-danger); border-color: rgba(239, 107, 107, 0.4); background: rgba(239, 107, 107, 0.08); }
+.syn-b-pill.ember { color: var(--b-ember); border-color: rgba(255, 106, 43, 0.4); background: rgba(255, 106, 43, 0.08); }
+
+.syn-b-bar {
+  height: 6px; margin-top: 8px; border-radius: 3px;
+  background: var(--b-raised); overflow: hidden;
+}
+.syn-b-bar-fill { height: 100%; border-radius: 3px; }
+
+.syn-b-issue { padding: 8px 0; }
+.syn-b-issue + .syn-b-issue { border-top: 1px solid var(--b-border); }
+.syn-b-issue-row {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 16px;
+}
+.syn-b-chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.syn-b-empty { color: var(--b-muted); font-size: 0.9rem; margin: 0; }
+.syn-b-note { color: var(--b-muted); font-size: 0.84rem; margin: 0; }
+.syn-b-error {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
+  padding: 16px; margin-bottom: 16px;
+  background: var(--b-surface); border: 1px solid rgba(239, 107, 107, 0.45);
+  border-radius: 8px; color: var(--b-text); font-size: 0.9rem;
+}
+.syn-b-rows-skeleton { display: flex; flex-direction: column; gap: 8px; }
+
+/* ---------- Dashboard declutter overrides ---------- */
+.syn-page-dashboard .dash-kpi {
+  min-height: 112px;
+  background: var(--b-surface);
+  border: 1px solid var(--b-border);
+  border-radius: 8px;
+  box-shadow: none;
+}
+.syn-page-dashboard .dash-kpi:hover {
+  transform: none;
+  border-color: var(--b-grey);
+  box-shadow: none;
+}
+.syn-page-dashboard .dash-kpi-icon {
+  background: var(--b-raised);
+  border: 1px solid var(--b-border);
+  box-shadow: none;
+  color: var(--kpi-accent);
+}
+.syn-page-dashboard .dash-kpi-label {
+  color: var(--b-muted);
+  white-space: nowrap; overflow: visible; text-overflow: clip;
+}
+.syn-page-dashboard .dash-kpi-value { color: var(--b-text); }
+.syn-page-dashboard .dash-kpi-detail {
+  color: var(--b-muted);
+  white-space: normal; overflow: visible; text-overflow: clip;
+  overflow-wrap: anywhere;
+}
+.syn-page-dashboard .dash-kpi-delta.up {
+  color: var(--b-positive); background: rgba(61, 214, 165, 0.08);
+  border-color: rgba(61, 214, 165, 0.4);
+}
+.syn-page-dashboard .dash-kpi-delta.down {
+  color: var(--b-danger); background: rgba(239, 107, 107, 0.08);
+  border-color: rgba(239, 107, 107, 0.4);
+}
+.syn-page-dashboard .dash-kpi-delta.neutral {
+  color: var(--b-muted); background: var(--b-raised); border-color: var(--b-border);
+}
+/* Protect the one-line KPI label: the sparkline yields first. */
+@media (max-width: 1500px) {
+  .syn-page-dashboard .kpi-bar-spark { display: none; }
+}
+.syn-page-dashboard .dash-ai-panel,
+.syn-page-dashboard .dash-anomalies-card,
+.syn-page-dashboard .dash-recs-card,
+.syn-page-dashboard .dash-more-panel {
+}
+.syn-page-dashboard .dash-ai-panel:hover,
+.syn-page-dashboard .dash-anomalies-card:hover,
+.syn-page-dashboard .dash-recs-card:hover {
+  border-color: var(--b-grey);
+  box-shadow: none;
+}
+.syn-page-dashboard .dash-anomaly-row:hover,
+.syn-page-dashboard .dash-rec-row:hover { background: var(--b-raised); }
+.syn-page-dashboard .dash-summary-list { min-height: 168px; }
+.syn-page-dashboard .status-pill.ok {
+  color: var(--b-positive); background: rgba(61, 214, 165, 0.08);
+  border-color: rgba(61, 214, 165, 0.4);
+}
+.syn-page-dashboard .status-pill.warn {
+  color: var(--b-warning); background: rgba(242, 178, 76, 0.08);
+  border-color: rgba(242, 178, 76, 0.4);
+}
+.syn-page-dashboard .status-pill.bad {
+  color: var(--b-danger); background: rgba(239, 107, 107, 0.08);
+  border-color: rgba(239, 107, 107, 0.4);
+}
+.syn-page-dashboard .chip {
+  background: var(--b-raised); border: 1px solid var(--b-border); color: var(--b-muted);
+}
+.syn-page-dashboard .dash-select-wrap { border-radius: 8px; }
+.syn-page-dashboard .dash-select-wrap:focus-within {
+  border-color: var(--b-grey); box-shadow: none;
+}
+.syn-page-dashboard .dash-more-btn { border-radius: 8px; }
+.syn-page-dashboard .dash-more-btn:hover { transform: none; opacity: 0.85; }
+.syn-page-dashboard .dash-ai-chip { }
+.syn-page-dashboard .dash-ai-chip:hover { opacity: 0.85; }
+.syn-page-dashboard .chart-card-title {
+  white-space: normal; overflow: visible; text-overflow: clip;
+}

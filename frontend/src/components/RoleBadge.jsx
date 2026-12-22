@@ -1,16 +1,16 @@
 const ROLE_STYLES = {
   admin: {
-    color: '#7FB0FF',
+    color: '#8B98B8',
     background: 'rgba(76,141,255,0.14)',
     border: '1px solid rgba(76,141,255,0.45)',
   },
   analyst: {
-    color: '#22C7D6',
+    color: '#2DD4BF',
     background: 'rgba(34,199,214,0.10)',
     border: '1px solid rgba(34,199,214,0.40)',
   },
   viewer: {
-    color: '#98A1B3',
+    color: '#9AA3B2',
     background: 'rgba(152,161,179,0.10)',
     border: '1px solid rgba(152,161,179,0.35)',
   },

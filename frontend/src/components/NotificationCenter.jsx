@@ -14,8 +14,8 @@ import WhatsAppShareButton from './WhatsAppShareButton';
 const SEVERITY_COLORS = {
   critical: '#EF6B6B',
   high: '#F2B24C',
-  medium: '#7FB0FF',
-  low: '#98A1B3',
+  medium: '#8B98B8',
+  low: '#9AA3B2',
 };
 
 // Re-opening the popover inside this window reuses the last real response
@@ -183,7 +183,7 @@ export default function NotificationCenter() {
             : 'Notifications'
         }
         title="Alerts"
-        style={{ color: '#E8EBF2' }}
+        style={{ color: '#ECEEF2' }}
       >
         <Bell size={18} aria-hidden="true" />
         {badgeCount > 0 && (
@@ -200,7 +200,7 @@ export default function NotificationCenter() {
               <p className="notif-title">Alerts</p>
               <div
                 className="text-truncate"
-                style={{ fontSize: '0.82rem', color: '#98A1B3', marginTop: 2 }}
+                style={{ fontSize: '0.82rem', color: '#9AA3B2', marginTop: 2 }}
                 title={selectedDataset?.originalFileName || undefined}
               >
                 {hasDataset
@@ -215,7 +215,7 @@ export default function NotificationCenter() {
                   fontSize: '0.72rem',
                   fontWeight: 700,
                   color: total > 0 ? '#F2B24C' : '#3DD6A5',
-                  border: `1px solid ${total > 0 ? 'rgba(242, 178, 76, 0.45)' : 'rgba(141, 180, 255, 0.45)'}`,
+                  border: `1px solid ${total > 0 ? 'rgba(242, 178, 76, 0.45)' : 'rgba(139, 152, 184, 0.45)'}`,
                   borderRadius: 999,
                   padding: '0.18rem 0.55rem',
                 }}
@@ -228,7 +228,7 @@ export default function NotificationCenter() {
           <div>
             {!hasDataset && (
               <div className="notif-empty">
-                <UploadCloud size={26} aria-hidden="true" style={{ color: '#22C7D6' }} />
+                <UploadCloud size={26} aria-hidden="true" style={{ color: '#2DD4BF' }} />
                 <p className="mb-1 mt-2 fw-semibold" style={{ fontSize: '0.9rem' }}>
                   {datasetsLoading
                     ? 'Loading your datasets…'
@@ -236,14 +236,14 @@ export default function NotificationCenter() {
                       ? 'No dataset yet'
                       : 'No dataset selected'}
                 </p>
-                <p className="mb-3" style={{ fontSize: '0.85rem', color: '#98A1B3' }}>
+                <p className="mb-3" style={{ fontSize: '0.85rem', color: '#9AA3B2' }}>
                   Select a dataset to see alerts.
                 </p>
                 <Link
                   to="/data"
                   className="btn btn-sm"
                   onClick={() => setOpen(false)}
-                  style={{ background: 'linear-gradient(135deg, #4C8DFF, #22C7D6)', color: '#0B0E14', fontWeight: 700, border: 'none' }}
+                  style={{ background: '#FF6A2B', color: '#0A0C10', fontWeight: 700, border: 'none' }}
                 >
                   Go to Data
                 </Link>
@@ -254,17 +254,17 @@ export default function NotificationCenter() {
               <div className="notif-empty" role="status">
                 <div
                   className="spinner-border spinner-border-sm"
-                  style={{ color: '#22C7D6' }}
+                  style={{ color: '#2DD4BF' }}
                   aria-hidden="true"
                 />
-                <p className="mb-0 mt-2" style={{ fontSize: '0.88rem', color: '#98A1B3' }}>
+                <p className="mb-0 mt-2" style={{ fontSize: '0.88rem', color: '#9AA3B2' }}>
                   Checking alerts…
                 </p>
               </div>
             )}
 
             {hasDataset && status === 'ready' && (
-              <div className="px-2 pt-1 pb-2" style={{ borderBottom: '1px solid #262D3D', marginBottom: 4 }}>
+              <div className="px-2 pt-1 pb-2" style={{ borderBottom: '1px solid #232936', marginBottom: 4 }}>
                 <div className="d-flex align-items-center justify-content-between gap-2 mb-2">
                   <span className="fw-bold" style={{ fontSize: '0.88rem' }}>Smart alerts</span>
                   <button
@@ -284,7 +284,7 @@ export default function NotificationCenter() {
                   datasetName={selectedDataset?.originalFileName}
                 />
                 {showRules && (
-                  <div className="mt-2 p-2" style={{ border: '1px solid #262D3D', borderRadius: 10 }}>
+                  <div className="mt-2 p-2" style={{ border: '1px solid #232936', borderRadius: 10 }}>
                     <AlertRulesSettings rules={rules} onChange={setRules} />
                   </div>
                 )}
@@ -294,7 +294,7 @@ export default function NotificationCenter() {
             {hasDataset && (status === 'error' || (status === 'ready' && anomalyError)) && (
               <div className="notif-empty" role="alert">
                 <TriangleAlert size={24} aria-hidden="true" style={{ color: '#EF6B6B' }} />
-                <p className="mb-3 mt-2" style={{ fontSize: '0.88rem', color: '#98A1B3' }}>
+                <p className="mb-3 mt-2" style={{ fontSize: '0.88rem', color: '#9AA3B2' }}>
                   {anomalyError || error || 'Could not load anomaly alerts.'}
                 </p>
                 <button
@@ -311,7 +311,7 @@ export default function NotificationCenter() {
             {hasDataset && status === 'ready' && !anomalyError && total === 0 && (
               <div className="notif-empty">
                 <CheckCircle2 size={26} aria-hidden="true" style={{ color: '#3DD6A5' }} />
-                <p className="mb-0 mt-2" style={{ fontSize: '0.9rem', color: '#98A1B3' }}>
+                <p className="mb-0 mt-2" style={{ fontSize: '0.9rem', color: '#9AA3B2' }}>
                   No anomalies.
                 </p>
               </div>
@@ -350,14 +350,14 @@ export default function NotificationCenter() {
                             {prettyMetric(anomaly.metric)}
                           </span>
                           {anomaly.period && (
-                            <span style={{ fontSize: '0.8rem', color: '#98A1B3' }}>
+                            <span style={{ fontSize: '0.8rem', color: '#9AA3B2' }}>
                               {anomaly.period}
                             </span>
                           )}
                           {anomaly.product && (
                             <span
                               className="text-truncate"
-                              style={{ fontSize: '0.8rem', color: '#98A1B3', maxWidth: 140 }}
+                              style={{ fontSize: '0.8rem', color: '#9AA3B2', maxWidth: 140 }}
                             >
                               · {anomaly.product}
                             </span>
@@ -368,7 +368,7 @@ export default function NotificationCenter() {
                             className="d-block mt-1"
                             style={{
                               fontSize: '0.83rem',
-                              color: '#98A1B3',
+                              color: '#9AA3B2',
                               display: '-webkit-box',
                               WebkitLineClamp: 2,
                               WebkitBoxOrient: 'vertical',
@@ -379,9 +379,9 @@ export default function NotificationCenter() {
                           </span>
                         )}
                         {(anomaly.observedValue !== undefined && anomaly.observedValue !== null) && (
-                          <span className="d-block mt-1" style={{ fontSize: '0.8rem', color: '#98A1B3' }}>
+                          <span className="d-block mt-1" style={{ fontSize: '0.8rem', color: '#9AA3B2' }}>
                             Observed{' '}
-                            <strong style={{ color: '#E8EBF2' }}>
+                            <strong style={{ color: '#ECEEF2' }}>
                               {formatNumber(anomaly.observedValue)}
                             </strong>
                             {anomaly.expectedLow !== undefined && anomaly.expectedHigh !== undefined
@@ -396,7 +396,7 @@ export default function NotificationCenter() {
                 })}
               </ul>
               <div className="d-flex align-items-center justify-content-between gap-2 px-2 py-2">
-                <span style={{ fontSize: '0.8rem', color: '#98A1B3' }}>Share top anomaly</span>
+                <span style={{ fontSize: '0.8rem', color: '#9AA3B2' }}>Share top anomaly</span>
                 <WhatsAppShareButton text={topAnomalyText} className="btn btn-sm btn-ghost-syn d-inline-flex align-items-center gap-2" />
               </div>
               </>
@@ -409,9 +409,9 @@ export default function NotificationCenter() {
               className="w-100 border-0 bg-transparent px-3 py-2 d-flex align-items-center justify-content-center gap-1 fw-semibold"
               onClick={goToAnomalies}
               style={{
-                color: '#7FB0FF',
+                color: '#8B98B8',
                 fontSize: '0.88rem',
-                borderTop: '1px solid rgba(141, 180, 255, 0.16)', marginTop: 4,
+                borderTop: '1px solid rgba(139, 152, 184, 0.16)', marginTop: 4,
               }}
             >
               View all <ArrowRight size={15} aria-hidden="true" />

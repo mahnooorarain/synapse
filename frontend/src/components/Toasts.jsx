@@ -13,7 +13,7 @@ const ICONS = {
 const TYPE_COLORS = {
   success: '#3DD6A5',
   error: '#EF6B6B',
-  info: '#22C7D6',
+  info: '#2DD4BF',
   warning: '#F2B24C',
 };
 
@@ -35,10 +35,10 @@ function ToastItem({ toast }) {
       className={`toast-item toast-${type} ${type}`}
       role="status"
       style={{
-        background: '#1A2030',
-        borderColor: '#262D3D',
+        background: '#181C25',
+        borderColor: '#232936',
         borderLeft: `3px solid ${color}`,
-        color: '#E8EBF2',
+        color: '#ECEEF2',
       }}
     >
       <Icon
@@ -53,7 +53,7 @@ function ToastItem({ toast }) {
         className="toast-close btn btn-sm p-0 ms-auto"
         aria-label="Dismiss notification"
         onClick={() => dispatch(dismissToast(toast.id))}
-        style={{ color: '#98A1B3' }}
+        style={{ color: '#9AA3B2' }}
       >
         <X size={15} aria-hidden="true" />
       </button>

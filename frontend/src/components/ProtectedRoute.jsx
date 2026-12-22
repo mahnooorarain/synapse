@@ -32,9 +32,9 @@ export default function ProtectedRoute({ children, requireAdmin = false, require
     return (
       <div
         className="page-loader d-flex justify-content-center align-items-center"
-        style={{ minHeight: '100vh', background: '#0B0E14' }}
+        style={{ minHeight: '100vh', background: '#0A0C10' }}
       >
-        <div className="spinner-border" style={{ color: '#22C7D6' }} role="status">
+        <div className="spinner-border" style={{ color: '#2DD4BF' }} role="status">
           <span className="visually-hidden">Loading…</span>
         </div>
       </div>

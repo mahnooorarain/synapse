@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ChevronDown, RefreshCw, Search, ShieldCheck, X } from 'lucide-react';
+import { ChevronDown, ChevronUp, RefreshCw, Search, ShieldCheck, X } from 'lucide-react';
 import AppShell from '../components/AppShell';
 import { DatasetPicker, NoDatasetEmptyState } from '../components/DatasetPicker';
 import { EmptyState, Skeleton } from '../components/ui';
@@ -61,7 +61,7 @@ function anomalyShareText(anomaly, datasetName) {
 function SeverityBadge({ severity }) {
   const level = SEVERITIES.includes(severity) ? severity : 'low';
   return (
-    <span className="severity-badge status-pill">
+    <span className={`severity-badge status-pill ${level}`}>
       {level.charAt(0).toUpperCase() + level.slice(1)}
     </span>
   );
@@ -269,7 +269,7 @@ export default function AnomaliesPage() {
             {loading && anomalies.length === 0 && (
               <div className="row g-3" aria-label="Running anomaly detection">
                 {[0, 1, 2, 3].map((i) => (
-                  <div key={i} className="col-lg-6"><Skeleton height={120} /></div>
+                  <div key={i} className="col-12"><Skeleton height={96} /></div>
                 ))}
               </div>
             )}
@@ -290,15 +290,11 @@ export default function AnomaliesPage() {
             )}
 
             {visible.length > 0 && (
-              <div className="card-syn premium-card px-3">
-                {visible.map((anomaly, index) => {
+              <div className="card-syn premium-card syn-anomaly-list">
+                {visible.map((anomaly) => {
                   const expanded = expandedId === anomaly.id;
                   return (
-                    <div
-                      key={anomaly.id}
-                      className="py-3"
-                      style={index > 0 ? { borderTop: '1px solid rgba(148,163,184,0.16)' } : undefined}
-                    >
+                    <div key={anomaly.id} className="syn-anomaly-row">
                       <div className="d-flex flex-wrap align-items-start gap-2">
                         <button
                           type="button"
@@ -312,18 +308,25 @@ export default function AnomaliesPage() {
                             <span className="fw-semibold">{prettyMetric(anomaly.metric)}</span>
                             {anomaly.period && <span className="text-muted-syn">{anomaly.period}</span>}
                             {anomaly.product && <span className="text-muted-syn">· {anomaly.product}</span>}
-                            <ChevronDown
-                              size={16}
-                              className="ms-auto text-muted-syn"
-                              style={{ transform: expanded ? 'rotate(180deg)' : 'none' }}
-                            />
+                            {expanded
+                              ? <ChevronUp size={16} className="ms-auto text-muted-syn" aria-hidden="true" />
+                              : <ChevronDown size={16} className="ms-auto text-muted-syn" aria-hidden="true" />}
                           </span>
-                          <span className="d-block mt-1" style={TABULAR}>
-                            Observed <strong>{fmtValue(anomaly.observedValue)}</strong>
-                            <span className="text-muted-syn">
-                              {' '}· expected {fmtValue(anomaly.expectedLow)} to {fmtValue(anomaly.expectedHigh)}
-                              {anomaly.method ? ` · ${anomaly.method}` : ''}
+                          <span className="syn-anomaly-values" style={TABULAR}>
+                            <span>
+                              <span className="syn-label">Observed</span>
+                              <strong>{fmtValue(anomaly.observedValue)}</strong>
                             </span>
+                            <span>
+                              <span className="syn-label">Expected</span>
+                              {fmtValue(anomaly.expectedLow)} to {fmtValue(anomaly.expectedHigh)}
+                            </span>
+                            {anomaly.method && (
+                              <span>
+                                <span className="syn-label">Method</span>
+                                {anomaly.method}
+                              </span>
+                            )}
                           </span>
                           {anomaly.explanation && (
                             <span
@@ -341,7 +344,7 @@ export default function AnomaliesPage() {
                           )}
                         </button>
                         <WhatsAppShareButton
-                          className="btn btn-sm btn-ghost-syn d-inline-flex align-items-center gap-1"
+                          className="btn btn-sm btn-ghost-syn syn-wa-subtle d-inline-flex align-items-center gap-1"
                           text={anomalyShareText(anomaly, selectedDataset?.originalFileName)}
                         />
                       </div>

@@ -5,6 +5,7 @@ import {
   ArrowUp,
   BrainCircuit,
   ChevronDown,
+  ClipboardCheck,
   Database,
   FileText,
   Home,
@@ -18,6 +19,7 @@ import {
   Settings,
   ShieldCheck,
   TriangleAlert,
+  Users,
 } from 'lucide-react';
 import '../styles/app-polish.css';
 import Brand from './Brand';
@@ -36,6 +38,8 @@ import { selectSidebarCollapsed, toggleSidebar } from '../store/uiSlice';
 // editOnly links are hidden from viewers; adminOnly links from everyone else.
 const NAV_LINKS = [
   { icon: Home, label: 'Dashboard', to: '/dashboard' },
+  { icon: Users, label: 'Customers', to: '/customers' },
+  { icon: ClipboardCheck, label: 'Data quality', to: '/data-quality' },
   { icon: Database, label: 'Data management', to: '/data' },
   { icon: BrainCircuit, label: 'AI data analyst', to: '/ai', editOnly: true },
   { icon: LineChart, label: 'Forecasting', to: '/forecast', editOnly: true },
@@ -47,9 +51,9 @@ const NAV_LINKS = [
 ];
 
 const NAV_GROUPS = [
-  { label: 'Overview', links: NAV_LINKS.slice(0, 2) },
-  { label: 'Intelligence', links: NAV_LINKS.slice(2, 6) },
-  { label: 'Workspace', links: NAV_LINKS.slice(6) },
+  { label: 'Overview', links: NAV_LINKS.slice(0, 4) },
+  { label: 'Intelligence', links: NAV_LINKS.slice(4, 8) },
+  { label: 'Workspace', links: NAV_LINKS.slice(8) },
 ];
 
 const ROUTE_META = Object.fromEntries(NAV_LINKS.map((link) => [link.to, link]));
@@ -101,8 +105,8 @@ export default function AppShell({ title, subtitle, children }) {
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [health, setHealth] = useState({ state: 'checking', service: '', timestamp: '' });
-  const [scrolled, setScrolled] = useState(false);
   const [showBackToTop, setShowBackToTop] = useState(false);
+  const backToTopRef = useRef(false);
   // Real nav counts for the selected dataset; null = unknown/none -> hidden.
   const [navCounts, setNavCounts] = useState({ anomalies: null, recommendations: null });
   const menuRef = useRef(null);
@@ -169,12 +173,18 @@ export default function AppShell({ title, subtitle, children }) {
     return () => { cancelled = true; };
   }, [selectedDatasetId]);
 
-  // Sticky-topbar state + back-to-top visibility from real page scroll.
+  // Back-to-top visibility from real page scroll. The sticky topbar is
+  // always opaque (tokens.css), so it needs no scroll state; only update
+  // React state when the boolean actually flips, never per scroll event
+  // (per-event re-render of the shell was a scroll-ghosting contributor).
   useEffect(() => {
     function onScroll() {
       const y = window.scrollY || document.documentElement.scrollTop || 0;
-      setScrolled(y > 8);
-      setShowBackToTop(y > 480);
+      const show = y > 480;
+      if (show !== backToTopRef.current) {
+        backToTopRef.current = show;
+        setShowBackToTop(show);
+      }
     }
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -331,7 +341,7 @@ export default function AppShell({ title, subtitle, children }) {
                     <span className="nav-label">{label}</span>
                     {showBadge && (
                       <span
-                        className={`nav-badge${badgeKey === 'recommendations' ? ' cyan' : ''}`}
+                        className={`nav-badge${badgeKey === 'recommendations' ? ' ember' : ''}`}
                         aria-hidden="true"
                       >
                         {count > 99 ? '99+' : count}
@@ -348,7 +358,7 @@ export default function AppShell({ title, subtitle, children }) {
 
       <main className="dashboard-main" id="main-content" tabIndex={-1}>
         <div
-          className={`topbar-syn sticky-topbar topbar-slim${scrolled ? ' scrolled' : ''}${isDashboard ? ' topbar-slim-dashboard' : ''}`}
+          className={`topbar-syn sticky-topbar topbar-slim${isDashboard ? ' topbar-slim-dashboard' : ''}`}
         >
           <div className="topbar-heading topbar-heading-compact">
             <h1 className="page-title topbar-title-compact">{displayTitle}</h1>
@@ -482,7 +492,7 @@ export default function AppShell({ title, subtitle, children }) {
         <button
           type="button"
           className="back-to-top visible"
-          onClick={() => window.scrollTo({ top: 0, behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })}
+          onClick={() => window.scrollTo({ top: 0, behavior: 'auto' })}
           aria-label="Back to top"
         >
           <ArrowUp size={19} aria-hidden="true" />

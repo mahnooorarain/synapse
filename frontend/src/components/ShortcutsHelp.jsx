@@ -72,14 +72,14 @@ export default function ShortcutsHelp({ open, onClose }) {
     >
       <div
         className="shortcut-modal"
-        style={{ background: '#1A2030', color: '#E8EBF2', border: '1px solid #262D3D' }}
+        style={{ background: '#181C25', color: '#ECEEF2', border: '1px solid #232936' }}
         role="dialog"
         aria-modal="true"
         aria-label="Keyboard shortcuts"
       >
         <div className="d-flex align-items-start justify-content-between gap-3 mb-1">
           <h2 className="h5 fw-bold mb-0 d-flex align-items-center gap-2">
-            <Keyboard size={20} aria-hidden="true" style={{ color: '#22C7D6' }} />
+            <Keyboard size={20} aria-hidden="true" style={{ color: '#2DD4BF' }} />
             Keyboard shortcuts
           </h2>
           <button
@@ -100,7 +100,7 @@ export default function ShortcutsHelp({ open, onClose }) {
               style={{
                 fontSize: '0.75rem',
                 fontWeight: 600,
-                color: '#98A1B3',
+                color: '#9AA3B2',
                 marginBottom: '0.45rem',
               }}
             >
@@ -114,7 +114,7 @@ export default function ShortcutsHelp({ open, onClose }) {
                     {row.keys.map((key, index) => (
                       <span key={`${row.action}-${key}`} className="d-inline-flex align-items-center gap-1">
                         {index > 0 && (
-                          <span aria-hidden="true" style={{ color: '#98A1B3', fontSize: '0.78rem' }}>
+                          <span aria-hidden="true" style={{ color: '#9AA3B2', fontSize: '0.78rem' }}>
                             {row.joiner || 'then'}
                           </span>
                         )}

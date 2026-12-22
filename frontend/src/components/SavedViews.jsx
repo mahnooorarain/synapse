@@ -139,7 +139,7 @@ export default function SavedViews({ currentConfig, onApply, onSaved }) {
     <section className="syn-saved-views mt-3 pt-3" style={{ borderTop: '1px solid var(--border)' }} aria-label="Saved views">
       <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
         <h2 className="h6 fw-bold mb-0 d-flex align-items-center gap-2">
-          <Bookmark size={16} aria-hidden="true" style={{ color: '#22C7D6' }} />
+          <Bookmark size={16} aria-hidden="true" style={{ color: '#2DD4BF' }} />
           Saved views
         </h2>
       </div>
@@ -175,9 +175,9 @@ export default function SavedViews({ currentConfig, onApply, onSaved }) {
               key={view.name}
               className="d-flex align-items-center flex-wrap gap-2 p-2"
               style={{
-                border: '1px solid #262D3D',
+                border: '1px solid #232936',
                 borderRadius: 12,
-                background: '#12161F',
+                background: '#12151C',
               }}
             >
               <div className="min-w-0 flex-grow-1">
