@@ -315,3 +315,108 @@ tbody tr:hover td{background-color:rgba(255,232,200,.05)!important}
 }
 
 @media (min-width:1280px) and (min-height:760px){.vintra-dashboard .text-muted-syn[style]{display:none}}
+
+/* ==========================================================================
+   Dashboard scene v2 — fits every desktop height (incl. 125% Windows scaling,
+   ~640px CSS viewport). One viewport, no scroll, no duplicated KPI row:
+   KPIs live only in the Executive Overview tiles inside the scene.
+   ========================================================================== */
+@media (min-width:1024px){
+  .vintra-rail{width:70px!important}
+  .vintra-rail .sidebar-link{height:50px;color:#f7ecdc!important}
+  .vintra-rail .sidebar-icon svg{width:24px;height:24px;stroke-width:2}
+  .vintra-rail .sidebar-link:not(.active) .sidebar-icon{color:#f2c078}
+  .vintra-rail:hover,.vintra-rail:focus-within{width:222px!important}
+}
+@media (max-width:1700px){.topbar-dataset{display:none!important}}
+@media (min-width:1100px){
+  .dashboard-main{padding:10px 102px 12px 14px!important}
+  .vintra-dashboard:has(.vintra-stage){position:relative;height:calc(100dvh - 88px);min-height:540px;overflow:hidden;border-radius:24px;--lc:clamp(332px,26.5vw,410px)}
+  .vintra-stage{position:absolute;inset:0;margin:0;min-height:0;border-radius:24px;overflow:hidden;
+    background:
+      radial-gradient(520px 240px at 64% 48%,rgba(255,205,105,.55),rgba(242,178,92,.14) 55%,transparent 74%),
+      radial-gradient(900px 340px at 58% 30%,rgba(255,246,226,.22),transparent 62%),
+      radial-gradient(820px 520px at 88% -8%,rgba(255,138,48,.32),transparent 60%),
+      radial-gradient(700px 460px at 6% 108%,rgba(122,52,16,.55),transparent 65%),
+      repeating-linear-gradient(104deg,rgba(56,26,7,.5) 0 6px,rgba(158,80,26,.45) 6px 12px,rgba(96,44,14,.5) 12px 21px),
+      linear-gradient(155deg,#743a12 0%,#452208 46%,#221105 100%)}
+  .vintra-stage::before{opacity:1;background:
+      radial-gradient(680px 130px at 56% 40%,rgba(255,251,240,.30),transparent 70%),
+      radial-gradient(520px 100px at 70% 62%,rgba(255,244,220,.16),transparent 70%),
+      repeating-radial-gradient(ellipse 720px 300px at 64% 48%,transparent 0 44px,rgba(255,231,191,.07) 44px 45px,transparent 45px 88px),
+      repeating-linear-gradient(168deg,transparent 0 42px,rgba(255,226,190,.06) 42px 43px),
+      repeating-linear-gradient(78deg,transparent 0 58px,rgba(18,9,2,.18) 58px 60px)}
+  .vintra-stage::after{background:radial-gradient(125% 95% at 58% 42%,transparent 52%,rgba(18,9,2,.5) 100%)}
+  .vintra-map::before{content:"";position:absolute;left:52%;top:27%;width:31%;height:36%;
+    border:2px solid rgba(255,236,200,.95);border-radius:48% 52% 55% 45%/58% 46% 54% 42%;
+    background:radial-gradient(closest-side,rgba(255,205,105,.38),rgba(242,178,92,.10) 72%,transparent);
+    transform:rotate(-7deg);pointer-events:none;box-shadow:0 0 34px rgba(242,178,92,.28)}
+  /* Top controls: compact, top-left, never crowding the scene */
+  .dash-welcome{position:absolute;top:10px;left:14px;z-index:9;margin:0!important;max-width:calc(100% - 28px)}
+  .dash-welcome-controls{margin:0!important;flex-wrap:nowrap!important}
+  .dash-welcome .dash-select{max-width:228px;min-height:38px;font-size:13.5px}
+  .dash-welcome #preset-select{max-width:128px}
+  .dash-more-btn{min-height:38px}
+  .dash-more-panel{position:absolute;top:56px;left:14px;z-index:40;width:min(680px,calc(100% - 120px))}
+  .vintra-dashboard .alert-syn-error{position:absolute;top:56px;left:50%;transform:translateX(-50%);z-index:40}
+  /* Left column: Overview -> Work order -> Recent alerts */
+  .vintra-dashboard .bento-grid{position:absolute;left:14px;top:54px;width:var(--lc);height:34dvh;z-index:6;
+    display:grid!important;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:9px;margin:0!important;
+    padding:38px 11px 11px;border-radius:20px;background:rgba(31,20,10,.90);
+    border:1px solid var(--v-line);box-shadow:0 18px 40px rgba(12,6,1,.4);
+    backdrop-filter:blur(14px) saturate(1.15)!important;-webkit-backdrop-filter:blur(14px)!important}
+  .vintra-dashboard .bento-grid::before{content:"Executive Overview";position:absolute;left:15px;top:10px;
+    font-size:18px;font-weight:600;color:var(--v-text);letter-spacing:-.01em}
+  .vintra-dashboard .bento-grid>div{min-height:0}
+  .vintra-dashboard .dash-kpi{height:100%!important;overflow:hidden;padding:10px 12px!important;
+    background:rgba(255,232,200,.06)!important;border:1px solid rgba(255,226,190,.08)!important;border-radius:14px!important;box-shadow:none!important}
+  .vintra-dashboard .dash-kpi-icon{display:none!important}
+  .vintra-dashboard .dash-kpi-label{font-size:12px!important;color:var(--v-muted);white-space:normal!important}
+  .vintra-dashboard .dash-kpi-value{font-size:clamp(19px,2.7dvh,27px)!important}
+  .vintra-dashboard .dash-kpi-detail{display:none!important}
+  .vintra-dashboard .dash-kpi-meta{margin-top:3px}
+  .vintra-dashboard .kpi-bar-spark{height:clamp(20px,3.6dvh,36px);width:auto;align-self:flex-end}
+  .vintra-workorder{left:14px;top:calc(64px + 34dvh);width:var(--lc);height:17dvh;overflow:hidden;padding:12px 16px}
+  .vintra-workorder h2{font-size:18px;margin:4px 0 2px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+  .vintra-workorder p{margin-bottom:9px;font-size:12.5px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+  .vintra-segments span{height:clamp(14px,2.4dvh,22px)}
+  .vintra-workorder-meta{margin-top:7px}
+  .vintra-text-link{margin-top:7px}
+  .dash-row2,.dash-row3{display:contents!important}
+  .dash-row3>.col-md-6:first-child{position:absolute;left:14px;top:calc(74px + 51dvh);bottom:12px;width:var(--lc);z-index:6;padding:0}
+  .dash-row3>.col-md-6:last-child,.dash-row2>.col-md-6.col-lg-12{display:none!important}
+  .vintra-dashboard .dash-anomalies-card{height:100%!important;overflow:hidden;padding:12px 16px!important}
+  .vintra-dashboard .dash-anomaly-row{padding-block:6px!important}
+  .vintra-dashboard .dash-anomaly-row .fw-semibold{font-size:.86rem!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  /* Bottom centre donut + bottom right revenue bars */
+  .dash-row2>.col-md-6.col-lg-5{position:absolute;left:calc(var(--lc) + 30px);bottom:12px;
+    width:clamp(262px,20.5vw,332px);height:30dvh;min-height:188px;z-index:6;padding:0}
+  .dash-row2>.col-lg-7{position:absolute;right:14px;bottom:12px;width:min(548px,37%);height:30dvh;min-height:188px;z-index:6;padding:0}
+  .vintra-dashboard .chart-card-polish{height:100%!important;overflow:hidden;padding:12px 16px!important}
+  .vintra-dashboard .chart-card-title{font-size:16px!important}
+  .vintra-dashboard .chart-card-subtitle{font-size:12px}
+  .vintra-dashboard .glow-chart{height:calc(100% - 74px)}
+  .vintra-dashboard .dash-category-card .glow-chart{height:calc(100% - 52px)}
+  .vintra-dashboard .recharts-responsive-container{height:100%!important;max-height:100%}
+  .vintra-dashboard .dash-category-card .recharts-responsive-container{height:calc(100% - 92px)!important;min-height:74px}
+  .vintra-dashboard .dash-category-card .d-flex.flex-column>div:nth-child(n+5){display:none!important}
+  .vintra-dashboard .chart-actions .chart-action-btn{padding:2px 8px;font-size:12px}
+  /* Markers in the open centre, clear of chips and cards */
+  .m-anomaly{left:52%;top:25%}.m-forecast{left:72%;top:17%}
+  .m-ready{left:67%;top:45%}.m-decision{left:55%;top:61%}
+  .vintra-marker-pill{height:36px;font-size:14.5px;box-shadow:0 10px 24px rgba(12,6,1,.4)}
+  /* Layer chips: one tidy column, left of the rail */
+  .vintra-layers{right:14px;top:54px;align-items:flex-end;gap:8px;z-index:5}
+  .vintra-layer-group{flex-direction:column;align-items:flex-end;gap:6px}
+  .vintra-layer{min-width:64px;min-height:35px;text-align:center}
+  .vintra-detail{right:14px;top:54px;width:294px;z-index:12}
+  .vintra-detail-photo{height:clamp(78px,13dvh,118px)}
+  /* Duplicates removed from the scene */
+  .vintra-stage-caption,.vintra-revenue-bars{display:none!important}
+  .vintra-dashboard .text-muted-syn[style]{display:none!important}
+  .vintra-dashboard div[aria-label="Calculating analytics"] .row{display:none!important}
+}
+@media (min-width:1100px) and (max-height:700px){
+  .vintra-workorder-meta{display:none}
+  .vintra-dashboard .dash-category-card .d-flex.flex-column>div:nth-child(n+4){display:none!important}
+}
