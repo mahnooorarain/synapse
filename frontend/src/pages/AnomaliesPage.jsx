@@ -4,10 +4,11 @@ import AppShell from '../components/AppShell';
 import { DatasetPicker, NoDatasetEmptyState } from '../components/DatasetPicker';
 import { EmptyState, Skeleton } from '../components/ui';
 import { useDatasets } from '../context/DatasetContext';
+import { useAuth } from '../context/AuthContext';
 import { useToast } from '../hooks/useToast';
 import { getErrorMessage } from '../services/api';
 import { fetchAnomalies } from '../services/insightsService';
-import { formatNumber } from '../utils/format';
+import { clampRangeLow, cleanRangeText, formatMoney, formatNumber } from '../utils/format';
 import WhatsAppShareButton from '../components/WhatsAppShareButton';
 import '../styles/inner-pages.css';
 
@@ -34,6 +35,12 @@ function prettyMetric(metric) {
   return words ? words.charAt(0).toUpperCase() + words.slice(1) : '';
 }
 
+/** Money metrics carry the display currency; counts/quantity stay plain. */
+function fmtMetric(anomaly, value) {
+  if (/revenue|refund_value/i.test(String(anomaly?.metric || ''))) return formatMoney(value);
+  return fmtValue(value);
+}
+
 /** Locale number, at most 2 decimal places. */
 function fmtValue(value) {
   if (value === null || value === undefined || value === '' || Number.isNaN(Number(value))) return '—';
@@ -50,11 +57,11 @@ function anomalyShareText(anomaly, datasetName) {
     anomaly.metric ? `Metric: ${prettyMetric(anomaly.metric)}` : null,
     anomaly.severity ? `Severity: ${anomaly.severity}` : null,
     anomaly.period ? `Period: ${anomaly.period}` : null,
-    has(anomaly.observedValue) ? `Observed: ${fmtValue(anomaly.observedValue)}` : null,
+    has(anomaly.observedValue) ? `Observed: ${fmtMetric(anomaly, anomaly.observedValue)}` : null,
     has(anomaly.expectedLow) && has(anomaly.expectedHigh)
-      ? `Expected: ${fmtValue(anomaly.expectedLow)} to ${fmtValue(anomaly.expectedHigh)}`
+      ? `Expected: ${fmtMetric(anomaly, clampRangeLow(anomaly.expectedLow))} to ${fmtMetric(anomaly, anomaly.expectedHigh)}`
       : null,
-    anomaly.explanation ? `Evidence: ${anomaly.explanation}` : null,
+    anomaly.explanation ? `Evidence: ${cleanRangeText(anomaly.explanation)}` : null,
   ].filter(Boolean).join('\n');
 }
 
@@ -70,9 +77,9 @@ function SeverityBadge({ severity }) {
 function AnomalyDetail({ anomaly }) {
   const rows = [
     ['Period', anomaly.period],
-    ['Observed value', fmtValue(anomaly.observedValue)],
-    ['Expected range', `${fmtValue(anomaly.expectedLow)} to ${fmtValue(anomaly.expectedHigh)}`],
-    ['Baseline', fmtValue(anomaly.baseline)],
+    ['Observed value', fmtMetric(anomaly, anomaly.observedValue)],
+    ['Expected range', `${fmtMetric(anomaly, clampRangeLow(anomaly.expectedLow))} to ${fmtMetric(anomaly, anomaly.expectedHigh)}`],
+    ['Baseline', fmtMetric(anomaly, clampRangeLow(anomaly.baseline))],
     ['Method', anomaly.method],
     ...(anomaly.zScore !== null && anomaly.zScore !== undefined
       ? [['Z-score', fmtValue(anomaly.zScore)]] : []),
@@ -95,6 +102,7 @@ function AnomalyDetail({ anomaly }) {
 }
 
 export default function AnomaliesPage() {
+  const { canEdit } = useAuth();
   const { datasets, selectedDataset, selectedDatasetId } = useDatasets();
   const notify = useNotify();
   const [anomalies, setAnomalies] = useState([]);
@@ -251,7 +259,7 @@ export default function AnomaliesPage() {
                     </select>
                   </div>
                   <div className="col-md-4 d-flex flex-wrap align-items-center gap-2">
-                    <button type="button" className="btn btn-ghost-syn" onClick={() => load(true)} disabled={loading}>
+                    <button type="button" className="btn btn-ghost-syn" onClick={() => load(true)} disabled={loading || !canEdit} title={!canEdit ? 'Viewer role is read-only' : undefined}>
                       {loading
                         ? <span className="spinner-border spinner-border-sm me-2" role="status" />
                         : <RefreshCw size={16} className="me-2" />}
@@ -315,11 +323,11 @@ export default function AnomaliesPage() {
                           <span className="syn-anomaly-values" style={TABULAR}>
                             <span>
                               <span className="syn-label">Observed</span>
-                              <strong>{fmtValue(anomaly.observedValue)}</strong>
+                              <strong>{fmtMetric(anomaly, anomaly.observedValue)}</strong>
                             </span>
                             <span>
                               <span className="syn-label">Expected</span>
-                              {fmtValue(anomaly.expectedLow)} to {fmtValue(anomaly.expectedHigh)}
+                              {fmtMetric(anomaly, clampRangeLow(anomaly.expectedLow))} to {fmtMetric(anomaly, anomaly.expectedHigh)}
                             </span>
                             {anomaly.method && (
                               <span>
@@ -339,7 +347,7 @@ export default function AnomaliesPage() {
                                 overflow: 'hidden',
                               }}
                             >
-                              {anomaly.explanation}
+                              {cleanRangeText(anomaly.explanation)}
                             </span>
                           )}
                         </button>

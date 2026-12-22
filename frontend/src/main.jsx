@@ -11,6 +11,11 @@ import './styles/tokens.css';
 // before first paint, so there is no theme flash.
 import { store } from './store/index.js';
 import App from './App.jsx';
+// Imported after App so it layers after every page stylesheet: the scroll
+// overlap root-cause fix must win over page-level polish layers.
+import './styles/scroll-fix.css';
+import './styles/final-polish.css';
+import './styles/vintra.css';
 import { AuthProvider } from './context/AuthContext.jsx';
 import { DatasetProvider } from './context/DatasetContext.jsx';
 

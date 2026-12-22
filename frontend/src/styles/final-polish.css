@@ -1,0 +1,129 @@
+/* ==========================================================================
+   Final submission polish layer. Imported last (after scroll-fix.css).
+   Rules kept from every redesign verdict: flat opaque surfaces, hairline
+   borders, one ember accent, no emoji, no backdrop blur, no parallax,
+   motion = 150ms colour/opacity only (hero entrance excepted, once).
+   ========================================================================== */
+
+/* ---------- Landing: stronger hero ---------- */
+.ln-hero {
+  padding: 96px 0 72px;
+  background:
+    radial-gradient(720px 360px at 50% -80px, rgba(255, 106, 43, 0.14), rgba(10, 12, 16, 0) 70%),
+    #0A0C10;
+  border-bottom: 1px solid #232936;
+}
+.ln-hero .ln-wrap { text-align: center; }
+.ln-eyebrow {
+  display: inline-flex; align-items: center; gap: 8px;
+  border: 1px solid #232936; border-radius: 999px;
+  background: #12151C; padding: 6px 14px;
+  font-size: 13px; letter-spacing: 0.01em;
+}
+.ln-eyebrow-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: #3DD6A5; flex-shrink: 0;
+}
+.ln-hero h1 {
+  font-size: clamp(40px, 6vw, 64px);
+  line-height: 1.04; letter-spacing: -0.035em;
+  max-width: 19ch; margin-inline: auto;
+}
+.ln-hero-sub {
+  font-size: 18px; line-height: 1.65;
+  max-width: 58ch; margin: 24px auto 0;
+}
+.ln-hero-ctas { justify-content: center; margin-top: 36px; }
+.ln-hero-points {
+  list-style: none; margin: 24px 0 0; padding: 0;
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 28px;
+  color: #9AA3B2; font-size: 14px; font-weight: 500;
+  animation: ln-rise 600ms var(--ln-ease) 300ms both;
+}
+.ln-hero-points li { display: inline-flex; align-items: center; gap: 8px; }
+.ln-hero-points li::before {
+  content: ""; width: 6px; height: 6px; border-radius: 50%;
+  background: #FF6A2B; flex-shrink: 0;
+}
+.ln-preview-stage {
+  margin-top: 64px; text-align: left;
+  border-radius: 16px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+}
+.ln-console { border-radius: 16px; }
+.ln-section { padding: 88px 0; }
+.ln-section-eyebrow {
+  color: #FF6A2B; font-size: 13px; font-weight: 700;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  margin: 0 0 12px;
+}
+.ln-section-head h2 { font-size: clamp(26px, 3.4vw, 36px); }
+.ln-demo-section { background: #0D1016; border-bottom: 1px solid #232936; padding-top: 72px; }
+.ln-demo-frame { border-radius: 16px; box-shadow: 0 24px 64px rgba(0, 0, 0, 0.4); }
+.ln-feature { border-radius: 16px; padding: 28px; }
+.ln-feature:hover { border-color: rgba(255, 106, 43, 0.45); }
+.ln-feature-icon { color: #FF6A2B; background: rgba(255, 106, 43, 0.1); border-color: rgba(255, 106, 43, 0.3); }
+.ln-cta {
+  border-radius: 16px; padding: 56px;
+  background:
+    radial-gradient(560px 260px at 12% 0%, rgba(255, 106, 43, 0.14), rgba(18, 21, 28, 0) 70%),
+    #12151C;
+}
+.ln-nav { background: #0A0C10; }
+.ln-btn-lg { padding: 14px 28px; border-radius: 12px; }
+
+/* ---------- OAuth buttons ---------- */
+.ln-oauth { display: grid; gap: 10px; margin-bottom: 4px; }
+.ln-oauth-btn {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  width: 100%; min-height: 48px; padding: 12px 16px;
+  border-radius: 10px; border: 1px solid #232936;
+  background: #0A0C10; color: #ECEEF2;
+  font-size: 15px; font-weight: 600; cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+.ln-oauth-btn:hover:not(:disabled) { background: #181C25; border-color: rgba(139, 152, 184, 0.5); }
+.ln-oauth-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.ln-oauth-setup {
+  font-size: 11px; font-weight: 700; letter-spacing: 0.04em;
+  color: #F2B24C; border: 1px solid rgba(242, 178, 76, 0.45);
+  border-radius: 999px; padding: 2px 8px; white-space: nowrap;
+}
+.ln-oauth-divider {
+  display: flex; align-items: center; gap: 14px;
+  color: #9AA3B2; font-size: 13px; margin: 14px 0 10px;
+}
+.ln-oauth-divider::before, .ln-oauth-divider::after {
+  content: ""; flex: 1; height: 1px; background: #232936;
+}
+
+/* ---------- Collapsible mapping / preview ---------- */
+.syn-collapse-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; }
+.syn-collapse-chevron { transition: transform 150ms ease; }
+.syn-collapse-chevron.is-open { transform: rotate(180deg); }
+.syn-collapse { animation: syn-collapse-in 180ms ease both; }
+@keyframes syn-collapse-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .syn-collapse, .ln-hero-points { animation: none; }
+  .syn-collapse-chevron { transition: none; }
+}
+
+/* ---------- App-wide polish ---------- */
+.card-syn, .kpi-card, .premium-card { border-radius: 14px; }
+.seg-control { flex-wrap: wrap; }
+.seg-btn { min-height: 36px; }
+button:focus-visible, a:focus-visible, select:focus-visible,
+input:focus-visible, [tabindex]:focus-visible {
+  outline: 2px solid #FF6A2B; outline-offset: 2px;
+}
+.table-syn th { font-size: 0.8rem; letter-spacing: 0.02em; }
+.empty-state, .syn-empty { text-align: center; padding: 40px 24px; }
+@media (max-width: 640px) {
+  .ln-hero { padding: 56px 0 48px; }
+  .ln-section { padding: 56px 0; }
+  .ln-cta { padding: 36px 24px; }
+  .ln-hero-points { gap: 8px 18px; font-size: 13px; }
+}

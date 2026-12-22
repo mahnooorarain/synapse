@@ -38,6 +38,19 @@ import {
 } from './report-export';
 import { generateRecommendations } from './recommendations-engine';
 
+/** Older persisted anomalies may carry a negative usual-range lower bound;
+ *  revenue/refund/quantity/count metrics cannot go below zero, so clamp on read. */
+function sanitizeAnomaly<T extends { expectedLow: number; baseline?: number; explanation?: string }>(anomaly: T): T {
+  return {
+    ...anomaly,
+    expectedLow: Math.max(0, Number(anomaly.expectedLow) || 0),
+    baseline: anomaly.baseline === undefined ? anomaly.baseline : Math.max(0, Number(anomaly.baseline) || 0),
+    explanation: anomaly.explanation
+      ? anomaly.explanation.replace(/(usual range \()-?[\d,.]+/g, '$10').replace(/\(\s*-[\d,.]+(\s+to\s+)/g, '(0$1')
+      : anomaly.explanation,
+  };
+}
+
 @Injectable()
 export class InsightsService {
   constructor(
@@ -107,8 +120,19 @@ export class InsightsService {
     return saved;
   }
 
-  async latestForecast(userId: string, datasetId: string) {
+  async latestForecast(userId: string, datasetId: string, role?: string) {
     await this.datasetsService.getOwned(userId, datasetId);
+    // Viewers cannot call generate (403), so their first read creates the
+    // forecast from their (sample) dataset — same first-read pattern the
+    // anomalies endpoint already uses.
+    if (role === 'viewer') {
+      const existing = await this.forecasts.findOne({
+        where: { ownerId: userId, datasetId },
+        order: { createdAt: 'DESC' },
+      });
+      if (!existing) return this.generateForecast(userId, datasetId, 3);
+      return existing;
+    }
     const forecast = await this.forecasts.findOne({
       where: { ownerId: userId, datasetId },
       order: { createdAt: 'DESC' },
@@ -153,13 +177,13 @@ export class InsightsService {
       (anomaly) =>
         (!severity || anomaly.severity === severity) && (!metric || anomaly.metric === metric),
     );
-    return { datasetId, total: saved.length, anomalies: filtered };
+    return { datasetId, total: saved.length, anomalies: filtered.map(sanitizeAnomaly) };
   }
 
   async getAnomaly(userId: string, id: string) {
     const anomaly = await this.anomaliesRepo.findOne({ where: { id, ownerId: userId } });
     if (!anomaly) throw new NotFoundException('Anomaly not found.');
-    return anomaly;
+    return sanitizeAnomaly(anomaly);
   }
 
   // ---------------- Recommendations ----------------
@@ -185,12 +209,16 @@ export class InsightsService {
     return { datasetId, recommendations: saved };
   }
 
-  async listRecommendations(userId: string, datasetId: string) {
+  async listRecommendations(userId: string, datasetId: string, role?: string) {
     await this.datasetsService.getOwned(userId, datasetId);
-    const recommendations = await this.recommendationsRepo.find({
+    let recommendations = await this.recommendationsRepo.find({
       where: { ownerId: userId, datasetId },
       order: { createdAt: 'ASC' },
     });
+    if (recommendations.length === 0 && role === 'viewer') {
+      const generated = await this.generateRecommendations(userId, datasetId);
+      recommendations = generated.recommendations;
+    }
     return { datasetId, recommendations };
   }
 
@@ -416,12 +444,23 @@ export class InsightsService {
     return report;
   }
 
-  async listReports(userId: string) {
-    const reports = await this.reportsRepo.find({
+  async listReports(userId: string, role?: string) {
+    let reports = await this.reportsRepo.find({
       where: { ownerId: userId },
       order: { createdAt: 'DESC' },
       take: 100,
     });
+    if (reports.length === 0 && role === 'viewer') {
+      const datasets = await this.datasetsService.listMine(userId, role);
+      if (datasets.length > 0) {
+        await this.generateReport(userId, datasets[0].id, 'executive');
+        reports = await this.reportsRepo.find({
+          where: { ownerId: userId },
+          order: { createdAt: 'DESC' },
+          take: 100,
+        });
+      }
+    }
     // List view does not need the full summary payload.
     return {
       reports: reports.map(({ summary, ...rest }) => ({

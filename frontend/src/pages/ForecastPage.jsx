@@ -11,10 +11,11 @@ import AppShell from '../components/AppShell';
 import { DatasetPicker, NoDatasetEmptyState } from '../components/DatasetPicker';
 import { QualityRing, Skeleton } from '../components/ui';
 import { useDatasets } from '../context/DatasetContext';
+import { useAuth } from '../context/AuthContext';
 import { useToast } from '../hooks/useToast';
 import { getErrorMessage } from '../services/api';
 import { fetchLatestForecast, generateForecast } from '../services/insightsService';
-import { formatMoney, formatPercent } from '../utils/format';
+import { clampRangeLow, formatMoney, formatPercent } from '../utils/format';
 import '../styles/inner-pages.css';
 
 const HORIZONS = [3, 6, 12];
@@ -115,6 +116,7 @@ function downloadChartPng(container, fileName) {
 }
 
 export default function ForecastPage() {
+  const { canEdit } = useAuth();
   const { datasets, selectedDatasetId } = useDatasets();
   const notify = useNotify();
   const [horizon, setHorizon] = useState(3);
@@ -263,7 +265,7 @@ export default function ForecastPage() {
                     )}
                   </div>
                   <div className="col-md-4">
-                    <button type="button" className="btn btn-syn" onClick={generate} disabled={loading}>
+                    <button type="button" className="btn btn-syn" onClick={generate} disabled={loading || !canEdit} title={!canEdit ? 'Viewer role is read-only' : undefined}>
                       {loading
                         ? <span className="spinner-border spinner-border-sm me-2" role="status" />
                         : <RefreshCw size={16} className="me-2" />}
@@ -282,8 +284,12 @@ export default function ForecastPage() {
 
             {!result && !loading && (
               <div className="card-syn premium-card syn-forecast-empty mb-4 d-flex flex-wrap align-items-center justify-content-between gap-2">
-                <span>No forecast yet. Choose a horizon and generate one.</span>
-                <button type="button" className="btn btn-syn btn-sm" onClick={generate} disabled={loading}>
+                <span>
+                  No forecast yet. Choose a horizon above and generate one — you will
+                  see expected revenue by month, a confidence range, and how accurate
+                  the model was on past months.
+                </span>
+                <button type="button" className="btn btn-syn btn-sm" onClick={generate} disabled={loading || !canEdit} title={!canEdit ? 'Viewer role is read-only' : undefined}>
                   <RefreshCw size={15} className="me-2" />Generate forecast
                 </button>
               </div>
@@ -528,7 +534,7 @@ export default function ForecastPage() {
                                   <tr key={point.period}>
                                     <td>{point.period}</td>
                                     <td className="fw-semibold">{formatMoney(point.predictedRevenue)}</td>
-                                    <td>{formatMoney(point.lowerBound)} – {formatMoney(point.upperBound)}</td>
+                                    <td>{formatMoney(clampRangeLow(point.lowerBound))} – {formatMoney(point.upperBound)}</td>
                                     {scenarioActive && (
                                       <td>{formatMoney(point.predictedRevenue * scenarioFactor)}</td>
                                     )}

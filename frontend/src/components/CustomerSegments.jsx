@@ -83,9 +83,12 @@ export default function CustomerSegments({ datasetId, fmtMoney = formatMoney }) 
     .map((seg) => ({ name: seg.name, value: donutByCount ? (seg.count || 0) : Math.abs(seg.revenue || 0) }))
     .filter((row) => row.value > 0);
   const donutTotal = donutData.reduce((sum, row) => sum + row.value, 0);
-  const methodLabel = typeof payload?.method === 'string' && payload.method.trim()
+  // The backend method string is a full explanation sentence; show only the
+  // short label on screen and keep the explanation in the chip tooltip.
+  const methodDetail = typeof payload?.method === 'string' && payload.method.trim()
     ? payload.method
-    : 'Rule-based RFM';
+    : 'Rule-based recency / frequency / monetary scoring';
+  const methodLabel = 'Rule-based RFM';
 
   return (
     <section className="card-syn segments-card p-3" style={{ marginBottom: 16 }} aria-label="Customer segments">
@@ -95,7 +98,7 @@ export default function CustomerSegments({ datasetId, fmtMoney = formatMoney }) 
           Customer segments
         </h2>
         <div className="d-flex align-items-center gap-2 flex-wrap">
-          <span className="chip" title="Rule-based recency / frequency / monetary scoring">
+          <span className="chip" title={methodDetail}>
             {methodLabel}
           </span>
           {totalCustomers !== null && totalCustomers > 0 && (

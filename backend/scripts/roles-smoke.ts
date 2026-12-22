@@ -15,6 +15,8 @@ import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
 import { ActivityService } from '../src/activity/activity.service';
 import { AuthService } from '../src/auth/auth.service';
+import { OAuthService } from '../src/auth/oauth.service';
+import { DatasetsService } from '../src/datasets/datasets.service';
 import { RegisterDto } from '../src/auth/dto/register.dto';
 import { RolesGuard } from '../src/auth/guards/roles.guard';
 import { chunkAnswerWords, streamAskResponse } from '../src/insights/ask-stream';
@@ -309,6 +311,57 @@ async function main() {
   assert.strictEqual(errorEvents[0].data.statusCode, 404);
   assert.ok(bad.response.writableEnded, 'response ended after error event');
   console.log('SSE ask stream: ok');
+
+  // ---- Viewer seed: read-only account still gets readable sample data ----
+  {
+    const datasetRows: any[] = [];
+    let recordCount = 0;
+    const datasetsRepo: any = {
+      find: async ({ where = {} }: any = {}) =>
+        datasetRows.filter((row) => Object.entries(where).every(([k, v]) => row[k] === v)),
+    };
+    const dataSource: any = {
+      transaction: async (work: any) =>
+        work({
+          create: (_entity: any, value: any) => ({ ...value }),
+          save: async (a: any, b?: any) => {
+            if (Array.isArray(b)) { recordCount += b.length; return b; }
+            const saved = { ...a, id: 'seeded-dataset', createdAt: new Date() };
+            datasetRows.push(saved);
+            return saved;
+          },
+        }),
+    };
+    const workspaces: any = { ensureDefaultWorkspace: async () => ({ id: 'ws-1' }) };
+    const datasets = new DatasetsService(datasetsRepo, {} as any, workspaces, dataSource);
+    const viewerDatasets = await datasets.listMine('viewer-1', VIEWER);
+    assert.strictEqual(viewerDatasets.length, 1, 'viewer gets seeded sample dataset');
+    assert.ok(String(viewerDatasets[0].originalFileName).includes('read-only demo'));
+    assert.ok(viewerDatasets[0].rowCount > 200, 'seeded dataset has real rows');
+    assert.ok(recordCount > 200, 'seeded records persisted');
+    const again = await datasets.listMine('viewer-1', VIEWER);
+    assert.strictEqual(again.length, 1, 'seed happens once only');
+    const analystDatasets = await datasets.listMine('analyst-1', ANALYST);
+    assert.strictEqual(analystDatasets.length, 0, 'analyst is not auto-seeded');
+    console.log('Viewer sample seed: ok');
+  }
+
+  // ---- OAuth: unconfigured providers report honestly, never fake ----
+  {
+    const config: any = { get: (_key: string, fallback?: string) => fallback };
+    const oauth = new OAuthService(config, {} as any);
+    assert.deepStrictEqual(oauth.providers(), { google: false, github: false });
+    assert.throws(() => oauth.authorizationUrl('google'), /not set up/);
+    const configured: any = {
+      get: (key: string, fallback?: string) =>
+        key.endsWith('_CLIENT_ID') ? 'cid' : key.endsWith('_CLIENT_SECRET') ? 'secret' : fallback,
+    };
+    const oauth2 = new OAuthService(configured, {} as any);
+    assert.deepStrictEqual(oauth2.providers(), { google: true, github: true });
+    assert.ok(oauth2.authorizationUrl('google').startsWith('https://accounts.google.com/'));
+    assert.ok(oauth2.authorizationUrl('github').startsWith('https://github.com/login/oauth/authorize'));
+    console.log('OAuth providers: ok');
+  }
 
   console.log('roles-smoke: ALL CHECKS PASSED');
 }

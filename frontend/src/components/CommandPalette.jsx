@@ -175,7 +175,6 @@ export default function CommandPalette({ open, onClose, onOpenShortcuts }) {
     ];
     if (canEdit) return allItems;
     const viewerHidden = new Set([
-      'nav-ai', 'nav-forecast', 'nav-anomalies', 'nav-recommendations',
       'act-upload', 'act-ask-ai', 'act-forecast', 'act-recommendations', 'act-report',
     ]);
     return allItems.filter(

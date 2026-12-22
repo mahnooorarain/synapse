@@ -1,0 +1,317 @@
+/* ==========================================================================
+   Vintra-style adaptation for SYNAPSE (final layer, imported last).
+   Design language only: warm dark glass, amber accent, floating cards,
+   right icon rail, map markers. Content/data remain SYNAPSE real data.
+   Ghosting guardrails: glass blur only on small floating surfaces (rail,
+   topbar pills, stage cards); large scrolling cards stay near-opaque;
+   motion is opacity/colour + rail width + one intro rise, reduced-motion off.
+   ========================================================================== */
+:root{
+  --v-bg:#170d05; --v-card:rgba(36,23,12,.88); --v-card-solid:#24170c;
+  --v-tile:rgba(255,232,200,.055); --v-line:rgba(255,226,190,.14);
+  --v-line2:rgba(255,226,190,.24); --v-text:#f7ecdc; --v-muted:#c2ab8d;
+  --v-accent:#f2b25c; --v-ember:#ff6a2b; --v-ink:#2b1a06;
+  --v-ease:cubic-bezier(.22,1,.36,1);
+  --bg:#170d05; --surface:#24170c; --raised:#31200f; --border:rgba(255,226,190,.16);
+  --text:#f7ecdc; --muted:#c2ab8d; --accent:#f2b25c; --accent-hover:#ffc273;
+  --accent-soft:rgba(242,178,92,.16); --on-accent:#2b1a06;
+  --bs-body-bg:#170d05; --bs-body-color:#f7ecdc; --bs-border-color:rgba(255,226,190,.16);
+}
+html,body,#root{background:#170d05!important;color:var(--v-text)}
+body{font-variant-numeric:tabular-nums}
+a{color:#f2c078} a:hover{color:#ffd089}
+::selection{background:rgba(242,178,92,.4)}
+
+/* ---------- App canvas: warm data-map backdrop (static, no repaint anim) */
+.vintra-shell{position:relative;background:
+  radial-gradient(900px 520px at 78% -10%,rgba(255,106,43,.20),transparent 65%),
+  radial-gradient(760px 520px at 8% 0%,rgba(242,178,92,.14),transparent 60%),
+  radial-gradient(1000px 700px at 55% 115%,rgba(45,212,191,.07),transparent 60%),
+  linear-gradient(160deg,#201106 0%,#170d05 55%,#120a04 100%)!important}
+.dashboard-main{background:transparent!important;min-width:0}
+.dashboard-main>.page-enter{max-width:1560px;margin-inline:auto}
+
+/* ---------- Floating glass cards everywhere in app ---------- */
+.dashboard-main .card-syn,.dashboard-main .premium-card,.dashboard-main .kpi-card,
+.dashboard-main .chart-card-polish,.dashboard-main .dash-ai-panel,
+.dashboard-main .dash-anomalies-card,.dashboard-main .dash-recs-card,
+.dashboard-main .dash-more-panel,.dashboard-main .empty-state,
+.dashboard-main .syn-b-section,.dashboard-main .segment-card{
+  background:var(--v-card)!important;border:1px solid var(--v-line)!important;
+  border-radius:20px!important;box-shadow:0 18px 40px rgba(12,6,1,.35)!important;
+  color:var(--v-text)}
+.dashboard-main .card-syn:hover,.dashboard-main .premium-card:hover{border-color:var(--v-line2)!important}
+.text-muted-syn{color:var(--v-muted)!important}
+.btn-syn{background:linear-gradient(160deg,#f7c06d,#e9a043)!important;border-color:transparent!important;color:var(--v-ink)!important;font-weight:600;border-radius:12px}
+.btn-syn:hover:not(:disabled){background:linear-gradient(160deg,#ffd089,#f0a545)!important;color:var(--v-ink)!important}
+.btn-ghost-syn{border:1px solid var(--v-line)!important;background:rgba(255,232,200,.06)!important;color:var(--v-text)!important;border-radius:12px}
+.btn-ghost-syn:hover:not(:disabled){background:rgba(255,232,200,.12)!important;color:#fff!important}
+.form-control-syn,.form-select,.form-control{background:rgba(23,13,5,.85)!important;border:1px solid var(--v-line)!important;color:var(--v-text)!important;border-radius:12px}
+.form-control-syn:focus,.form-select:focus,.form-control:focus{border-color:var(--v-accent)!important;box-shadow:0 0 0 3px rgba(242,178,92,.22)!important}
+.seg-control{background:rgba(23,13,5,.8)!important;border:1px solid var(--v-line);border-radius:999px;padding:3px}
+.seg-btn{border-radius:999px!important;color:var(--v-muted)}
+.seg-btn.active{background:var(--v-accent)!important;color:var(--v-ink)!important;font-weight:600}
+.status-pill{border-radius:999px}
+table,.table,.table-syn{background-color:transparent!important;--bs-table-bg:transparent;--bs-table-hover-bg:rgba(255,232,200,.06)}
+thead th,.table-syn thead th{background-color:#31200f!important;color:var(--v-text)}
+tbody td,.table-syn tbody td{background-color:transparent!important;color:var(--v-text)}
+tbody tr:hover td{background-color:rgba(255,232,200,.05)!important}
+.dropdown-syn,.palette-panel,.notif-popover,.toast-item{background:#2a1a0d!important;border:1px solid var(--v-line2)!important;border-radius:16px!important}
+
+/* ---------- Top bar: brand + search pill + profile (Vintra) ---------- */
+.sticky-topbar{background:rgba(23,13,5,.92)!important;border-bottom:1px solid var(--v-line)!important;
+  backdrop-filter:blur(14px) saturate(1.15)!important;-webkit-backdrop-filter:blur(14px) saturate(1.15)!important}
+.vintra-topbrand{display:flex;align-items:center;gap:16px;min-width:0}
+.vintra-brand-slot .brand-text{font-size:24px;font-weight:600;letter-spacing:-.02em}
+.vintra-brand-slot .brand-mark svg rect:first-child{fill:#f2b25c}
+.topbar-title-compact{font-size:17px!important;color:var(--v-muted);font-weight:500;white-space:nowrap}
+.search-trigger{border-radius:999px!important;background:rgba(36,23,12,.9)!important;border:1px solid var(--v-line)!important;color:var(--v-muted)!important;min-height:46px}
+.search-trigger:hover{border-color:var(--v-line2)!important;color:var(--v-text)!important}
+.topbar-profile-btn{border-radius:999px!important;padding:6px 14px 6px 6px!important}
+.avatar-syn{background:linear-gradient(160deg,#f8c574,#e9a043)!important;color:var(--v-ink)!important;font-weight:600}
+.health-pill{background:rgba(36,23,12,.9)!important;border:1px solid var(--v-line)!important;border-radius:999px;color:var(--v-muted)}
+.topbar-dataset .form-select{border-radius:999px!important;min-height:42px}
+
+/* ---------- Right icon rail (desktop) ---------- */
+@media (min-width:1024px){
+  .dashboard-main{padding-right:104px!important}
+  .vintra-rail{position:fixed!important;top:92px;right:16px;left:auto;z-index:65;
+    width:64px!important;height:auto!important;max-height:calc(100dvh - 112px);
+    padding:8px!important;border-radius:32px!important;overflow:hidden;
+    background:rgba(31,20,10,.88)!important;border:1px solid var(--v-line)!important;
+    box-shadow:0 18px 40px rgba(12,6,1,.4)!important;
+    backdrop-filter:blur(14px) saturate(1.15)!important;-webkit-backdrop-filter:blur(14px)!important;
+    transition:width .3s var(--v-ease)!important}
+  .vintra-rail:hover,.vintra-rail:focus-within{width:214px!important}
+  .vintra-rail .sidebar-head{display:none!important}
+  .vintra-rail .sidebar-nav{overflow:visible!important;display:flex;flex-direction:column;gap:2px}
+  .vintra-rail .sidebar-group-label{display:none!important}
+  .vintra-rail .sidebar-group{display:flex;flex-direction:column;gap:2px}
+  .vintra-rail .sidebar-link{display:flex;align-items:center;gap:12px;height:46px;
+    padding:0 12px!important;border-radius:22px!important;color:var(--v-text)!important;
+    border:1px solid transparent!important;white-space:nowrap;overflow:hidden}
+  .vintra-rail .sidebar-link:hover{background:rgba(255,232,200,.10)!important}
+  .vintra-rail .sidebar-link.active{background:linear-gradient(160deg,#f7c06d,#e9a043)!important;color:var(--v-ink)!important}
+  .vintra-rail .sidebar-link.active .sidebar-icon{color:var(--v-ink)!important}
+  .vintra-rail .sidebar-icon{flex:0 0 auto;display:inline-flex}
+  .vintra-rail .nav-label{opacity:0;transform:translateX(-6px);transition:opacity .2s ease .08s,transform .2s ease .08s!important;font-size:14.5px;font-weight:500}
+  .vintra-rail:hover .nav-label,.vintra-rail:focus-within .nav-label{opacity:1;transform:none}
+  .vintra-rail .nav-badge{margin-left:auto;background:#ff9a3d!important;color:#2b1a06!important;border:none!important;font-weight:700}
+  .dashboard-shell.sidebar-collapsed .vintra-rail .nav-label{display:block}
+  .dashboard-shell.sidebar-collapsed .vintra-rail .nav-badge{display:inline-flex}
+}
+
+/* ---------- Dashboard command stage ---------- */
+.vintra-dashboard{animation:vintra-rise .45s var(--v-ease) both}
+@keyframes vintra-rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.vintra-stage{position:relative;overflow:hidden;border-radius:24px;border:1px solid var(--v-line2);
+  margin:4px 0 14px;padding:18px;min-height:340px;
+  background:
+    radial-gradient(620px 300px at 72% 20%,rgba(242,178,92,.28),transparent 65%),
+    radial-gradient(520px 320px at 18% 90%,rgba(255,106,43,.18),transparent 65%),
+    linear-gradient(150deg,#3a2110 0%,#241407 48%,#180d04 100%);
+  box-shadow:0 22px 50px rgba(10,5,0,.45)}
+.vintra-stage::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background:
+    repeating-linear-gradient(102deg,transparent 0 34px,rgba(255,226,190,.055) 34px 35px),
+    repeating-linear-gradient(12deg,transparent 0 52px,rgba(255,226,190,.04) 52px 53px)}
+.vintra-stage::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(120% 90% at 60% 45%,transparent 55%,rgba(20,10,3,.42) 100%)}
+.vintra-stage>*{position:relative;z-index:2}
+.vintra-workorder{position:absolute;left:18px;top:18px;width:min(360px,42%);padding:18px 20px;border-radius:20px;
+  background:rgba(31,20,10,.86);border:1px solid var(--v-line);
+  backdrop-filter:blur(16px) saturate(1.15)!important;-webkit-backdrop-filter:blur(16px)!important;
+  box-shadow:0 18px 40px rgba(12,6,1,.38)}
+.vintra-eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--v-accent);font-weight:700}
+.vintra-workorder h2{font-size:20px;font-weight:600;margin:6px 0 4px;overflow-wrap:anywhere}
+.vintra-workorder p{color:var(--v-muted);font-size:13px;margin:0 0 14px}
+.vintra-progress-row{display:flex;justify-content:space-between;font-size:12.5px;color:var(--v-muted);margin-bottom:7px}
+.vintra-progress-row strong{color:var(--v-text)}
+.vintra-segments{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.vintra-segments span{height:24px;border-radius:6px;background:rgba(255,232,200,.10)}
+.vintra-segments span.on{background:linear-gradient(180deg,#f7c06d,#eba24a)}
+.vintra-workorder-meta{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:12px;color:var(--v-muted)}
+.vintra-text-link{display:inline-flex;align-items:center;gap:6px;margin-top:12px;font-size:13px;font-weight:600;text-decoration:none}
+.vintra-map{position:absolute;inset:0;z-index:2}
+.vintra-marker{position:absolute;width:0;height:0;text-decoration:none;color:var(--v-text);background:none;border:none;padding:0;cursor:pointer}
+.vintra-marker-dot{position:absolute;left:-7px;top:-7px;width:15px;height:15px;border-radius:50%;background:#fff;
+  box-shadow:0 0 0 3px rgba(31,20,10,.35),0 2px 8px rgba(0,0,0,.35)}
+.vintra-marker-dot.ready{background:var(--v-accent);box-shadow:0 0 0 3px rgba(255,231,191,.9),0 0 14px rgba(242,178,92,.8)}
+.vintra-marker-dot.ready::after{content:"";position:absolute;inset:-9px;border-radius:50%;border:1px solid rgba(242,178,92,.6);animation:vintra-ping 2.4s var(--v-ease) infinite}
+@keyframes vintra-ping{from{transform:scale(.4);opacity:.9}to{transform:scale(1.6);opacity:0}}
+.vintra-marker-stem{position:absolute;left:-.6px;bottom:7px;width:1.2px;height:14px;background:rgba(255,236,210,.6)}
+.vintra-marker-pill{position:absolute;bottom:21px;left:0;transform:translateX(-50%);display:inline-flex;align-items:center;gap:7px;
+  height:34px;padding:0 15px;border-radius:17px;white-space:nowrap;font-size:14px;font-weight:500;color:var(--v-text);
+  background:rgba(31,20,10,.86);border:1px solid var(--v-line);
+  backdrop-filter:blur(10px)!important;-webkit-backdrop-filter:blur(10px)!important}
+.vintra-marker-pill i{width:8px;height:8px;border-radius:50%;background:#fff;flex:0 0 auto}
+.vintra-marker-pill em{font-style:normal;color:var(--v-muted)}
+.vintra-marker-pill.ready i{background:var(--v-accent)} .vintra-marker-pill.ready em{color:var(--v-accent)}
+.vintra-marker:hover .vintra-marker-pill{background:rgba(45,29,14,.94);border-color:var(--v-line2)}
+.m-anomaly{left:56%;top:30%}.m-forecast{left:82%;top:24%}.m-ready{left:68%;top:58%}.m-decision{left:48%;top:78%}
+.vintra-detail{position:absolute;right:118px;top:92px;width:min(300px,86vw);padding:9px;border-radius:18px;z-index:6;
+  background:rgba(31,20,10,.92);border:1px solid var(--v-line2);
+  backdrop-filter:blur(18px)!important;-webkit-backdrop-filter:blur(18px)!important;
+  box-shadow:0 22px 50px rgba(10,5,0,.5);animation:vintra-detail-in .2s var(--v-ease) both}
+@keyframes vintra-detail-in{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
+.vintra-detail-photo{height:112px;border-radius:11px;position:relative;
+  background:linear-gradient(160deg,rgba(23,13,5,.08),rgba(23,13,5,.45)),url('/demo-poster.jpg') 50% 30%/cover}
+.vintra-detail-photo span{position:absolute;left:8px;top:8px;display:inline-flex;align-items:center;gap:6px;
+  padding:5px 10px;border-radius:999px;background:rgba(31,20,10,.82);font-size:12px;font-weight:600}
+.vintra-detail-photo i{width:6px;height:6px;border-radius:50%;background:var(--v-accent)}
+.vintra-detail-body{padding:12px 8px 6px}
+.vintra-detail-body h3{font-size:16px;font-weight:600;margin:0 0 6px}
+.vintra-detail-body p{font-size:13px;color:var(--v-muted);margin:0 0 12px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.vintra-detail-stats{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;color:var(--v-muted);margin-bottom:14px;flex-wrap:wrap}
+.vintra-detail-stats strong{color:var(--v-text)}
+.vintra-detail-actions{display:flex;gap:8px}
+.vintra-go{flex:1;display:inline-flex;align-items:center;justify-content:center;min-height:40px;border-radius:11px;
+  background:linear-gradient(160deg,#f7c06d,#e9a043);color:var(--v-ink)!important;font-weight:600;font-size:13.5px;text-decoration:none;padding:8px}
+.vintra-refresh{display:inline-flex;align-items:center;gap:6px;min-height:40px;border-radius:11px;padding:8px 12px;
+  background:rgba(255,232,200,.07);border:1px solid var(--v-line);color:var(--v-text);font-size:13px}
+.vintra-layers{position:absolute;right:18px;top:18px;display:flex;flex-direction:column;align-items:flex-end;gap:9px;z-index:5}
+.vintra-layer-group{display:flex;gap:6px}
+.vintra-layer{min-height:36px;padding:0 15px;border-radius:999px;font-size:13.5px;font-weight:500;color:var(--v-text);
+  background:rgba(31,20,10,.86);border:1px solid var(--v-line);cursor:pointer;
+  backdrop-filter:blur(10px)!important;-webkit-backdrop-filter:blur(10px)!important}
+.vintra-layer.on{background:var(--v-accent);color:var(--v-ink);border-color:transparent;font-weight:600}
+.vintra-layer:disabled{opacity:.45;cursor:not-allowed}
+.vintra-revenue-bars{position:absolute;right:18px;bottom:16px;width:min(430px,44%);padding:14px 16px 10px;border-radius:18px;
+  background:rgba(31,20,10,.86);border:1px solid var(--v-line);
+  backdrop-filter:blur(14px)!important;-webkit-backdrop-filter:blur(14px)!important}
+.vintra-bars-head{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--v-muted);margin-bottom:8px}
+.vintra-bars-head strong{color:var(--v-text)}
+.vintra-bars{display:flex;align-items:flex-end;gap:7px;height:92px}
+.vintra-bars button{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px;background:none;border:none;padding:0;cursor:pointer;min-width:0}
+.vintra-bars button span{display:block;width:100%;border-radius:4px 4px 2px 2px;
+  background:linear-gradient(180deg,rgba(214,160,92,.95),rgba(150,100,48,.75))}
+.vintra-bars button.on span{background:linear-gradient(180deg,#ffd089,#f0a545);box-shadow:0 0 14px rgba(242,178,92,.4)}
+.vintra-bars button:hover span{filter:brightness(1.18)}
+.vintra-bars small{font-size:11px;color:var(--v-muted)}
+.vintra-empty{font-size:13px;color:var(--v-muted);margin:0}
+.dash-kpi{border-radius:20px!important}
+.dash-kpi-icon{background:rgba(242,178,92,.14)!important;color:var(--v-accent)!important;border:1px solid rgba(242,178,92,.3)}
+.dash-select-wrap{background:rgba(36,23,12,.9)!important;border:1px solid var(--v-line)!important;border-radius:999px!important}
+
+/* ---------- Landing + auth harmonized ---------- */
+.ln-nav{background:rgba(23,13,5,.92)!important;border-bottom:1px solid var(--v-line)!important;
+  backdrop-filter:blur(14px)!important;-webkit-backdrop-filter:blur(14px)!important}
+.ln-hero{background:radial-gradient(820px 420px at 72% -60px,rgba(242,178,92,.22),transparent 65%),
+  radial-gradient(700px 420px at 12% 0%,rgba(255,106,43,.14),transparent 60%),#170d05!important;border-bottom:1px solid var(--v-line)!important}
+.ln-eyebrow,.ln-feature,.ln-cta,.ln-auth-card,.ln-preview,.ln-console{background:rgba(36,23,12,.9)!important;border:1px solid var(--v-line)!important;border-radius:20px!important}
+.ln-feature:hover{border-color:rgba(242,178,92,.5)!important}
+.ln-demo-section{background:#1d1107!important;border-bottom:1px solid var(--v-line)!important}
+.ln-demo-frame{border-radius:20px!important;box-shadow:0 24px 64px rgba(0,0,0,.45)}
+.ln-oauth-btn{background:rgba(23,13,5,.85)!important;border-color:var(--v-line)!important;color:var(--v-text)!important;border-radius:12px!important}
+
+/* ---------- Tablet / mobile: stacked, bottom dock rail ---------- */
+@media (max-width:1023px){
+  .vintra-rail{position:fixed!important;left:50%;right:auto;bottom:12px;top:auto;transform:translateX(-50%);
+    z-index:70;width:auto!important;max-width:calc(100vw - 20px);height:auto!important;padding:6px!important;
+    border-radius:999px!important;background:rgba(31,20,10,.94)!important;border:1px solid var(--v-line2)!important;
+    box-shadow:0 18px 40px rgba(12,6,1,.5)!important;overflow-x:auto;overflow-y:hidden}
+  .vintra-rail .sidebar-head,.vintra-rail .sidebar-group-label,.vintra-rail .nav-label{display:none!important}
+  .vintra-rail .sidebar-nav,.vintra-rail .sidebar-group{display:flex!important;flex-direction:row!important;gap:2px;overflow:visible!important}
+  .vintra-rail .sidebar-link{width:44px;height:44px;padding:0!important;display:inline-flex;align-items:center;justify-content:center;border-radius:50%!important;position:relative}
+  .vintra-rail .sidebar-link.active{background:linear-gradient(160deg,#f7c06d,#e9a043)!important;color:var(--v-ink)!important}
+  .vintra-rail .nav-badge{position:absolute;top:2px;right:2px;margin:0;background:#ff9a3d!important;color:#2b1a06!important;border:none!important}
+  .dashboard-main{padding-bottom:92px!important}
+  .vintra-brand-slot .brand-text{font-size:20px}
+  .topbar-title-compact{display:none}
+  .vintra-stage{min-height:0;padding:14px;display:flex;flex-direction:column;gap:14px}
+  .vintra-workorder,.vintra-revenue-bars{position:relative;left:auto;right:auto;top:auto;bottom:auto;width:100%}
+  .vintra-map{position:relative;inset:auto;height:250px;border-radius:18px;border:1px solid var(--v-line);
+    background:radial-gradient(420px 220px at 70% 25%,rgba(242,178,92,.3),transparent 65%),linear-gradient(150deg,#3a2110,#180d04)}
+  .m-anomaly{left:30%;top:34%}.m-forecast{left:76%;top:26%}.m-ready{left:58%;top:62%}.m-decision{left:28%;top:82%}
+  .vintra-detail{right:50%;transform:translateX(50%);top:auto;bottom:12px}
+  @keyframes vintra-detail-in{from{opacity:0}to{opacity:1}}
+  .vintra-layers{position:relative;right:auto;top:auto;flex-direction:row;flex-wrap:wrap;align-items:center}
+  .vintra-layer-group{flex-wrap:wrap}
+}
+@media (max-width:640px){
+  .vintra-marker-pill{height:30px;font-size:12px;padding:0 11px}
+  .vintra-marker-pill em{display:none}
+  .m-ready .vintra-marker-pill em{display:inline}
+  .health-label,.topbar-profile-name{display:none!important}
+  .vintra-bars{gap:4px}
+  *{font-size-adjust:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .vintra-dashboard,.vintra-detail,.vintra-marker-dot.ready::after{animation:none!important}
+  .vintra-rail,.vintra-rail .nav-label{transition:none!important}
+}
+@media print{.vintra-rail,.vintra-stage{display:none!important}.dashboard-main{padding-right:0!important}}
+
+.dashboard-shell.sidebar-collapsed .vintra-brand-slot .brand-text{display:inline!important}
+.vintra-stage-caption{position:absolute;left:18px;bottom:16px;display:flex;flex-direction:column;gap:2px;
+  padding:12px 16px;border-radius:16px;background:rgba(31,20,10,.86);border:1px solid var(--v-line);
+  backdrop-filter:blur(12px)!important;-webkit-backdrop-filter:blur(12px)!important}
+.vintra-stage-caption span{font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:var(--v-accent);font-weight:700}
+.vintra-stage-caption strong{font-size:15px;font-weight:600}
+@media (max-width:1023px){.vintra-stage-caption{position:relative;left:auto;bottom:auto}}
+
+/* ---------- Reference-video layout: one full-bleed scene (desktop) ---------- */
+@media (min-width:1280px) and (min-height:760px){
+  .topbar-slim{grid-template-columns:1fr minmax(340px,520px) 1fr!important}
+  .vintra-topbrand{justify-self:end;padding-right:18px}
+  .vintra-topbrand .topbar-title-compact{display:none}
+  .topbar-actions{justify-self:end}
+  @media (max-width:1500px){.topbar-dataset{display:none!important}}
+  .dashboard-main{padding:10px 104px 14px 14px!important}
+  .vintra-dashboard:has(.vintra-stage){position:relative;height:calc(100dvh - 92px);min-height:668px;overflow:hidden;border-radius:24px}
+  .vintra-stage{position:absolute;inset:0;margin:0;min-height:0;border-radius:24px;
+    background:
+      radial-gradient(560px 260px at 63% 56%,rgba(255,196,86,.5),rgba(242,178,92,.12) 55%,transparent 72%),
+      radial-gradient(760px 300px at 58% 38%,rgba(255,244,220,.20),transparent 62%),
+      radial-gradient(900px 520px at 82% 0%,rgba(255,140,50,.28),transparent 60%),
+      repeating-linear-gradient(104deg,rgba(60,28,8,.55) 0 7px,rgba(146,72,24,.5) 7px 13px,rgba(92,42,14,.55) 13px 22px),
+      linear-gradient(155deg,#6b3410 0%,#3d1e08 48%,#211105 100%)}
+  .vintra-stage::before{opacity:.75;background:
+      radial-gradient(620px 150px at 55% 42%,rgba(255,250,238,.28),transparent 70%),
+      repeating-linear-gradient(168deg,transparent 0 46px,rgba(255,226,190,.07) 46px 47px),
+      repeating-linear-gradient(78deg,transparent 0 64px,rgba(20,10,3,.16) 64px 66px)}
+  .vintra-map::before{content:"";position:absolute;left:47%;top:40%;width:34%;height:30%;
+    border:2px solid rgba(255,231,191,.9);border-radius:48% 52% 55% 45%/58% 46% 54% 42%;
+    background:radial-gradient(closest-side,rgba(255,196,86,.34),rgba(242,178,92,.10) 70%,transparent);
+    transform:rotate(-7deg);pointer-events:none}
+  .dash-welcome{position:absolute;top:12px;left:16px;z-index:8;margin:0!important}
+  .dash-welcome-controls{margin:0!important}
+  .dash-more-panel{position:absolute;top:62px;left:16px;z-index:30;width:min(680px,calc(100% - 130px))}
+  .vintra-workorder{left:16px;top:380px;width:402px;padding:14px 18px}
+  .vintra-segments span{height:20px}
+  .vintra-stage-caption,.vintra-revenue-bars{display:none!important}
+  .vintra-layers{right:14px;top:452px;align-items:flex-end}
+  .vintra-layer-group{flex-direction:column;align-items:flex-end}
+  .vintra-detail{right:14px;top:64px;width:292px}
+  .m-anomaly{left:54%;top:27%}.m-forecast{left:78%;top:18%}.m-ready{left:63%;top:54%}.m-decision{left:46%;top:76%}
+  /* Overview 2x2 tiles, left column */
+  .vintra-dashboard .bento-grid{position:absolute;left:16px;top:62px;width:402px;z-index:6;
+    display:grid!important;grid-template-columns:1fr 1fr;gap:10px;margin:0!important;
+    padding:42px 12px 12px;border-radius:20px;background:rgba(31,20,10,.88);
+    border:1px solid var(--v-line);box-shadow:0 18px 40px rgba(12,6,1,.38);
+    backdrop-filter:blur(16px) saturate(1.15)!important;-webkit-backdrop-filter:blur(16px)!important}
+  .vintra-dashboard .bento-grid::before{content:"Executive Overview";position:absolute;left:16px;top:13px;
+    font-size:19px;font-weight:600;color:var(--v-text)}
+  .vintra-dashboard .dash-kpi{height:118px;overflow:hidden;padding:12px!important;background:rgba(255,232,200,.055)!important;border-radius:14px!important}
+  .vintra-dashboard .dash-kpi-icon{display:none!important}
+  .vintra-dashboard .dash-kpi-value{font-size:25px!important}
+  .vintra-dashboard .dash-kpi-label{font-size:12.5px!important;color:var(--v-muted)}
+  /* Bottom centre donut + bottom right bars; AI/recs live in detail/markers */
+  .dash-row2,.dash-row3{display:contents!important}
+  .dash-row2>.col-lg-7{position:absolute;right:14px;bottom:14px;width:min(540px,38%);z-index:6;padding:0}
+  .dash-row2>.col-md-6.col-lg-5{position:absolute;left:434px;bottom:14px;width:322px;z-index:6;padding:0}
+  .dash-row2>.col-md-6.col-lg-12{display:none!important}
+  .dash-row3>.col-md-6:first-child{position:absolute;left:16px;top:542px;width:402px;z-index:6;padding:0}
+  .dash-row3>.col-md-6:last-child{display:none!important}
+  .vintra-dashboard .chart-card-polish,.vintra-dashboard .dash-anomalies-card{height:252px!important;overflow:hidden}
+  .vintra-dashboard .dash-anomalies-card{height:196px!important}
+  .vintra-dashboard .recharts-responsive-container{height:148px!important}
+  .vintra-dashboard .dash-category-card .recharts-responsive-container{height:118px!important}
+  .vintra-dashboard .dash-anomaly-row{padding-block:7px!important}
+  .vintra-dashboard .dash-summary-list{gap:0!important}
+}
+@media (min-width:1280px) and (max-height:759px){
+  .vintra-stage{min-height:420px}
+}
+
+@media (min-width:1280px) and (min-height:760px){.vintra-dashboard .text-muted-syn[style]{display:none}}

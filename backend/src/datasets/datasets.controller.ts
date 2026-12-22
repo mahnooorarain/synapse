@@ -109,7 +109,7 @@ export class DatasetsController {
 
   @Get()
   listMine(@Req() request: AuthenticatedRequest) {
-    return this.datasetsService.listMine(request.user!.id);
+    return this.datasetsService.listMine(request.user!.id, request.user!.role);
   }
 
   @Get(':id')

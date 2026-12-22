@@ -315,7 +315,7 @@ export class DatasetsService {
   }
 
   /** POST /datasets/sample — bundled sample sales data, same pipeline. */
-  async createFromSample(userId: string, workspaceId?: string, userEmail?: string) {
+  async createFromSample(userId: string, workspaceId?: string, userEmail?: string, label?: string) {
     let rows: RawRow[];
     try {
       rows = parseDatasetFile(Buffer.from(loadSampleSalesCsv(), 'utf8'), 'sample-sales.csv');
@@ -326,7 +326,7 @@ export class DatasetsService {
     }
     return this.ingest(userId, {
       workspaceId,
-      originalFileName: 'Sample sales dataset',
+      originalFileName: label || 'Sample sales dataset',
       fileType: 'sample',
       rows,
       source: 'sample',
@@ -455,11 +455,25 @@ export class DatasetsService {
     };
   }
 
-  async listMine(userId: string): Promise<Dataset[]> {
-    return this.datasetsRepository.find({
+  async listMine(userId: string, role?: string): Promise<Dataset[]> {
+    const mine = await this.datasetsRepository.find({
       where: { ownerId: userId },
       order: { createdAt: 'DESC' },
     });
+    // Viewer accounts are read-only and cannot upload, so a brand-new
+    // viewer would otherwise see empty pages everywhere. Seed the bundled
+    // sample dataset once (clearly labelled) so every read page — dashboard,
+    // customers, anomalies, forecast, Decision Studio, reports — has real
+    // readable data. All viewer write/generate/export blocks stay in place.
+    if (mine.length === 0 && role === 'viewer') {
+      try {
+        const seeded = await this.createFromSample(userId, undefined, undefined, 'Sample sales dataset (read-only demo)');
+        return [seeded.dataset];
+      } catch {
+        return mine;
+      }
+    }
+    return mine;
   }
 
   async getOwned(userId: string, datasetId: string): Promise<Dataset> {

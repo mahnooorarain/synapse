@@ -15,6 +15,11 @@ export async function fetchCurrentUser() {
   return data; // { id, name, email, role, createdAt }
 }
 
+export async function fetchOAuthProviders() {
+  const { data } = await api.get('/auth/oauth/providers');
+  return data; // { google: boolean, github: boolean }
+}
+
 export async function fetchHealth() {
   const { data } = await api.get('/health');
   return data; // { status, service, timestamp }

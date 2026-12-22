@@ -531,3 +531,53 @@
 }
 
 .ln-role.is-selected .ln-role-name svg { color: var(--ln-accent); }
+
+/* ---------- Animated landing upgrade: hero entrance, typing AI, demo ---------- */
+@keyframes ln-rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.ln-hero .ln-eyebrow { animation: ln-rise 500ms var(--ln-ease) both; }
+.ln-hero h1 { animation: ln-rise 600ms var(--ln-ease) 80ms both; }
+.ln-hero-sub { animation: ln-rise 600ms var(--ln-ease) 160ms both; }
+.ln-hero-ctas { animation: ln-rise 600ms var(--ln-ease) 240ms both; }
+.ln-preview-stage { animation: ln-rise 700ms var(--ln-ease) 320ms both; }
+.ln-console { background: var(--ln-surface); }
+.ln-ai-strip {
+  display: flex; align-items: center; gap: 10px;
+  margin-top: 12px; padding: 12px 16px;
+  border: 1px solid var(--ln-border); border-radius: 12px;
+  background: var(--ln-bg); color: var(--ln-text); font-size: 14px;
+  min-height: 48px;
+}
+.ln-ai-strip svg { color: var(--ln-accent); flex-shrink: 0; }
+.ln-typing { min-width: 0; }
+.ln-caret {
+  display: inline-block; width: 2px; height: 1em; margin-left: 3px;
+  background: var(--ln-accent); vertical-align: text-bottom;
+  animation: ln-blink 1s steps(1) infinite;
+}
+@keyframes ln-blink { 50% { opacity: 0; } }
+.ln-reveal { opacity: 0; }
+.ln-reveal.is-in { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .ln-reveal { opacity: 1; }
+  .ln-hero .ln-eyebrow, .ln-hero h1, .ln-hero-sub,
+  .ln-hero-ctas, .ln-preview-stage, .ln-caret { animation: none; }
+}
+.ln-demo-section { padding-top: 24px; }
+.ln-demo-frame {
+  border: 1px solid var(--ln-border); border-radius: 14px;
+  background: var(--ln-surface); overflow: hidden;
+}
+.ln-demo-video { display: block; width: 100%; aspect-ratio: 1918 / 874; background: #0A0C10; }
+.ln-demo-chapters { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.ln-chapter {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 8px 14px; min-height: 40px; border-radius: 999px;
+  border: 1px solid var(--ln-border); background: var(--ln-surface);
+  color: var(--ln-text); font-size: 14px; font-weight: 500; cursor: pointer;
+}
+.ln-chapter:hover { border-color: var(--ln-accent); color: var(--ln-text); }
+.ln-chapter svg { color: var(--ln-accent); }
+.ln-chapter span { color: var(--ln-muted); font-size: 12px; }

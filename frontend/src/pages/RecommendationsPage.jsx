@@ -4,10 +4,11 @@ import AppShell from '../components/AppShell';
 import { DatasetPicker, NoDatasetEmptyState } from '../components/DatasetPicker';
 import { EmptyState, Skeleton } from '../components/ui';
 import { useDatasets } from '../context/DatasetContext';
+import { useAuth } from '../context/AuthContext';
 import { useToast } from '../hooks/useToast';
 import { getErrorMessage } from '../services/api';
 import { fetchRecommendations, generateRecommendations } from '../services/insightsService';
-import { formatMoney, formatNumber } from '../utils/format';
+import { cleanRangeText, formatMoney, formatNumber } from '../utils/format';
 import WhatsAppShareButton from '../components/WhatsAppShareButton';
 import '../styles/inner-pages.css';
 
@@ -152,7 +153,7 @@ function recommendationShareText(item, priority) {
     item.title,
     `Priority: ${PRIORITY_LABELS[priority] || priority}`,
     item.category ? `Category: ${prettyCategory(item.category)}` : null,
-    item.description || null,
+    cleanRangeText(item.description) || null,
     item.suggestedAction ? `Next: ${item.suggestedAction}` : null,
     evidence.length ? `Evidence: ${evidence.join('; ')}` : null,
   ].filter(Boolean).join('\n');
@@ -169,7 +170,7 @@ function RecommendationCard({ item, priority }) {
           {item.category && <span className="chip">{prettyCategory(item.category)}</span>}
         </div>
         <h3 className="h5 fw-bold">{item.title}</h3>
-        <p className="text-muted-syn">{item.description}</p>
+        <p className="text-muted-syn">{cleanRangeText(item.description)}</p>
 
         {impact !== undefined && (
           <ScoreBar label="Impact" percent={impact} caption={`${fmtPlain(impact)}/100`} />
@@ -199,6 +200,7 @@ function RecommendationCard({ item, priority }) {
 }
 
 export default function RecommendationsPage() {
+  const { canEdit } = useAuth();
   const { datasets, selectedDatasetId } = useDatasets();
   const notify = useNotify();
   const [recommendations, setRecommendations] = useState([]);
@@ -286,7 +288,7 @@ export default function RecommendationsPage() {
 
             <div className="card-syn premium-card p-3 mb-4 no-print">
                 <div className="d-flex flex-wrap align-items-center gap-3">
-                  <button type="button" className="btn btn-syn" onClick={generate} disabled={generating}>
+                  <button type="button" className="btn btn-syn" onClick={generate} disabled={generating || !canEdit} title={!canEdit ? 'Viewer role is read-only' : undefined}>
                     {generating
                       ? <span className="spinner-border spinner-border-sm me-2" role="status" />
                       : <RefreshCw size={16} className="me-2" />}
@@ -330,7 +332,7 @@ export default function RecommendationsPage() {
                   title="No recommendations yet"
                   message="Generate suggestions for this dataset."
                   action={(
-                    <button type="button" className="btn btn-syn" onClick={generate} disabled={generating}>
+                    <button type="button" className="btn btn-syn" onClick={generate} disabled={generating || !canEdit} title={!canEdit ? 'Viewer role is read-only' : undefined}>
                       <RefreshCw size={15} className="me-2" />Generate recommendations
                     </button>
                   )}

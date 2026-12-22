@@ -91,7 +91,9 @@ function detectInSeries(
     if (!isIqrOutlier && !isZOutlier) continue;
 
     const expectedHigh = round2(Math.max(iqrHigh, average + 2 * deviation));
-    const expectedLow = round2(Math.min(iqrLow, average - 2 * deviation));
+    // All tracked metrics (revenue, refunds, quantity, counts) are
+    // non-negative, so the usual range never starts below zero.
+    const expectedLow = round2(Math.max(0, Math.min(iqrLow, average - 2 * deviation)));
     const ratio = median !== 0 ? Math.abs(point.value / median) : 0;
     const direction = point.value >= average ? 'above' : 'below';
     const unit = options.unit ?? '';
@@ -101,12 +103,12 @@ function detectInSeries(
       observedValue: round2(point.value),
       expectedLow,
       expectedHigh,
-      baseline: round2(median),
+      baseline: round2(Math.max(0, median)),
       severity: severityFor(zScore, ratio >= 10 ? 6 : ratio >= 5 ? 3.5 : ratio >= 3 ? 2.5 : 0),
       method: isZOutlier && isIqrOutlier ? 'Z-score + IQR' : isZOutlier ? 'Z-score' : 'IQR',
       explanation:
         `${label} on ${point.period} was ${round2(point.value)}${unit}, ${direction} the usual range ` +
-        `(${expectedLow}${unit} to ${expectedHigh}${unit}; median ${round2(median)}${unit}` +
+        `(${expectedLow}${unit} to ${expectedHigh}${unit}; median ${round2(Math.max(0, median))}${unit}` +
         `${zScore !== null ? `, z-score ${round2(zScore)}` : ''}). ` +
         'Check for bulk orders, promotions, refunds, or data-entry errors around this period.',
       product: point.product ?? null,

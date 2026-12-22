@@ -73,6 +73,14 @@ JWT authentication with bcrypt password hashing.
    AI answers stream word by word over SSE with the same grounded evidence.
    Bootstrap: the first account ever created becomes Admin; if no Admin
    exists yet, a signed-in user can claim Admin once from Settings.
+   Viewers are read-only (no create/edit/delete/generate/export/AI ask) but
+   see every read page; a new Viewer is seeded once with a clearly labelled
+   read-only sample dataset so no page is empty.
+✅ Sign-in: email/password plus Continue with Google / GitHub (real OAuth
+   authorization-code flow, same JWT; setup in docs/OAUTH-SETUP.md — buttons
+   stay honestly disabled until client id/secret are in backend/.env).
+   Amounts display in Rs by default; Rs/$/€/£ symbol can be switched in
+   Settings or on the dashboard (symbol only, no conversion).
 
 ✅ WhatsApp sharing: smart alerts, anomalies, recommendations, AI insights
    and report summaries can be shared to WhatsApp via wa.me deep links with
@@ -117,6 +125,9 @@ cp backend/.env.example backend/.env
 | `GEMINI_API_KEY` | Google Gemini key for the AI Data Analyst; backend only, never in the frontend. Without it, answers use a clearly-labelled template built from the same computed evidence |
 | `GEMINI_MODEL` | Optional Gemini model override (default `gemini-2.5-flash`) |
 | `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` | Optional, for the later private-Storage phase; service-role key is a server secret |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Optional Google OAuth (see docs/OAUTH-SETUP.md); backend only |
+| `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` | Optional GitHub OAuth (see docs/OAUTH-SETUP.md); backend only |
+| `OAUTH_REDIRECT_BASE` | OAuth callback base, e.g. `http://localhost:3000/api/auth/oauth` |
 
 Frontend — only needed if the backend runs somewhere other than
 `http://localhost:3000`:

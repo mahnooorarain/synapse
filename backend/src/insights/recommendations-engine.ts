@@ -204,7 +204,7 @@ export function generateRecommendations(input: RecommendationInput): GeneratedRe
       description:
         `${serious.length} high-severity anomal${serious.length === 1 ? 'y was' : 'ies were'} detected. ` +
         `The most serious: ${worst.metric.replace(/_/g, ' ')} on ${worst.period} reached ${worst.observedValue} ` +
-        `(usual range ${worst.expectedLow} to ${worst.expectedHigh}).`,
+        `(usual range ${Math.max(0, worst.expectedLow)} to ${worst.expectedHigh}).`,
       priority: 'high',
       supportingMetrics: {
         seriousAnomalies: serious.length,

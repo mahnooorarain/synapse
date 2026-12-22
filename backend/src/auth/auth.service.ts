@@ -10,6 +10,7 @@ import { ActivityService } from '../activity/activity.service';
 import { resolveRegistrationRole } from '../users/role-rules';
 import { UsersService } from '../users/users.service';
 import { User } from '../users/user.entity';
+import { randomBytes } from 'crypto';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
 
@@ -75,6 +76,42 @@ export class AuthService {
       userEmail: user.email,
       action: 'login',
       detail: `Logged in (role ${user.role}).`,
+    });
+    return this.buildAuthResponse(user);
+  }
+
+  /**
+   * OAuth sign-in (Google/GitHub, verified email from the provider).
+   * Existing account with that email is signed in; otherwise a new
+   * analyst account is created (first-ever account becomes admin, same
+   * bootstrap rule as registration). The password hash is random and
+   * unusable, so OAuth accounts cannot be entered with a guessed password.
+   */
+  async loginWithOAuthProfile(profile: {
+    email: string;
+    name: string;
+    provider: 'google' | 'github';
+  }): Promise<AuthResponse> {
+    const email = profile.email.trim().toLowerCase();
+    let user = await this.usersService.findByEmail(email);
+    let action = 'login';
+    if (!user) {
+      const role = resolveRegistrationRole({
+        existingUserCount: await this.usersService.count(),
+      });
+      user = await this.usersService.create({
+        name: profile.name.trim().slice(0, 120) || email.split('@')[0],
+        email,
+        passwordHash: await bcrypt.hash(randomBytes(32).toString('hex'), 12),
+        role,
+      });
+      action = 'register';
+    }
+    await this.activity?.record({
+      userId: user.id,
+      userEmail: user.email,
+      action,
+      detail: `${action === 'register' ? 'Registered' : 'Logged in'} with ${profile.provider} (role ${user.role}).`,
     });
     return this.buildAuthResponse(user);
   }

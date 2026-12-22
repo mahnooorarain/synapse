@@ -41,10 +41,10 @@ const NAV_LINKS = [
   { icon: Users, label: 'Customers', to: '/customers' },
   { icon: ClipboardCheck, label: 'Data quality', to: '/data-quality' },
   { icon: Database, label: 'Data management', to: '/data' },
-  { icon: BrainCircuit, label: 'AI data analyst', to: '/ai', editOnly: true },
-  { icon: LineChart, label: 'Forecasting', to: '/forecast', editOnly: true },
-  { icon: TriangleAlert, label: 'Anomalies', to: '/anomalies', badgeKey: 'anomalies', editOnly: true },
-  { icon: Lightbulb, label: 'Decision Studio', to: '/recommendations', badgeKey: 'recommendations', editOnly: true },
+  { icon: BrainCircuit, label: 'AI data analyst', to: '/ai' },
+  { icon: LineChart, label: 'Forecasting', to: '/forecast' },
+  { icon: TriangleAlert, label: 'Anomalies', to: '/anomalies', badgeKey: 'anomalies' },
+  { icon: Lightbulb, label: 'Decision Studio', to: '/recommendations', badgeKey: 'recommendations' },
   { icon: FileText, label: 'Reports', to: '/reports' },
   { icon: Settings, label: 'Settings', to: '/settings' },
   { icon: ShieldCheck, label: 'Admin', to: '/admin', adminOnly: true },
@@ -293,9 +293,9 @@ export default function AppShell({ title, subtitle, children }) {
     : title;
 
   return (
-    <div className={`dashboard-shell${sidebarCollapsed ? ' sidebar-collapsed' : ''}`}>
+    <div className={`dashboard-shell vintra-shell${sidebarCollapsed ? ' sidebar-collapsed' : ''}`}>
       <a className="skip-link" href="#main-content">Skip to main content</a>
-      <aside className="sidebar-syn sidebar-slim">
+      <aside className="sidebar-syn sidebar-slim vintra-rail" aria-label="Primary navigation rail">
         <div className="sidebar-head">
           <span className="sidebar-brand">
             <Brand to="/dashboard" />
@@ -360,7 +360,8 @@ export default function AppShell({ title, subtitle, children }) {
         <div
           className={`topbar-syn sticky-topbar topbar-slim${isDashboard ? ' topbar-slim-dashboard' : ''}`}
         >
-          <div className="topbar-heading topbar-heading-compact">
+          <div className="topbar-heading topbar-heading-compact vintra-topbrand">
+            <span className="vintra-brand-slot"><Brand to="/dashboard" /></span>
             <h1 className="page-title topbar-title-compact">{displayTitle}</h1>
             {subtitle && <p className="page-subtitle visually-hidden">{subtitle}</p>}
           </div>

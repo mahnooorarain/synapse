@@ -51,7 +51,7 @@ export function classifyIntent(question: string): AiIntent {
 function money(value: unknown): string {
   const number = Number(value);
   if (!Number.isFinite(number)) return 'unavailable';
-  return `$${number.toLocaleString('en-US', { maximumFractionDigits: 2 })}`;
+  return `Rs ${number.toLocaleString('en-PK', { maximumFractionDigits: 2 })}`;
 }
 
 function percent(value: unknown): string {

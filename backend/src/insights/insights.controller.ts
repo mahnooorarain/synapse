@@ -108,7 +108,7 @@ export class ForecastController {
     @Req() request: AuthenticatedRequest,
     @Param('datasetId', ParseUUIDPipe) datasetId: string,
   ) {
-    return this.insights.latestForecast(request.user!.id, datasetId);
+    return this.insights.latestForecast(request.user!.id, datasetId, request.user!.role);
   }
 }
 
@@ -158,7 +158,7 @@ export class RecommendationsController {
 
   @Get()
   list(@Req() request: AuthenticatedRequest, @Query() query: DatasetQueryDto) {
-    return this.insights.listRecommendations(request.user!.id, query.datasetId);
+    return this.insights.listRecommendations(request.user!.id, query.datasetId, request.user!.role);
   }
 }
 
@@ -223,7 +223,7 @@ export class ReportsController {
 
   @Get()
   list(@Req() request: AuthenticatedRequest) {
-    return this.insights.listReports(request.user!.id);
+    return this.insights.listReports(request.user!.id, request.user!.role);
   }
 
   @Get(':id')

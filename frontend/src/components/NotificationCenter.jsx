@@ -8,7 +8,7 @@ import {
   AlertRulesSettings, TriggeredAlerts, evaluateAlertRules, loadAlertRules,
 } from './AlertRules';
 import { getErrorMessage } from '../services/api';
-import { formatNumber } from '../utils/format';
+import { clampRangeLow, cleanRangeText, formatNumber } from '../utils/format';
 import WhatsAppShareButton from './WhatsAppShareButton';
 
 const SEVERITY_COLORS = {
@@ -164,7 +164,7 @@ export default function NotificationCenter() {
       ? `Observed: ${formatNumber(topAnomaly.observedValue)}` : null,
     topAnomaly.expectedLow !== undefined && topAnomaly.expectedLow !== null
       && topAnomaly.expectedHigh !== undefined && topAnomaly.expectedHigh !== null
-      ? `Expected: ${formatNumber(topAnomaly.expectedLow)} to ${formatNumber(topAnomaly.expectedHigh)}`
+      ? `Expected: ${formatNumber(clampRangeLow(topAnomaly.expectedLow))} to ${formatNumber(topAnomaly.expectedHigh)}`
       : null,
   ].filter(Boolean).join('\n') : '';
 
@@ -375,7 +375,7 @@ export default function NotificationCenter() {
                               overflow: 'hidden',
                             }}
                           >
-                            {anomaly.explanation}
+                            {cleanRangeText(anomaly.explanation)}
                           </span>
                         )}
                         {(anomaly.observedValue !== undefined && anomaly.observedValue !== null) && (
@@ -385,7 +385,7 @@ export default function NotificationCenter() {
                               {formatNumber(anomaly.observedValue)}
                             </strong>
                             {anomaly.expectedLow !== undefined && anomaly.expectedHigh !== undefined
-                              ? ` · expected ${formatNumber(anomaly.expectedLow)} to ${formatNumber(anomaly.expectedHigh)}`
+                              ? ` · expected ${formatNumber(clampRangeLow(anomaly.expectedLow))} to ${formatNumber(anomaly.expectedHigh)}`
                               : ''}
                           </span>
                         )}

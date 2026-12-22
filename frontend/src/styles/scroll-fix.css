@@ -1,0 +1,156 @@
+/* ==========================================================================
+   Scroll overlap root-cause fix — imported LAST (after App in main.jsx) so
+   it wins over every page stylesheet. Audit findings it closes:
+   1. Sticky table headers + sticky topbar painted translucent layers that
+      scrolling rows ghosted through.
+   2. In-flow cards carried large soft box-shadows repainted every scroll
+      frame; hover shadows/transforms added more repaint.
+   3. backdrop-filter blur on overlay scrims forced full-screen repaints.
+   4. Recharts wrappers allowed SVG overflow to paint outside cards.
+   5. No stable scrollbar gutter: layout shifted when scrollbars appeared.
+   Contract: ONE document scroll (sidebar nav is the only inner scroller),
+   opaque surfaces everywhere, hover = colour only, 150ms opacity fade.
+   ========================================================================== */
+
+html {
+  background: #0A0C10;
+  scroll-behavior: auto;
+  scrollbar-gutter: stable;
+  overscroll-behavior-y: none;
+}
+body {
+  background: #0A0C10;
+  overflow-x: clip;
+  overscroll-behavior-y: none;
+}
+#root { background: #0A0C10; min-height: 100dvh; }
+
+/* No compositor hints or paint containment anywhere: they are what let
+   stale tiles survive a fast scroll on integrated GPUs. */
+*, *::before, *::after {
+  will-change: auto !important;
+  content-visibility: visible !important;
+  contain: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Transitions: colour/opacity only, capped at 150ms. Transform, shadow,
+   height and background-position transitions are removed globally. */
+*, *::before, *::after {
+  transition-property: color, background-color, border-color, opacity !important;
+  transition-duration: 150ms !important;
+  transition-timing-function: ease !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+  .spinner-border, .spinner-grow { animation: spinner-border 0.75s linear infinite !important; }
+}
+
+/* One scroll container: the document. Main content never scrolls itself. */
+.dashboard-shell { min-height: 100dvh; background: #0A0C10; }
+.dashboard-main {
+  background: #0A0C10;
+  overflow: visible !important;
+  min-height: 100dvh;
+}
+/* Sidebar: sticky rail, opaque, its nav is the only inner scroller. */
+.sidebar-syn {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  max-height: 100dvh;
+  background: #12151C !important;
+  box-shadow: none !important;
+  z-index: 40;
+}
+/* Topbar: sticky but fully opaque with a hairline, no shadow, no fade. */
+.sticky-topbar, .sticky-topbar.scrolled, .sticky-topbar.is-scrolled, .ln-nav {
+  background: #0A0C10 !important;
+  border-bottom: 1px solid #232936 !important;
+  box-shadow: none !important;
+  z-index: 60;
+}
+
+/* Every in-flow surface opaque and shadow-free: nothing translucent for
+   scrolling content to ghost through, no per-frame shadow repaint. */
+.card-syn, .premium-card, .glass-syn, .kpi-card, .bento-card, .card,
+.dash-kpi, .chart-card-polish, .segment-card, .segments-card,
+.syn-b-section, .syn-b-stat, .empty-state, .scenario-panel,
+.dash-ai-panel, .dash-anomalies-card, .dash-recs-card, .dash-more-panel,
+.dash-secondary-strip, .feature-card, .ln-feature, .ln-preview {
+  background-color: #12151C !important;
+  box-shadow: none !important;
+}
+.card-syn:hover, .premium-card:hover, .kpi-card:hover, .bento-card:hover,
+.dash-kpi:hover, .chart-card-polish:hover, .segment-card:hover,
+.feature-card:hover, .ln-feature:hover, .syn-b-stat:hover,
+.dash-ai-panel:hover, .dash-anomalies-card:hover, .dash-recs-card:hover {
+  box-shadow: none !important;
+  transform: none !important;
+}
+a:hover, button:hover, .btn:hover, .sidebar-link:hover, .nav-link:hover,
+.suggestion-chip:hover, .dash-ai-chip:hover, .segment-legend-row:hover,
+.dash-anomaly-row:hover, .dash-rec-row:hover, .accent-swatch:hover {
+  transform: none !important;
+}
+
+/* Tables: solid backgrounds, headers NOT sticky (sticky translucent thead
+   was a direct ghost source), hover is a solid raised colour. */
+table, .table, .table-syn, .syn-b-table, .dash-table {
+  background-color: #12151C !important;
+  --bs-table-bg: #12151C;
+  --bs-table-striped-bg: #12151C;
+  --bs-table-hover-bg: #181C25;
+}
+thead th, .table-syn thead th, .syn-b-table th, .dash-table thead th {
+  position: static !important;
+  background-color: #181C25 !important;
+  box-shadow: none !important;
+}
+tbody td, .table-syn tbody td, .syn-b-table td, .dash-table tbody td {
+  background-color: #12151C !important;
+}
+tbody tr:hover td, .table-syn tbody tr:hover td,
+.syn-b-table tbody tr:hover td, .dash-table tbody tr:hover td {
+  background-color: #181C25 !important;
+}
+.table-responsive, .syn-b-table-wrap, .dash-table-wrap {
+  background: #12151C;
+  overscroll-behavior-x: contain;
+}
+
+/* Charts paint inside their card only. */
+.recharts-wrapper, .recharts-surface, .spark-wrap .recharts-wrapper,
+.spark-wrap svg, .glow-chart .recharts-wrapper {
+  overflow: hidden !important;
+}
+.recharts-tooltip-wrapper { z-index: 70; }
+
+/* Overlay scrims: solid dark, no blur repaint. Panels opaque. */
+.palette-backdrop, .chart-modal-backdrop, .modal-backdrop-syn,
+.shortcut-backdrop, .notif-backdrop {
+  background: rgba(4, 5, 8, 0.82) !important;
+}
+.palette-panel, .chart-modal, .shortcut-modal, .dropdown-syn,
+.notif-popover, .toast-item {
+  background-color: #181C25 !important;
+}
+
+/* Skeletons: static reserved blocks, no shimmer animation. */
+.skeleton, .skeleton::after {
+  animation: none !important;
+  background-color: #181C25 !important;
+}
+.skeleton::after { content: none !important; display: none !important; }
+
+/* Remaining translucent in-flow surfaces from older layers, made solid. */
+.card-header, .card-footer, .seg-control, .chat-thread, .health-pill,
+.search-trigger, .dash-select-wrap, .suggestion-chip {
+  background-color: #12151C !important;
+  box-shadow: none !important;
+}
+.chat-thread { overscroll-behavior: contain; }
+
+/* Back-to-top and skip link stay put; no slide transforms. */
+.back-to-top, .skip-link { transform: none !important; }

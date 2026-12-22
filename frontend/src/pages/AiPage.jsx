@@ -11,6 +11,7 @@ import AppShell from '../components/AppShell';
 import { DatasetPicker, NoDatasetEmptyState } from '../components/DatasetPicker';
 import { EmptyState, Skeleton } from '../components/ui';
 import { useDatasets } from '../context/DatasetContext';
+import { useAuth } from '../context/AuthContext';
 import { useToast } from '../hooks/useToast';
 import { getErrorMessage } from '../services/api';
 import { askAi, askAiStream, fetchAiHistory, fetchConversation } from '../services/insightsService';
@@ -162,6 +163,7 @@ function EvidencePanel({ message }) {
 }
 
 export default function AiPage() {
+  const { canEdit } = useAuth();
   const { datasets, selectedDatasetId } = useDatasets();
   const notify = useNotify();
   const [messages, setMessages] = useState([]);
@@ -380,7 +382,8 @@ export default function AiPage() {
                         key={suggestion}
                         type="button"
                         className="suggestion-chip"
-                        disabled={loading}
+                        disabled={loading || !canEdit}
+                        title={!canEdit ? 'Viewer role is read-only' : undefined}
                         onClick={() => submit(suggestion)}
                       >
                         <Sparkles size={13} className="me-1" style={{ color: '#FF6A2B' }} />{suggestion}
@@ -393,7 +396,7 @@ export default function AiPage() {
                       <EmptyState
                         icon={BrainCircuit}
                         title="Ask your data anything"
-                        message="Try a suggested question below."
+                        message="Pick a suggested question above, or type your own below. Answers use your dataset's real numbers, with the evidence shown under each reply."
                       />
                     )}
                     {messages.map((message, index) => (
@@ -461,7 +464,8 @@ export default function AiPage() {
                   >
                     <textarea
                       className="form-control form-control-syn"
-                      placeholder="Ask about your data…"
+                      placeholder={canEdit ? 'Ask about your data…' : 'Viewer role is read-only — asking AI needs an Analyst or Admin account'}
+                      disabled={!canEdit}
                       value={question}
                       onChange={(event) => setQuestion(event.target.value)}
                       onKeyDown={onKeyDown}
@@ -472,7 +476,7 @@ export default function AiPage() {
                     <button
                       type="submit"
                       className="btn btn-syn"
-                      disabled={loading || !question.trim()}
+                      disabled={loading || !question.trim() || !canEdit}
                       aria-label="Send question"
                     >
                       <Send size={17} />

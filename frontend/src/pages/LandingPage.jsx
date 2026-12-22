@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
@@ -12,6 +12,7 @@ import {
   ScanSearch,
   TriangleAlert,
   TrendingUp,
+  Play,
 } from 'lucide-react';
 import {
   Area,
@@ -39,8 +40,8 @@ const samplePreview = [
 ];
 
 const sampleKpis = [
-  { label: 'Revenue', value: '$32,600', delta: '+12.8%' },
-  { label: 'Profit', value: '$10,800', delta: '+14.9%' },
+  { label: 'Revenue', value: 'Rs 32,600', delta: '+12.8%' },
+  { label: 'Profit', value: 'Rs 10,800', delta: '+14.9%' },
   { label: 'Orders', value: '1,284', delta: '+8.4%' },
   { label: 'Growth', value: '+12%', delta: '' },
 ];
@@ -223,6 +224,10 @@ const faqs = [
     a: 'Each account has its own workspace, protected with JWT authentication. Admin, Analyst and Viewer roles control what each person can change.',
   },
   {
+    q: 'Which currency does it use?',
+    a: 'Rupees by default. You can switch the display symbol to $, \u20ac or \u00a3 in Settings; amounts themselves are never converted.',
+  },
+  {
     q: 'What can I export?',
     a: 'Executive, sales, revenue, product, forecast and AI insights reports, plus Excel spreadsheets. Reports can also be printed to PDF or shared on WhatsApp.',
   },
@@ -235,6 +240,100 @@ const chartTooltipStyle = {
   color: '#ECEEF2',
   fontSize: 13,
 };
+
+
+// Typing AI answer loop in hero preview; static when reduced motion.
+const typingLines = [
+  'Revenue grew 12.8% this period, led by Furniture.',
+  'Returns spiked in the North region this week.',
+  'Forecast: revenue keeps rising next quarter.',
+];
+function TypingLine() {
+  const [text, setText] = useState(typingLines[0]);
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    let line = 0; let char = typingLines[0].length; let deleting = true; let timer;
+    const tick = () => {
+      const full = typingLines[line];
+      if (deleting) { char -= 2; if (char <= 0) { char = 0; deleting = false; line = (line + 1) % typingLines.length; } }
+      else { char += 1; if (char >= typingLines[line].length) { char = typingLines[line].length; deleting = true; timer = setTimeout(tick, 2200); setText(typingLines[line]); return; } }
+      setText(typingLines[line].slice(0, char));
+      timer = setTimeout(tick, deleting ? 18 : 42);
+    };
+    timer = setTimeout(tick, 2400);
+    return () => clearTimeout(timer);
+  }, []);
+  return <span className="ln-typing">{text}<span className="ln-caret" aria-hidden="true" /></span>;
+}
+
+// Light scroll reveal: opacity only, once, never leaves blank sections.
+function Reveal({ children, className = '' }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const io = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) { el.classList.add('is-in'); io.disconnect(); }
+    }, { threshold: 0.12 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  return <div ref={ref} className={`ln-reveal ${className}`}>{children}</div>;
+}
+
+const demoChapters = [
+  { label: 'Dashboard', time: 0 },
+  { label: 'Anomalies', time: 6 },
+  { label: 'Customers', time: 12 },
+  { label: 'Upload data', time: 21 },
+  { label: 'Ask AI', time: 27 },
+  { label: 'Forecast', time: 30 },
+];
+
+function DemoVideo() {
+  const videoRef = useRef(null);
+  const seek = (time) => {
+    const v = videoRef.current;
+    if (!v) return;
+    v.currentTime = time;
+    v.play().catch(() => {});
+  };
+  return (
+    <section className="ln-section ln-demo-section" id="demo">
+      <div className="ln-wrap">
+        <Reveal>
+          <div className="ln-section-head">
+            <p className="ln-section-eyebrow">Demo</p>
+            <h2>See SYNAPSE in action</h2>
+            <p>A short walkthrough of the real workspace: dashboard, anomalies, customers, data upload, the AI analyst and forecasting.</p>
+          </div>
+          <div className="ln-demo-frame">
+            <video
+              ref={videoRef}
+              className="ln-demo-video"
+              src="/demo.mp4"
+              poster="/demo-poster.jpg"
+              controls
+              muted
+              loop
+              playsInline
+              preload="metadata"
+              aria-label="SYNAPSE demo video showing the dashboard, data upload, AI analyst and forecast"
+            />
+          </div>
+          <div className="ln-demo-chapters" role="group" aria-label="Demo chapters">
+            {demoChapters.map((chapter) => (
+              <button key={chapter.label} type="button" className="ln-chapter" onClick={() => seek(chapter.time)}>
+                <Play size={13} aria-hidden="true" /> {chapter.label}
+                <span>{`0:${String(chapter.time).padStart(2, '0')}`}</span>
+              </button>
+            ))}
+          </div>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
 
 function ConsolePreview() {
   return (
@@ -294,11 +393,11 @@ function ConsolePreview() {
                       axisLine={false}
                       width={40}
                       tick={{ fontSize: 12 }}
-                      tickFormatter={(value) => `$${Math.round(value / 1000)}k`}
+                      tickFormatter={(value) => `${Math.round(value / 1000)}k`}
                     />
                     <Tooltip
                       contentStyle={chartTooltipStyle}
-                      formatter={(value, name) => [`$${Number(value).toLocaleString()}`, name]}
+                      formatter={(value, name) => [`Rs ${Number(value).toLocaleString()}`, name]}
                     />
                     <Area
                       type="monotone"
@@ -331,6 +430,10 @@ function ConsolePreview() {
                 </div>
               ))}
             </div>
+          </div>
+          <div className="ln-ai-strip">
+            <BrainCircuit size={16} aria-hidden="true" />
+            <TypingLine />
           </div>
         </div>
       </div>
@@ -376,6 +479,7 @@ export default function LandingPage() {
         <div className="ln-wrap ln-nav-inner">
           <Brand />
           <div className="ln-nav-links">
+            <a href="#demo">Demo</a>
             <a href="#features">Features</a>
             <a href="#how-it-works">How it works</a>
             <a href="#faq">FAQ</a>
@@ -396,29 +500,39 @@ export default function LandingPage() {
       <main id="main">
         <header className="ln-hero">
           <div className="ln-wrap">
-            <p className="ln-eyebrow">AI business intelligence</p>
+            <p className="ln-eyebrow"><span className="ln-eyebrow-dot" aria-hidden="true" />AI business intelligence for small businesses</p>
             <h1>
               Turn sales data into <span className="ln-highlight">decisions you can defend.</span>
             </h1>
             <p className="ln-hero-sub">
-              Upload a sales file. SYNAPSE calculates your KPIs, flags anomalies,
-              forecasts revenue and answers questions with the evidence shown.
+              Upload a sales file and SYNAPSE does the rest: a live KPI dashboard in
+              rupees, anomaly alerts, revenue forecasts, and an AI analyst that shows
+              the evidence behind every answer.
             </p>
             <div className="ln-hero-ctas">
               <Link to={primaryTo} className="ln-btn ln-btn-primary ln-btn-lg">
                 {primaryLabel} <ArrowRight size={18} aria-hidden="true" />
               </Link>
-              <a href="#how-it-works" className="ln-btn ln-btn-ghost ln-btn-lg">How it works</a>
+              <a href="#demo" className="ln-btn ln-btn-ghost ln-btn-lg"><Play size={17} aria-hidden="true" /> Watch demo</a>
             </div>
+            <ul className="ln-hero-points">
+              <li>5 ways to add data</li>
+              <li>Rs by default</li>
+              <li>Admin, Analyst &amp; Viewer roles</li>
+              <li>WhatsApp report sharing</li>
+            </ul>
             <div className="ln-preview-stage">
               <ConsolePreview />
             </div>
           </div>
         </header>
 
+        <DemoVideo />
+
         <section className="ln-section" id="features">
           <div className="ln-wrap">
             <div className="ln-section-head">
+              <p className="ln-section-eyebrow">Features</p>
               <h2>One workspace, from spreadsheet to strategy</h2>
               <p>
                 Every figure is calculated from the dataset you upload, not typed
@@ -443,6 +557,7 @@ export default function LandingPage() {
         <section className="ln-section" id="how-it-works">
           <div className="ln-wrap">
             <div className="ln-section-head">
+              <p className="ln-section-eyebrow">Workflow</p>
               <h2>How it works</h2>
               <p>Eight steps from a raw sales file to a report you can share.</p>
             </div>
@@ -461,6 +576,7 @@ export default function LandingPage() {
         <section className="ln-section" id="faq">
           <div className="ln-wrap ln-faq-wrap">
             <div className="ln-section-head">
+              <p className="ln-section-eyebrow">FAQ</p>
               <h2>Questions</h2>
             </div>
             <div className="ln-faq">
@@ -498,6 +614,7 @@ export default function LandingPage() {
         <div className="ln-wrap ln-footer-inner">
           <Brand />
           <div className="ln-footer-links">
+            <a href="#demo">Demo</a>
             <a href="#features">Features</a>
             <a href="#how-it-works">How it works</a>
             <a href="#faq">FAQ</a>

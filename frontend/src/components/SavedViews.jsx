@@ -47,7 +47,7 @@ function sanitizeConfig(raw) {
     chartType: raw.chartType === 'bar' ? 'bar' : 'area',
     metricKey: Object.hasOwn(METRIC_LABELS, raw.metricKey) ? raw.metricKey : 'revenue',
     compare: raw.compare === true,
-    currency: raw.currency === 'Rs' ? 'Rs' : '$',
+    currency: ['Rs', '$', '€', '£'].includes(raw.currency) ? raw.currency : 'Rs',
   };
 }
 

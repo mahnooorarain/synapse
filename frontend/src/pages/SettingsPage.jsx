@@ -21,7 +21,7 @@ import { useDatasets } from '../context/DatasetContext';
 import { useToast } from '../hooks/useToast';
 import { getErrorMessage } from '../services/api';
 import { claimAdmin, fetchAdminStatus } from '../services/adminService';
-import { formatNumber } from '../utils/format';
+import { CURRENCIES, formatNumber, readDisplayCurrency, saveDisplayCurrency } from '../utils/format';
 import {
   clearWhatsAppNumber,
   isValidWhatsAppNumber,
@@ -68,6 +68,7 @@ export default function SettingsPage() {
   // Claim-admin card shows only while no admin exists yet.
   const [adminStatus, setAdminStatus] = useState(null);
   const [claiming, setClaiming] = useState(false);
+  const [currency, setCurrency] = useState(() => readDisplayCurrency());
 
   // WhatsApp number is stored per user on this device only (localStorage).
   const [whatsappInput, setWhatsappInput] = useState('');
@@ -316,6 +317,31 @@ export default function SettingsPage() {
                     onClick={() => handleAccent(value, label)}
                   >
                     <span className="visually-hidden">{label}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="settings-row align-items-start">
+              <div className="fw-semibold">
+                Currency
+                <div className="text-muted-syn fw-normal" style={{ fontSize: '0.82rem' }}>
+                  Symbol only — amounts are not converted. Default Rs.
+                </div>
+              </div>
+              <div className="seg-control" role="group" aria-label="Display currency">
+                {CURRENCIES.map((symbol) => (
+                  <button
+                    key={symbol}
+                    type="button"
+                    className={`seg-btn${currency === symbol ? ' active' : ''}`}
+                    aria-pressed={currency === symbol}
+                    onClick={() => {
+                      setCurrency(saveDisplayCurrency(symbol));
+                      toast.success(`Currency: ${symbol}.`);
+                    }}
+                  >
+                    {symbol}
                   </button>
                 ))}
               </div>

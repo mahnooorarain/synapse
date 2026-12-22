@@ -6,6 +6,7 @@ import { UsersController } from '../users/users.controller';
 import { UsersModule } from '../users/users.module';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
+import { OAuthService } from './oauth.service';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
 import { RolesGuard } from './guards/roles.guard';
 
@@ -29,7 +30,7 @@ import { RolesGuard } from './guards/roles.guard';
   // UsersService, and AuthModule already imports UsersModule — registering
   // them in their own modules would create a circular module import.
   controllers: [AuthController, UsersController, ActivityController],
-  providers: [AuthService, JwtAuthGuard, RolesGuard],
+  providers: [AuthService, OAuthService, JwtAuthGuard, RolesGuard],
   // UsersModule is re-exported because RolesGuard (instantiated in each
   // consuming module via @UseGuards) depends on UsersService.
   exports: [JwtAuthGuard, RolesGuard, JwtModule, UsersModule],

@@ -18,6 +18,7 @@ import {
   XAxis,
 } from 'recharts';
 import Brand from '../components/Brand';
+import OAuthButtons from '../components/OAuthButtons';
 import { useAuth } from '../context/AuthContext';
 import { getErrorMessage } from '../services/api';
 import { useToast } from '../hooks/useToast';
@@ -82,7 +83,7 @@ function AuthVisual() {
             <div>
               <div className="ln-auth-kpi-label">Revenue</div>
               <div className="ln-auth-kpi-value">
-                $32,600<span className="ln-kpi-delta">+12.8%</span>
+                Rs 32,600<span className="ln-kpi-delta">+12.8%</span>
               </div>
             </div>
             <div>
@@ -212,6 +213,8 @@ export default function RegisterPage() {
               <p className="ln-auth-lead">Create your workspace and bring your first dataset.</p>
 
               {serverError && <div className="alert-syn-error mb-3" role="alert">{serverError}</div>}
+
+              <OAuthButtons />
 
               <form onSubmit={handleSubmit} noValidate>
                 <div className="mb-3">

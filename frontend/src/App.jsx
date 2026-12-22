@@ -8,6 +8,7 @@ import Toasts from './components/Toasts';
 const LandingPage = lazy(() => import('./pages/LandingPage'));
 const LoginPage = lazy(() => import('./pages/LoginPage'));
 const RegisterPage = lazy(() => import('./pages/RegisterPage'));
+const AuthCallbackPage = lazy(() => import('./pages/AuthCallbackPage'));
 const DashboardPage = lazy(() => import('./pages/DashboardPage'));
 const CustomersPage = lazy(() => import('./pages/CustomersPage'));
 const DataQualityPage = lazy(() => import('./pages/DataQualityPage'));
@@ -53,7 +54,7 @@ function PageLoader() {
 }
 
 // Third element = role requirement: 'edit' (admin/analyst) or 'admin'.
-// Viewers keep Dashboard, Customers, Data quality, Data (read-only),
+// Viewers keep every read page (Dashboard, Customers, Data quality, Data,
 // Reports (view) and Settings. Customers and Data quality are read-only
 // pages, so they need no role requirement.
 const PROTECTED_ROUTES = [
@@ -61,10 +62,10 @@ const PROTECTED_ROUTES = [
   ['/customers', CustomersPage],
   ['/data-quality', DataQualityPage],
   ['/data', DataPage],
-  ['/ai', AiPage, 'edit'],
-  ['/forecast', ForecastPage, 'edit'],
-  ['/anomalies', AnomaliesPage, 'edit'],
-  ['/recommendations', RecommendationsPage, 'edit'],
+  ['/ai', AiPage],
+  ['/forecast', ForecastPage],
+  ['/anomalies', AnomaliesPage],
+  ['/recommendations', RecommendationsPage],
   ['/reports', ReportsPage],
   ['/settings', SettingsPage],
   ['/admin', AdminPage, 'admin'],
@@ -83,6 +84,7 @@ export default function App() {
           <Route path="/" element={<LandingPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
+          <Route path="/auth/callback" element={<AuthCallbackPage />} />
           {PROTECTED_ROUTES.map(([path, Page, requirement]) => (
             <Route
               key={path}

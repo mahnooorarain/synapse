@@ -7,6 +7,7 @@ import {
   ArrowUp,
   ArrowUpDown,
   CheckCircle2,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Copy,
@@ -328,6 +329,10 @@ export default function DataPage() {
   const [detailLoading, setDetailLoading] = useState(false);
   const [mappingDraft, setMappingDraft] = useState({});
   const [deletingId, setDeletingId] = useState(null);
+  // Mapping + preview start hidden so profiling stays demo-clean;
+  // quality score and issue boxes above remain always visible.
+  const [showMapping, setShowMapping] = useState(false);
+  const [showPreview, setShowPreview] = useState(false);
   const inputRef = useRef(null);
 
   // Load preview/quality for the selected dataset.
@@ -596,8 +601,21 @@ const message = `${label} complete: ${dataset.originalFileName || 'dataset'} (${
                   <QualityCards quality={detail.qualitySummary} />
 
                   <div className="glass-divider my-4" />
-                  <h3 className="h6 fw-bold">Column mapping</h3>
-<p className="text-muted-syn mb-3" style={{ fontSize: '0.88rem' }}>Fix any wrong match, then apply.</p>
+                  <div className="d-flex align-items-center justify-content-between gap-2 flex-wrap">
+                    <h3 className="h6 fw-bold mb-0">Column mapping</h3>
+                    <button
+                      type="button"
+                      className="btn btn-ghost-syn btn-sm syn-collapse-btn"
+                      aria-expanded={showMapping}
+                      aria-controls="syn-column-mapping"
+                      onClick={() => setShowMapping((v) => !v)}
+                    >
+                      {showMapping ? 'Hide column mapping' : 'Show column mapping'}
+                      <ChevronDown size={15} className={`syn-collapse-chevron${showMapping ? ' is-open' : ''}`} aria-hidden="true" />
+                    </button>
+                  </div>
+                  <div id="syn-column-mapping" className={`syn-collapse${showMapping ? ' is-open' : ''}`} hidden={!showMapping}>
+                  <p className="text-muted-syn mb-3 mt-2" style={{ fontSize: '0.88rem' }}>Fix any wrong match, then apply.</p>
                   <div className="table-responsive mb-3">
                     <table className="table table-syn syn-mapping-table align-middle mb-0" aria-label="Column mapping">
                       <thead>
@@ -669,14 +687,31 @@ const message = `${label} complete: ${dataset.originalFileName || 'dataset'} (${
                     </span>
                   )}
 
-                  <div className="glass-divider my-4" />
-                  <h3 className="h6 fw-bold">Data preview</h3>
+                  </div>
 
-                  <PreviewTable
-                    columns={detail.columns || []}
-                    rows={detail.preview || []}
-                    totalRows={selectedDataset.rowCount}
-                  />
+                  <div className="glass-divider my-4" />
+                  <div className="d-flex align-items-center justify-content-between gap-2 flex-wrap">
+                    <h3 className="h6 fw-bold mb-0">Data preview</h3>
+                    <button
+                      type="button"
+                      className="btn btn-ghost-syn btn-sm syn-collapse-btn"
+                      aria-expanded={showPreview}
+                      aria-controls="syn-data-preview"
+                      onClick={() => setShowPreview((v) => !v)}
+                    >
+                      {showPreview ? 'Hide preview' : 'Show preview'}
+                      <ChevronDown size={15} className={`syn-collapse-chevron${showPreview ? ' is-open' : ''}`} aria-hidden="true" />
+                    </button>
+                  </div>
+                  <div id="syn-data-preview" className={`syn-collapse${showPreview ? ' is-open' : ''}`} hidden={!showPreview}>
+                    <div className="mt-3">
+                      <PreviewTable
+                        columns={detail.columns || []}
+                        rows={detail.preview || []}
+                        totalRows={selectedDataset.rowCount}
+                      />
+                    </div>
+                  </div>
                 </section>
             )}
           </div>

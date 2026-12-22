@@ -13,7 +13,7 @@ import {
   downloadCsv, fetchReport, fetchReports, generateReport,
 } from '../services/insightsService';
 import { downloadXlsx } from '../services/productService';
-import { formatMoney, formatNumber, formatPercent } from '../utils/format';
+import { clampRangeLow, cleanRangeText, formatMoney, formatNumber, formatPercent } from '../utils/format';
 import WhatsAppShareButton from '../components/WhatsAppShareButton';
 import '../styles/inner-pages.css';
 
@@ -221,7 +221,7 @@ function ReportView({ report }) {
             rows={(forecast.forecast || []).map((point) => [
               point.period,
               formatMoney(point.predictedRevenue),
-              `${formatMoney(point.lowerBound)} – ${formatMoney(point.upperBound)}`,
+              `${formatMoney(clampRangeLow(point.lowerBound))} – ${formatMoney(point.upperBound)}`,
             ])}
           />
           <p className="text-muted-syn mb-0">
@@ -249,7 +249,7 @@ function ReportView({ report }) {
                   {String(anomaly.metric || '').replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/[_-]+/g, ' ').toLowerCase().replace(/^./, (c) => c.toUpperCase())} on {anomaly.period}:{' '}
                   <strong>{formatNumber(anomaly.observedValue)}</strong>{' '}
                   <span className="text-muted-syn">
-                    (expected {formatNumber(anomaly.expectedLow)}–{formatNumber(anomaly.expectedHigh)})
+                    (expected {formatNumber(clampRangeLow(anomaly.expectedLow))}–{formatNumber(anomaly.expectedHigh)})
                   </span>
                 </span>
               </li>
@@ -271,7 +271,7 @@ function ReportView({ report }) {
                   {String(item.priority || 'low').replace(/^./, (c) => c.toUpperCase())}
                 </span>
                 <strong>{item.title}.</strong>{' '}
-                {item.description} Action: {item.suggestedAction}
+                {cleanRangeText(item.description)} Action: {item.suggestedAction}
               </li>
             ))}
           </ol>
@@ -420,7 +420,7 @@ export default function ReportsPage() {
                               <Icon size={18} />
                             </span>
                             <span className="d-block fw-semibold">{item.label}</span>
-                            <small className="text-muted-syn d-block mt-1">{item.description}</small>
+                            <small className="text-muted-syn d-block mt-1">{cleanRangeText(item.description)}</small>
                           </button>
                         </div>
                       );
